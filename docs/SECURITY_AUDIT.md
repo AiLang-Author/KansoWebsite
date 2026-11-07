@@ -1,8 +1,8 @@
 # Security Audit — RenkuOS fork of OlympusRepo
 
 **Date:** 2026-11-07
-**Base:** upstream `aea0862` plus uncommitted large-repo-import work
-**Scope:** web app (`olympusrepo/web/*`), core library, SQL migrations, `setup.sh`, systemd unit, and the live install at `/home/bob/OlympusRepo`.
+**Base:** upstream `aea0862`. These fixes are also merged into upstream [OlympusRepo](https://github.com/AiLang-Author/OlympusRepo) as of 2026-11-07.
+**Scope:** web app (`olympusrepo/web/*`), core library, SQL migrations, `setup.sh`, and the systemd unit.
 **Not in scope:** the `relay/` service, the CLI's client-side checkout code (it already guards `..`), and third-party dependency CVEs (run `pip-audit` with network access).
 
 Every *Fixed* item has a regression test (see [Verification](#verification)).
@@ -26,7 +26,7 @@ Every *Fixed* item has a regression test (see [Verification](#verification)).
 | 13 | Medium | `prune` deletes blobs of pending offers (including anonymous offerings) | Fixed |
 | 14 | Medium | `/zeus/config` shows the credential-encryption key | Fixed |
 | 15 | Medium | Remote-credential encryption key stored next to the ciphertext | Fixed |
-| 16 | Medium | Service runs as root on `0.0.0.0` over plain HTTP; `.env` world-readable | Fixed in template; **live install still exposed** |
+| 16 | Medium | Service runs as root on `0.0.0.0` over plain HTTP; `.env` world-readable | Fixed in template |
 | 17 | Low | Import progress SSE is unauthenticated | Fixed |
 | 18 | Low | Commit comments readable on private repos | Fixed |
 | 19 | Low | Migration `010` runs before `011` creates its table and fails silently | Fixed (`021`) |
@@ -37,9 +37,7 @@ Every *Fixed* item has a regression test (see [Verification](#verification)).
 ## Findings
 
 ### 1. Default admin account on every install — Critical
-`sql/007_seed.sql` creates `zeus` with password `changeme`. `setup.sh` creates the real admin interactively, but then runs *every* `sql/0*.sql`, so the seed account is always created as well. On the live install the account is active, the server listens on `0.0.0.0:8000`, and registration is open.
-
-**Fix:** `007_seed.sql` is now a no-op. `021_security.sql` disables any account whose password is still `changeme` and deletes its sessions.
+`sql/007_seed.sql` creates `zeus` with password `changeme`. `setup.sh` creates the real admin interactively, but then runs *every* `sql/0*.sql`, so the seed account is always created as well. **Fix:** `007_seed.sql` is now a no-op. `021_security.sql` disables any account whose password is still `changeme` and deletes its sessions.
 
 ### 2. Stored XSS in notifications — Critical
 `templates/base.html` built each notification with `innerHTML = ... + n.message + ...`. Notification text contains issue titles, comment snippets, tribute reasons and federation-offer messages. Any account (signup is open) could file an issue titled `<img src=x onerror=…>` and assign it to Zeus. Unauthenticated attackers could do the same through a signed offer (see #6). Either way, script runs in Zeus's session.
@@ -136,19 +134,12 @@ Upstream encrypted remote credentials with `pgp_sym_encrypt(..., (SELECT value F
 - Rotation briefly mismatches a running server: requests that read credentials between the database commit and the key-file swap fail. Rotate during a quiet period.
 
 ### 16. Deployment — Medium
-Live install:
-- `/etc/systemd/system/olympusrepo.service` has `User=root` and `--host 0.0.0.0`.
-- `.env` (with the database password) is mode 644, readable by every local user.
-- There is no TLS, and `COOKIE_SECURE=0`.
-
 **Fix in the fork:**
 - The template refuses root and uses `$SUDO_USER`.
 - It binds `127.0.0.1` unless the installer opts into LAN access.
 - `ReadWritePaths` is narrowed to `objects/ mirrors/ gateways/ .olympusrepo/`.
 - It adds `SystemCallFilter=@system-service`, removes all capabilities, and sets `UMask=0077`.
 - `setup.sh` writes `.env` with `umask 077`.
-
-The live install has **not** been changed. See [Live install actions](#live-install-actions).
 
 ### 17–19. Smaller issues
 - `/import/progress/{job_id}` now requires Zeus.
@@ -172,22 +163,6 @@ The live install has **not** been changed. See [Live install actions](#live-inst
 | `flash_pat` cookie is not HttpOnly (120 s) | A token is briefly readable by script | Pass it in a one-time server-side flash instead |
 | WebSocket mana has no Origin check | SameSite=Strict mitigates it | Check `Origin` in `mana_websocket` |
 | Dependencies not scanned | Unknown CVEs | `pip-audit -r docs/requirements.txt` in CI |
-
-## Live install actions
-
-Recommended for `/home/bob/OlympusRepo`, which is the running service. These have **not** been applied.
-
-```bash
-# 1. Kill the default account now
-psql ... -c "UPDATE repo_users SET is_active = FALSE WHERE username = 'zeus';"
-# 2. Protect the DB password
-sudo chmod 600 /home/bob/OlympusRepo/.env
-# 3. Stop listening on all interfaces / stop running as root
-#    (edit /etc/systemd/system/olympusrepo.service: User=bob, --host 127.0.0.1)
-sudo systemctl daemon-reload && sudo systemctl restart olympusrepo
-# 4. Close open signup
-#    /zeus/config → registration_policy = invite_only
-```
 
 ## Verification
 
