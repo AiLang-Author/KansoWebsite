@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Timeline — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}
+<style>
+    .day { margin:18px 0 6px; color:#f0f6fc; font-weight:600; border-bottom:1px solid #30363d; padding-bottom:4px; }
+    .ev { display:grid; grid-template-columns:50px 22px 1fr; gap:6px; font-size:0.88em; padding:3px 0; }
+    .ev .tm { color:#8b949e; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% include "_tracker_nav.html" %}
+    <div class="row-between" style="margin-bottom:8px;">
+        <h1 style="margin:0;">Timeline</h1>
+        <div class="row small">{% for d in [7, 30, 90] %}<a class="btn {{ 'btn-primary' if days == d }}" href="?days={{ d }}" style="padding:2px 10px;">{{ d }}d</a>{% endfor %}</div>
+    </div>
+    {% set ns = namespace(day=None) %}
+    {% for it in items %}
+        {% set d = it.at.strftime('%A %Y-%m-%d') %}
+        {% if d != ns.day %}<div class="day">{{ d }}</div>{% set ns.day = d %}{% endif %}
+        <div class="ev">
+            <span class="tm">{{ it.at.strftime('%H:%M') }}</span>
+            <span>{% if it.kind == 'commit' %}⎇{% elif it.kind == 'comment' %}💬{% elif it.kind == 'ticket_new' %}✚{% elif it.kind == 'ticket_status' %}●{% else %}·{% endif %}</span>
+            <span>
+            {% if it.kind == 'commit' %}
+                <b>{{ it.username }}</b> committed
+                <a class="hash" href="/repo/{{ repo.name }}/commit/{{ it.commit_hash }}">{{ it.commit_hash[:10] }}</a>{% if it.rev %} <span class="muted">r{{ it.rev }}</span>{% endif %}:
+                {{ render_text((it.detail or '').split('\n')[0], repo.name) }}
+            {% elif it.kind == 'ticket_new' %}
+                <b>{{ it.username or 'someone' }}</b> opened <a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ it.number }}">#{{ it.number }}</a> {{ it.title }}
+            {% elif it.kind == 'comment' %}
+                <b>{{ it.username or 'someone' }}</b> commented on <a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ it.number }}">#{{ it.number }}</a>
+                <span class="muted">{{ (it.detail or '')[:120] }}</span>
+            {% else %}
+                <b>{{ it.username or 'system' }}</b> {{ it.kind.replace('ticket_','') }}
+                <a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ it.number }}">#{{ it.number }}</a>
+                <span class="muted">{{ it.detail }}</span>
+                {% if it.commit_hash %}<span class="muted">via</span> <a class="hash" href="/repo/{{ repo.name }}/commit/{{ it.commit_hash }}">{{ it.commit_hash[:10] }}</a>{% endif %}
+            {% endif %}
+            </span>
+        </div>
+    {% else %}
+        <p class="muted">Nothing in the last {{ days }} days.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -75,6 +75,40 @@ def create_repo(conn, name: str, owner_id: int, visibility: str = "public",
         raise
 
 
+class UnsafePathError(ValueError):
+    """A repository path that could escape a checkout or confuse git."""
+
+
+def normalize_repo_path(path: str) -> str:
+    """Validate and normalise a path stored inside a repository.
+
+    Rejects absolute paths, '..' and '.' segments, NUL/control characters,
+    and any '.git' segment (git refuses those, and a client checkout of one
+    could plant hooks). Backslashes are treated as separators. Every route
+    that accepts a path from a user must pass it through here before it is
+    written to repo_changesets / repo_staging_changes.
+    """
+    if not isinstance(path, str):
+        raise UnsafePathError("Path must be a string.")
+    p = path.replace("\\", "/")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in p):
+        raise UnsafePathError("Path contains control characters.")
+    if p.startswith("/") or (len(p) > 1 and p[1] == ":"):
+        raise UnsafePathError("Absolute paths are not allowed.")
+    parts = [seg for seg in p.split("/") if seg != ""]
+    if not parts:
+        raise UnsafePathError("Empty path.")
+    for seg in parts:
+        if seg in (".", ".."):
+            raise UnsafePathError("Relative path segments are not allowed.")
+        if seg.lower() == ".git":
+            raise UnsafePathError("'.git' path segments are not allowed.")
+    norm = "/".join(parts)
+    if len(norm) > 4096:
+        raise UnsafePathError("Path too long.")
+    return norm
+
+
 def get_repo(conn, name: str) -> dict | None:
     """Get repository by name."""
     return db.query_one(conn,
@@ -313,46 +347,9 @@ def commit(conn, repo_id: int, user_id: int, message: str,
         conn.rollback()
         raise
 
-    # Auto-link issue references from commit message
-    try:
-        from .app import _parse_issue_refs  # avoid circular import
-    except ImportError:
-        pass
-
-    # Inline the parser to avoid circular import
-    import re
-    issue_patterns = [
-        (r'(?:fixes|fix|closes|close|resolves|resolve)\s+#(\d+)', 'fixed'),
-        (r'(?:introduces|introduced)\s+#(\d+)', 'introduced'),
-        (r'(?:relates|related|see)\s+#(\d+)', 'related'),
-        (r'#(\d+)', 'mentioned'),
-    ]
-    seen_issues = set()
-    for pattern, link_type in issue_patterns:
-        for match in re.finditer(pattern, message, re.IGNORECASE):
-            num = int(match.group(1))
-            if num in seen_issues:
-                continue
-            seen_issues.add(num)
-            issue_row = db.query_one(conn,
-                "SELECT issue_id FROM repo_issues WHERE repo_id = %s AND number = %s",
-                (repo_id, num))
-            if issue_row:
-                try:
-                    db.execute(conn, """
-                        INSERT INTO repo_issue_commits
-                            (issue_id, commit_hash, link_type)
-                        VALUES (%s, %s, %s)
-                        ON CONFLICT DO NOTHING
-                    """, (issue_row["issue_id"], commit_hash, link_type))
-                    if link_type == 'fixed':
-                        db.execute(conn, """
-                            UPDATE repo_issues
-                               SET status = 'resolved', closed_at = NOW()
-                             WHERE issue_id = %s
-                        """, (issue_row["issue_id"],))
-                except Exception:
-                    pass
+    # Ticket keywords ("Fixes #12", "Refs #3") are linked by the
+    # trg_tracker_link_commit trigger (sql/020_tracker.sql), which covers
+    # every commit path, not just this one.
 
     rev = db.query_scalar(conn,
         "SELECT rev FROM repo_commits WHERE commit_hash = %s", (commit_hash,))
@@ -498,46 +495,7 @@ def commit_files(conn, repo_id: int, user_id: int, message: str,
         conn.rollback()
         raise
 
-    # Auto-link issue references from commit message
-    try:
-        from .app import _parse_issue_refs  # avoid circular import
-    except ImportError:
-        pass
-
-    # Inline the parser to avoid circular import
-    import re
-    issue_patterns = [
-        (r'(?:fixes|fix|closes|close|resolves|resolve)\s+#(\d+)', 'fixed'),
-        (r'(?:introduces|introduced)\s+#(\d+)', 'introduced'),
-        (r'(?:relates|related|see)\s+#(\d+)', 'related'),
-        (r'#(\d+)', 'mentioned'),
-    ]
-    seen_issues = set()
-    for pattern, link_type in issue_patterns:
-        for match in re.finditer(pattern, message, re.IGNORECASE):
-            num = int(match.group(1))
-            if num in seen_issues:
-                continue
-            seen_issues.add(num)
-            issue_row = db.query_one(conn,
-                "SELECT issue_id FROM repo_issues WHERE repo_id = %s AND number = %s",
-                (repo_id, num))
-            if issue_row:
-                try:
-                    db.execute(conn, """
-                        INSERT INTO repo_issue_commits
-                            (issue_id, commit_hash, link_type)
-                        VALUES (%s, %s, %s)
-                        ON CONFLICT DO NOTHING
-                    """, (issue_row["issue_id"], commit_hash, link_type))
-                    if link_type == 'fixed':
-                        db.execute(conn, """
-                            UPDATE repo_issues
-                               SET status = 'resolved', closed_at = NOW()
-                             WHERE issue_id = %s
-                        """, (issue_row["issue_id"],))
-                except Exception:
-                    pass
+    # Ticket keywords are linked by trg_tracker_link_commit (sql/020_tracker.sql).
 
     rev = db.query_scalar(conn,
         "SELECT rev FROM repo_commits WHERE commit_hash = %s", (commit_hash,))

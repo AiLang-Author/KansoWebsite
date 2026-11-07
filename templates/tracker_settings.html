@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Tracker settings — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}
+<style>
+    .vocab td { vertical-align:middle; }
+    .vocab input, .vocab select { padding:3px 6px; font-size:0.85em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    {% include "_tracker_nav.html" %}
+    <h1>Tracker settings</h1>
+
+    <div class="card">
+        <label class="row"><input type="checkbox" id="autoclose" {{ 'checked' if repo.tracker_autoclose }}>
+            Close tickets automatically when a commit says <code>Fixes #N</code> / <code>Closes #N</code> (imported history never closes tickets)</label>
+    </div>
+
+    <h2>Components</h2>
+    <p class="muted small">Areas of the system, e.g. <i>Kits/Interface Kit</i>, <i>Applications/Tracker</i>, <i>Drivers/Graphics</i>. A default owner is assigned new tickets automatically.</p>
+    <table class="vocab">
+        <tr><th>Name</th><th>Description</th><th>Default owner</th><th>Archived</th><th></th></tr>
+        {% for c in vocab.components %}
+        <tr data-kind="component" data-id="{{ c.component_id }}">
+            <td><input name="name" value="{{ c.name }}"></td>
+            <td><input name="description" value="{{ c.description or '' }}"></td>
+            <td><select name="default_owner"><option value="">—</option>{% for u in users %}<option value="{{ u.user_id }}" {{ 'selected' if u.user_id == c.default_owner }}>{{ u.username }}</option>{% endfor %}</select></td>
+            <td><input type="checkbox" name="archived" value="1" {{ 'checked' if c.archived }}></td>
+            <td><button class="btn save">Save</button> <button class="btn btn-danger del">Delete</button></td>
+        </tr>
+        {% endfor %}
+        <tr data-kind="component">
+            <td><input name="name" placeholder="New component"></td>
+            <td><input name="description"></td>
+            <td><select name="default_owner"><option value="">—</option>{% for u in users %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}</select></td>
+            <td></td><td><button class="btn btn-primary save">Add</button></td>
+        </tr>
+    </table>
+
+    <h2>Milestones</h2>
+    <p class="muted small">Release plans shown on the Roadmap, e.g. <i>R1/beta6</i>, <i>R1</i>, <i>Unscheduled</i>.</p>
+    <table class="vocab">
+        <tr><th>Name</th><th>Description</th><th>Due</th><th>Order</th><th>Completed</th><th></th></tr>
+        {% for m in vocab.milestones %}
+        <tr data-kind="milestone" data-id="{{ m.milestone_id }}">
+            <td><input name="name" value="{{ m.name }}"></td>
+            <td><input name="description" value="{{ m.description or '' }}"></td>
+            <td><input type="date" name="due_at" value="{{ m.due_at or '' }}"></td>
+            <td><input type="number" name="sort_order" value="{{ m.sort_order }}" style="width:70px;"></td>
+            <td><input type="checkbox" name="completed" value="1" {{ 'checked' if m.completed_at }}></td>
+            <td><button class="btn save">Save</button> <button class="btn btn-danger del">Delete</button></td>
+        </tr>
+        {% endfor %}
+        <tr data-kind="milestone">
+            <td><input name="name" placeholder="New milestone"></td>
+            <td><input name="description"></td>
+            <td><input type="date" name="due_at"></td>
+            <td><input type="number" name="sort_order" value="0" style="width:70px;"></td>
+            <td></td><td><button class="btn btn-primary save">Add</button></td>
+        </tr>
+    </table>
+
+    <h2>Versions</h2>
+    <p class="muted small">Released builds a bug can be reported against.</p>
+    <table class="vocab">
+        <tr><th>Name</th><th>Released</th><th></th></tr>
+        {% for v in vocab.versions %}
+        <tr data-kind="version" data-id="{{ v.version_id }}">
+            <td><input name="name" value="{{ v.name }}"></td>
+            <td><input type="date" name="released_at" value="{{ v.released_at or '' }}"></td>
+            <td><button class="btn save">Save</button> <button class="btn btn-danger del">Delete</button></td>
+        </tr>
+        {% endfor %}
+        <tr data-kind="version">
+            <td><input name="name" placeholder="New version"></td>
+            <td><input type="date" name="released_at"></td>
+            <td><button class="btn btn-primary save">Add</button></td>
+        </tr>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const base = '/api/repos/{{ repo.name }}/tracker/';
+    document.querySelectorAll('.vocab tr[data-kind]').forEach(function (row) {
+        const save = row.querySelector('.save'), del = row.querySelector('.del');
+        save.addEventListener('click', async function () {
+            const fd = new FormData();
+            if (row.dataset.id) fd.append('id', row.dataset.id);
+            row.querySelectorAll('input, select').forEach(function (el) {
+                if (el.type === 'checkbox') { if (el.checked) fd.append(el.name, '1'); }
+                else fd.append(el.name, el.value);
+            });
+            await tkSend(base + row.dataset.kind, fd);
+            location.reload();
+        });
+        if (del) del.addEventListener('click', async function () {
+            if (!confirm('Delete? Tickets keep their other fields; this one is cleared.')) return;
+            await tkSend(base + row.dataset.kind + '/' + row.dataset.id, null, 'DELETE');
+            location.reload();
+        });
+    });
+    document.getElementById('autoclose').addEventListener('change', async function () {
+        await tkSend('/api/repos/{{ repo.name }}/tracker-autoclose', { on: this.checked ? '1' : '0' });
+    });
+})();
+</script>
+{% endblock %}

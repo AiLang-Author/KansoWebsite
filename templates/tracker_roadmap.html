@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Roadmap — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% include "_tracker_nav.html" %}
+    <div class="row-between" style="margin-bottom:12px;">
+        <h1 style="margin:0;">Roadmap</h1>
+        <a class="btn" href="?completed={{ 0 if show_completed else 1 }}">{{ 'Hide' if show_completed else 'Show' }} completed milestones</a>
+    </div>
+
+    {% for m in milestones %}
+    <div class="card">
+        <div class="row-between">
+            <h2 style="margin:0;"><a href="/repo/{{ repo.name }}/issues?status=all&milestone={{ m.milestone_id }}" style="color:#f0f6fc;">{{ m.name }}</a>
+                {% if m.completed_at %}<span class="pill st-closed">completed {{ m.completed_at.strftime('%Y-%m-%d') }}</span>{% endif %}</h2>
+            <span class="muted small">
+                {% if m.due_at %}due {{ m.due_at }}{% else %}no date set{% endif %}
+            </span>
+        </div>
+        <div class="bar" style="margin:10px 0 4px;" title="{{ m.closed }} closed, {{ m.active }} in progress, {{ m.total }} total">
+            <div class="done" style="width:{{ m.pct_closed }}%"></div>
+            <div class="act" style="width:{{ m.pct_active }}%"></div>
+        </div>
+        <div class="row small muted">
+            <a href="/repo/{{ repo.name }}/issues?status=closed&milestone={{ m.milestone_id }}">{{ m.closed }} closed</a> ·
+            <a href="/repo/{{ repo.name }}/issues?status=active&milestone={{ m.milestone_id }}">{{ m.total - m.closed }} active</a> ·
+            {{ m.active }} in progress · {{ m.pct_closed }}% done
+            {% if m.urgent %}· <a href="/repo/{{ repo.name }}/issues?status=active&milestone={{ m.milestone_id }}&priority=blocker" style="color:#f85149;">{{ m.urgent }} blocker/critical</a>{% endif %}
+            · <a href="/repo/{{ repo.name }}/board?milestone={{ m.milestone_id }}">board</a>
+        </div>
+        {% if m.description %}<div class="tk-text small" style="margin-top:8px;">{{ render_text(m.description, repo.name) }}</div>{% endif %}
+        {% if m.by_component %}
+        <table style="margin-top:10px; font-size:0.85em;">
+            {% for c in m.by_component %}
+            <tr><td style="width:40%;">{{ c.name }}</td>
+                <td><div class="bar"><div class="done" style="width:{{ (100 * c.closed / c.total)|round|int if c.total else 0 }}%"></div></div></td>
+                <td class="muted" style="width:70px; text-align:right;">{{ c.closed }}/{{ c.total }}</td></tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No milestones yet.</p>
+        {% if perms.admin %}<a class="btn btn-primary" href="/repo/{{ repo.name }}/tracker/settings">Create milestones</a>{% endif %}</div>
+    {% endfor %}
+</div>
+{% endblock %}
