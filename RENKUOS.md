@@ -54,6 +54,7 @@ psql ... -f sql/021_security.sql     # disables zeus/changeme, session/PAT revoc
 ```
 
 Behaviour changes to know about:
+- **Git remote credentials** are re-encrypted at first startup under a key outside the database (`.olympusrepo/creds.key`, or `OLYMPUSREPO_CREDS_KEY`). Back that file up separately from the database. Check with `olympusrepo creds status`. Revoke and reissue tokens stored before the upgrade, because old dumps contain the old key.
 - **Federation offers** now need the signer's public key in `offer_trusted_keys` (set it at `/zeus/config`), or `offer_policy=open`.
 - Password-reset tokens issued before the upgrade stop working.
 - State-changing requests from other origins are refused. If the UI is served from a second hostname, add it to `OLYMPUSREPO_TRUSTED_ORIGINS`.
@@ -69,5 +70,6 @@ olympusrepo/core/tracker.py       tracker rules and queries
 olympusrepo/web/tracker.py        tracker routes
 templates/tracker_*.html          tracker pages (old repo_issues / issue_detail / new_issue removed)
 templates/_tracker_{head,nav}.html  shared tracker CSS, sub-nav and fetch helper
+olympusrepo/core/credbox.py       credential encryption (key outside the DB)
 docs/SECURITY_AUDIT.md            audit report
 ```

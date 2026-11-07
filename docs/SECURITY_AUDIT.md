@@ -25,7 +25,7 @@ Every *Fixed* item has a regression test (see [Verification](#verification)).
 | 12 | Medium | No CSRF defence beyond SameSite; no security headers | Fixed |
 | 13 | Medium | `prune` deletes blobs of pending offers (including anonymous offerings) | Fixed |
 | 14 | Medium | `/zeus/config` shows the credential-encryption key | Fixed |
-| 15 | Medium | Remote-credential encryption key stored next to the ciphertext | **Open** |
+| 15 | Medium | Remote-credential encryption key stored next to the ciphertext | Fixed |
 | 16 | Medium | Service runs as root on `0.0.0.0` over plain HTTP; `.env` world-readable | Fixed in template; **live install still exposed** |
 | 17 | Low | Import progress SSE is unauthenticated | Fixed |
 | 18 | Low | Commit comments readable on private repos | Fixed |
@@ -119,10 +119,21 @@ The session cookie is `SameSite=Strict`, which blocks most CSRF, but there was n
 
 **Fix:** that key is excluded from the listing.
 
-### 15. Credential encryption key stored with the data — Medium (**open**)
-Remote credentials are encrypted with `pgp_sym_encrypt(..., (SELECT value FROM repo_server_config WHERE key='git_creds_key'))`. The key sits in the same database as the ciphertext, so a database dump or backup reveals every stored git credential.
+### 15. Credential encryption key stored with the data — Medium (fixed)
+Upstream encrypted remote credentials with `pgp_sym_encrypt(..., (SELECT value FROM repo_server_config WHERE key='git_creds_key'))`. The key sat in the same database as the ciphertext, so any database dump or backup revealed every stored git token and SSH key. Passing a key to pgcrypto as a parameter would not have helped either: with `log_statement` enabled, Postgres logs bound parameters.
 
-**Recommendation:** read the key from `OLYMPUSREPO_CREDS_KEY` (or a 0600 key file outside the database), then run a one-off re-encryption of `repo_git_remotes`. This was not done here because it needs a migration of existing secrets.
+**Fix:** `olympusrepo/core/credbox.py`.
+- **Encryption:** AES-256-GCM, done in Python. The key and the plaintext never reach PostgreSQL.
+- **Key source:** `OLYMPUSREPO_CREDS_KEY` (64 hex characters), or `OLYMPUSREPO_CREDS_KEY_FILE`, or `<install>/.olympusrepo/creds.key`. The key file is created with mode 0600, and a group- or world-readable key file is refused.
+- **Binding:** each ciphertext is bound to its remote (repo id + name), so moving it to another row fails authentication. A key id in the header turns a wrong key into a clear error instead of garbage output.
+- **Migration:** at startup, the app re-encrypts legacy pgcrypto rows. It deletes `git_creds_key` only after every row verifies under the new key, all in one transaction. One bad row means nothing changes.
+- **CLI:** `olympusrepo creds status | init | migrate | rotate`. `rotate` re-seals every row inside a transaction, then swaps the key file and keeps `creds.key.old` for recovery.
+- `016_git_push.sql` no longer creates a key in the database.
+
+**Operator notes:**
+- Back up `creds.key` separately from the database. Without it, stored credentials have to be re-entered.
+- Dumps taken *before* this upgrade still contain the old key next to the old ciphertexts. Revoke and reissue any tokens or deploy keys stored before upgrading.
+- Rotation briefly mismatches a running server: requests that read credentials between the database commit and the key-file swap fail. Rotate during a quiet period.
 
 ### 16. Deployment — Medium
 Live install:
@@ -150,7 +161,6 @@ The live install has **not** been changed. See [Live install actions](#live-inst
 
 | Item | Risk | Suggested fix |
 |------|------|---------------|
-| Credential key next to ciphertext (#15) | DB dump exposes git credentials | Move the key to env or a file, then re-encrypt |
 | CSP needs `'unsafe-inline'` | XSS defence-in-depth is weaker | Move inline scripts and `onclick=` handlers to static JS with nonces |
 | `HTTPException(500, str(e))` in several routes | Leaks SQL and internal details | Log server-side; return a generic message |
 | Rate limiters live in process memory | Reset on restart; not shared across workers | Store counters in a Postgres table (same pattern as `repo_anon_rate_log`) |
@@ -184,6 +194,7 @@ sudo systemctl daemon-reload && sudo systemctl restart olympusrepo
 The tests run against a throwaway PostgreSQL 16 cluster with all migrations applied:
 - `test_tracker.py`: 56 checks covering tracker permissions, workflow, private-repo isolation, attachment handling, and commit-keyword linking.
 - `test_security.py`: 23 checks, one or more per fixed finding.
+- `test_credbox.py`: 20 checks covering legacy migration (including rollback on a corrupt row), a `pg_dump` with no plaintext or key, tamper and row-swap rejection, wrong-key and loose-permission errors, rotation, and migration at startup.
 - A smoke test of the existing pages (home, repo, commits, mana, Zeus pages, tokens, remotes, web upload).
 
 All passed on 2026-11-07.

@@ -14,4 +14,5 @@ export OLYMPUSREPO_DESTRUCTIVE_TESTS=1 OLYMPUSREPO_DB_HOST=/tmp OLYMPUSREPO_DB_P
 PYTHONPATH=. python tests/test_tracker.py
 psql -h /tmp -p 5499 -U olympus -d olympusrepo -c "SELECT repo_create_user('zeus','changeme','zeus',NULL,NULL)" -f sql/021_security.sql
 PYTHONPATH=. python tests/test_security.py
+PYTHONPATH=. python tests/test_credbox.py     # needs pg_dump on PATH
 ```
