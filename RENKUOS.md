@@ -5,6 +5,8 @@ This is the version control and tracking system for the RenkuOS Haiku fork. It k
 1. **A built-in bug tracker and planner**, modelled on Haiku's Trac tracker.
 2. **A security hardening pass.** See [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
 
+The infrastructure proposal (hosting, build farm, app store, AI triage, supply-chain defence) is in [docs/renkuos/](docs/renkuos/README.md).
+
 Upstream: `https://github.com/AiLang-Author/OlympusRepo` (remote `upstream`). Branch: `renkuos/main`.
 
 ## Tracker
