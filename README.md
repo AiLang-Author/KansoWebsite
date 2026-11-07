@@ -1,3 +1,5 @@
+> **RenkuOS fork.** Adds a Trac-style bug tracker and planning board, plus a security hardening pass. See [RENKUOS.md](RENKUOS.md) and [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
+
 # OlympusRepo
 
 **Sovereign version control. No corporate hooks. No subscriptions.**
