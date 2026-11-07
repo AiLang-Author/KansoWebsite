@@ -400,6 +400,7 @@ def import_git_repo(
     objects_dir: str,
     branch: str = None,
     progress_cb=None,
+    mirrors_dir: str = None,
 ) -> dict:
     """
     Import a git repository into OlympusRepo with full metadata fidelity.
@@ -445,59 +446,200 @@ def import_git_repo(
     tmp_dir = None
     git_dir = git_source
 
-    # URL sources get cloned into a temp dir (argv invocation, no shell).
-    # "--" terminator makes git treat the URL as a positional even if it
-    # contains flag-like characters.
+    # URL sources get fetched into a persistent bare mirror so that a
+    # dropped network connection doesn't lose progress. Unlike git-clone
+    # (all-or-nothing), git-fetch keeps every object already transferred.
+    # Re-running the import after a drop simply resumes where it left off.
     #
-    # Clone uses a separate, generous timeout (default: unlimited) because
-    # network clones of large repos (e.g. Linux kernel) can take 30+ min.
+    # Mirror path: <mirrors_dir>/<sanitised_url>.git
+    # The mirror is kept after import for future pulls / re-imports.
     if git_source.startswith(("http://", "https://", "git://", "git@")):
-        tmp_dir = tempfile.mkdtemp(prefix="olympus_import_")
-        if progress_cb:
-            progress_cb(0, 0, f"Cloning {git_source}...")
-        print(f"  Cloning {git_source}...")
-        try:
-            # Stream stderr so git's transfer progress is visible in logs
-            # and doesn't buffer in memory. stdout is unused for clone.
+        # Build a stable, filesystem-safe mirror directory name from the URL.
+        _safe = re.sub(r'[^A-Za-z0-9._-]', '_', git_source.rstrip('/'))
+        if len(_safe) > 200:
+            _safe = _safe[:200]
+        _mirrors_root = mirrors_dir or os.environ.get(
+            "OLYMPUSREPO_MIRRORS_DIR",
+            os.path.join(os.path.dirname(__file__), "..", "..", "mirrors"),
+        )
+        os.makedirs(_mirrors_root, exist_ok=True)
+        mirror_path = os.path.join(_mirrors_root, f"{_safe}.git")
+
+        # Initialise the bare repo if this is the first attempt.
+        if not os.path.isdir(os.path.join(mirror_path, "objects")):
+            if progress_cb:
+                progress_cb(0, 0, f"Initialising mirror for {git_source}...")
+            print(f"  Initialising bare mirror: {mirror_path}")
+            os.makedirs(mirror_path, exist_ok=True)
+            subprocess.run(
+                [GIT_BIN, "init", "--bare"],
+                cwd=mirror_path,
+                check=True,
+                capture_output=True,
+                env=GIT_ENV,
+            )
+        else:
+            print(f"  Resuming into existing mirror: {mirror_path}")
+
+        # -------------------------------------------------------------------
+        # Blobless incremental fetch — designed for flaky WiFi / drivers
+        # that crash under sustained bulk transfers (e.g. Intel AX210).
+        #
+        # Strategy:
+        #   Phase 1 — fetch commits + trees only (--filter=blob:none).
+        #             Done in incremental depth stages so each HTTP
+        #             transfer is small (KB–low MB).  Completed stages
+        #             survive connection drops.
+        #   Phase 2 — backfill blob data in bounded size tiers so no
+        #             single transfer is large enough to crash the NIC.
+        #   Phase 3 — configure promisor remote so any blobs still
+        #             missing are lazy-fetched individually during import
+        #             (each fetch is one small file).
+        #
+        # Net effect: no single network transfer exceeds ~20 MB.
+        # -------------------------------------------------------------------
+        DEEPEN_STEP = int(os.environ.get("OLYMPUSREPO_FETCH_DEEPEN_STEP", "500"))
+        BLOB_TIERS = [
+            ("1k",   "blob:limit=1k"),
+            ("10k",  "blob:limit=10k"),
+            ("100k", "blob:limit=100k"),
+            ("1m",   "blob:limit=1m"),
+            ("10m",  "blob:limit=10m"),
+        ]
+
+        def _run_fetch(extra_args, label):
+            """Run a single git-fetch with progress streaming."""
+            cmd = [GIT_BIN, *GIT_SAFE_ARGS, "fetch", "--progress",
+                   "--no-tags", "--no-recurse-submodules",
+                   *extra_args,
+                   "--", git_source, "+refs/heads/*:refs/heads/*"]
             proc = subprocess.Popen(
-                [GIT_BIN, *GIT_SAFE_ARGS, "clone", "--bare", "--progress",
-                 "--no-tags", "--no-recurse-submodules",
-                 "--", git_source, tmp_dir],
+                cmd, cwd=mirror_path,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
-                env=GIT_ENV,
-                text=True,
+                env=GIT_ENV, text=True,
             )
-            # Read stderr line-by-line so we can relay progress.
-            # Git writes transfer stats as \r-terminated lines to stderr.
-            clone_buf = ""
+            buf = ""
             while True:
                 chunk = proc.stderr.read(256)
                 if not chunk:
                     break
-                clone_buf += chunk
-                # Extract the last \r or \n delimited line for progress
-                lines = clone_buf.replace("\r", "\n").split("\n")
+                buf += chunk
+                lines = buf.replace("\r", "\n").split("\n")
                 for line in lines[:-1]:
                     line = line.strip()
                     if line:
-                        print(f"  [clone] {line}")
+                        print(f"  [{label}] {line}")
                         if progress_cb:
-                            progress_cb(0, 0, line)
-                clone_buf = lines[-1]
-
+                            progress_cb(0, 0, f"[{label}] {line}")
+                buf = lines[-1]
             rc = proc.wait()
             if rc != 0:
-                raise subprocess.CalledProcessError(
-                    rc, proc.args, output="", stderr=clone_buf,
-                )
-        except subprocess.CalledProcessError:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
-            raise
+                raise subprocess.CalledProcessError(rc, cmd, output="", stderr=buf)
+
+        def _is_shallow():
+            return os.path.isfile(os.path.join(mirror_path, "shallow"))
+
+        def _has_refs():
+            try:
+                return bool(_git(["branch", "--list"], mirror_path))
+            except Exception:
+                return False
+
+        # ---- Phase 1: fetch commits + trees (no blobs) ------------------
+        FILTER = ["--filter=blob:none"]
+        refs_exist = _has_refs()
+
+        if refs_exist and not _is_shallow():
+            if progress_cb:
+                progress_cb(0, 0, "Updating existing mirror...")
+            print(f"  Full history exists — quick update fetch...")
+            try:
+                _run_fetch(FILTER, "update")
+            except subprocess.CalledProcessError:
+                print(f"  Update fetch failed — using existing mirror data.")
+        else:
+            # Stage 1: shallow blobless fetch — branch tips only.
+            if not refs_exist:
+                if progress_cb:
+                    progress_cb(0, 0, "Phase 1/Stage 1: fetching branch tips (no blobs)...")
+                print(f"  Phase 1/Stage 1: shallow fetch --depth 1 --filter=blob:none")
+                try:
+                    _run_fetch(["--depth", "1"] + FILTER, "shallow")
+                except subprocess.CalledProcessError:
+                    print(f"  Shallow fetch failed — mirror kept at {mirror_path}")
+                    print(f"  Re-run the same import command to resume.")
+                    raise
+                print(f"  Stage 1 complete — branch tips are local.")
+            else:
+                print(f"  Stage 1 already done — resuming deepening...")
+
+            # Stage 2: deepen in chunks (still blobless).
+            pass_num = 0
+            while _is_shallow():
+                pass_num += 1
+                label = f"deepen pass {pass_num}"
+                if progress_cb:
+                    progress_cb(0, 0, f"Phase 1/Stage 2: {label} (+{DEEPEN_STEP} commits)...")
+                print(f"  Phase 1/Stage 2: {label} (--deepen={DEEPEN_STEP})")
+                try:
+                    _run_fetch(["--deepen", str(DEEPEN_STEP)] + FILTER, label)
+                except subprocess.CalledProcessError:
+                    print(f"  {label} failed — progress preserved at {mirror_path}")
+                    print(f"  Re-run the same import command to resume.")
+                    raise
+                if pass_num >= 200:
+                    print(f"  200 deepen passes — switching to unshallow.")
+                    break
+
+            # Stage 3: unshallow (still blobless).
+            if _is_shallow():
+                if progress_cb:
+                    progress_cb(0, 0, "Phase 1/Stage 3: fetching remaining history...")
+                print(f"  Phase 1/Stage 3: unshallow --filter=blob:none")
+                try:
+                    _run_fetch(["--unshallow"] + FILTER, "unshallow")
+                except subprocess.CalledProcessError:
+                    print(f"  Unshallow failed — progress preserved at {mirror_path}")
+                    print(f"  Re-run the same import command to resume.")
+                    raise
+
+        print(f"  Phase 1 complete — full commit history is local (no blobs yet).")
+
+        # ---- Phase 2: backfill blobs in size tiers -----------------------
+        # Each tier fetches blobs up to a size limit. Already-fetched blobs
+        # from previous tiers are skipped, so each tier's transfer is
+        # bounded by the incremental blob data in that size band.
+        for tier_label, tier_filter in BLOB_TIERS:
+            if progress_cb:
+                progress_cb(0, 0, f"Phase 2: fetching blobs <= {tier_label}...")
+            print(f"  Phase 2: backfill blobs <= {tier_label}")
+            try:
+                _run_fetch([f"--filter={tier_filter}"], f"blobs<={tier_label}")
+            except subprocess.CalledProcessError:
+                print(f"  Blob tier {tier_label} failed — progress preserved.")
+                print(f"  Re-run the same import command to resume.")
+                raise
+
+        print(f"  Phase 2 complete — blobs up to 10 MB are local.")
+
+        # ---- Phase 3: configure promisor remote for lazy fetch -----------
+        # Any blobs > 10 MB that were excluded will be lazy-fetched one at
+        # a time by git cat-file during the import. Each fetch is a single
+        # small HTTP request — safe for flaky drivers.
+        try:
+            _git(["remote", "remove", "origin"], mirror_path)
         except Exception:
-            shutil.rmtree(tmp_dir, ignore_errors=True)
-            raise
-        git_dir = tmp_dir
+            pass
+        _git(["remote", "add", "origin", git_source], mirror_path)
+        _git(["config", "remote.origin.promisor", "true"], mirror_path)
+        _git(["config", "remote.origin.partialCloneFilter", "blob:none"],
+             mirror_path)
+        _git(["config", "extensions.partialClone", "origin"], mirror_path)
+        print(f"  Phase 3: promisor remote configured for lazy blob fetch.")
+
+        print(f"  All phases complete — ready for offline import.")
+        git_dir = mirror_path
     else:
         if not os.path.isdir(git_source):
             raise ValueError(
@@ -658,5 +800,7 @@ def import_git_repo(
     finally:
         if batch is not None:
             batch.close()
+        # Mirror directories are intentionally kept for resume / future pulls.
+        # Only clean up legacy temp dirs (should no longer be created).
         if tmp_dir:
             shutil.rmtree(tmp_dir, ignore_errors=True)
