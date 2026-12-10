@@ -1617,6 +1617,62 @@ def create_branch_api(name: str, request: Request,
 # =========================================================================
 # PERSONAL ACCESS TOKENS (web)
 # =========================================================================
+@app.get("/account", response_class=HTMLResponse)
+def account_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    if not user:
+        return RedirectResponse("/login?next=/account", status_code=302)
+    return templates.TemplateResponse(request, "account.html", {"user": user})
+
+
+@app.post("/api/auth/update-profile")
+def update_profile(
+    request: Request,
+    full_name: str = Form(""),
+    email: str = Form(""),
+    conn=Depends(get_db),
+):
+    user = require_user(request, conn)
+    clean_name = full_name.strip()[:120] or None
+    clean_email = email.strip()[:255] or None
+    try:
+        db.execute(
+            conn,
+            "UPDATE repo_users SET full_name = %s, email = %s WHERE user_id = %s",
+            (clean_name, clean_email, user["user_id"]),
+        )
+    except Exception:
+        conn.rollback()
+        raise HTTPException(400, "Could not update profile (email may already be in use).")
+    return {"status": "ok"}
+
+
+@app.post("/api/auth/change-password")
+def change_password(
+    request: Request,
+    current_password: str = Form(...),
+    new_password: str = Form(...),
+    confirm_password: str = Form(...),
+    conn=Depends(get_db),
+):
+    user = require_user(request, conn)
+    if not db.verify_password(conn, user["username"], current_password):
+        raise HTTPException(401, "Current password is incorrect.")
+    if len(new_password) < db.MIN_PASSWORD_LENGTH:
+        raise HTTPException(400, f"New password must be at least {db.MIN_PASSWORD_LENGTH} characters.")
+    if new_password != confirm_password:
+        raise HTTPException(400, "New passwords do not match.")
+    db.execute(
+        conn,
+        "UPDATE repo_users SET password_hash = crypt(%s, gen_salt('bf', 12)) WHERE user_id = %s",
+        (new_password, user["user_id"]),
+        commit=False,
+    )
+    db.audit_log(conn, "password_change", user_id=user["user_id"], commit=False)
+    conn.commit()
+    return {"status": "ok"}
+
+
 @app.get("/account/tokens", response_class=HTMLResponse)
 def tokens_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)

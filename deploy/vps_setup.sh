@@ -133,6 +133,6 @@ ufw --force enable >/dev/null
 echo ""
 echo "Setup complete! Next steps:"
 echo "  1. Create your Emperor (admin) account:"
-echo "     sudo -u $SERVICE_USER bash -c 'cd $INSTALL_DIR && set -a && source .env && set +a && .venv/bin/python -c \"from kansovcs.core import db; c=db.connect(); db.create_user(c, \\\"zeus\\\", \\\"CHANGE_THIS_PASSWORD\\\", role=\\\"zeus\\\"); print(\\\"created\\\")\"'"
+echo "     sudo -u $SERVICE_USER bash -c 'cd $INSTALL_DIR && set -a && source .env && set +a && .venv/bin/python -c \"from kansovcs.core import db; c=db.connect(); db.create_user(c, \\\"zeus\\\", \\\"CHANGE_THIS_PASSWORD\\\", role=\\\"zeus\\\"); c.commit(); print(\\\"created\\\")\"'"
 echo "  2. Back up $INSTALL_DIR/.kansovcs/creds.key off-server."
 echo "  3. Visit https://$DOMAIN/"
