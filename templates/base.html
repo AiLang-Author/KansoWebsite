@@ -290,10 +290,10 @@
                           border-radius:8px; font-size:0.65em; padding:1px 5px;
                           font-weight:700; min-width:16px; text-align:center;"></span>
                 </a>
-                <span class="user-badge">
+                <a href="/account" class="user-badge" title="My Account &amp; Password" style="text-decoration:none;">
                     {{ user.username }}
-                    <span class="role-tag role-{{ user.role | role_label }}">{{ user.role | role_label }}</span>
-                </span>
+                    <span class="role-tag role-{{ user.role }}">{{ user.role | role_label }}</span>
+                </a>
                 <div id="notif-wrapper" style="position:relative;">
                     <button id="notif-btn" class="btn"
                             style="padding:6px 10px; position:relative; background:none; border:none;">
