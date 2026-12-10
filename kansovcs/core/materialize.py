@@ -22,6 +22,8 @@ Correctness notes:
     the resolution of any conflicts. Those get applied last, which
     overwrites the first-parent tree state correctly.
 """
+from __future__ import annotations
+
 
 from typing import Optional
 

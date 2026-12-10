@@ -4,6 +4,8 @@ Personal Access Tokens for git CLI and API authentication.
 Copyright (c) 2026 Sean Collins, 2 Paws Machine and Engineering
 MIT License
 """
+from __future__ import annotations
+
 
 import secrets
 from datetime import datetime, timedelta, timezone

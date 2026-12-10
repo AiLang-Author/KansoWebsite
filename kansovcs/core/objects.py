@@ -12,6 +12,8 @@
 # First 2 hex chars = subdirectory, rest = filename.
 # This avoids filesystem issues with too many files in one directory.
 
+from __future__ import annotations
+
 import gzip
 import hashlib
 import os

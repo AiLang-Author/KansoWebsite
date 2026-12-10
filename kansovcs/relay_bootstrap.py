@@ -7,6 +7,8 @@
 # Run your own: pip install kansorelay && kansorelay
 # Add it to KANSOVCS_RELAYS in your .env.
 
+from __future__ import annotations
+
 BOOTSTRAP_RELAYS = [
     "https://relay1.kansoos.org",
     "https://relay2.olympus.community",

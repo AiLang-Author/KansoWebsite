@@ -13,6 +13,8 @@
 #     pending/            - offline commits waiting to sync
 #     cache/              - cached object content for offline work
 
+from __future__ import annotations
+
 import fnmatch
 import json
 import os

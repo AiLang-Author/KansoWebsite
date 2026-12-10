@@ -8,6 +8,8 @@ Invariant: the gateway is derived state. It can always be rebuilt from
 repo_commits + repo_changesets + the blob store. If corrupted, delete
 it and call ensure_gateway_synced() to rebuild.
 """
+from __future__ import annotations
+
 
 import os
 import shutil

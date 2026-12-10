@@ -4,6 +4,8 @@ Post-clone and instance setup automation.
 Copyright (c) 2026 Sean Collins, 2 Paws Machine and Engineering
 MIT License
 """
+from __future__ import annotations
+
 
 import os
 import secrets

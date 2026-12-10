@@ -82,7 +82,7 @@ echo "==> Setting up Python virtualenv..."
 python3 -m venv "$INSTALL_DIR/.venv"
 "$INSTALL_DIR/.venv/bin/pip" install --upgrade pip -q
 "$INSTALL_DIR/.venv/bin/pip" install -q \
-    fastapi "uvicorn[standard]" psycopg2-binary jinja2 python-multipart httpx cryptography pydantic websockets
+    fastapi "uvicorn[standard]" psycopg2-binary jinja2 python-multipart httpx cryptography pydantic websockets eval_type_backport
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR/.venv"
 
 echo "==> Installing systemd service..."

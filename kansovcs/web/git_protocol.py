@@ -13,6 +13,8 @@ Routes (mount under app.include_router(router)):
 The handlers are byte pipes into the git binaries running against the
 gateway bare repo. We add auth, access log, and post-push reingest.
 """
+from __future__ import annotations
+
 
 import asyncio
 import base64

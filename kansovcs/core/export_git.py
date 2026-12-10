@@ -22,6 +22,8 @@ Imported commits that carry full original metadata (including
 author_tz_offset / committer_tz_offset) should round-trip with their
 original SHAs. A mismatch indicates metadata was lost somewhere.
 """
+from __future__ import annotations
+
 
 import os
 import re

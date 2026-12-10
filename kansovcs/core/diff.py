@@ -8,6 +8,8 @@
 # If diff3 isn't available, merge operations fail loudly rather than silently
 # producing wrong output.
 
+from __future__ import annotations
+
 import difflib
 import os
 import subprocess

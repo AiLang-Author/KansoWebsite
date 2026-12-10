@@ -7,6 +7,8 @@
 # Environment variables:
 #   KANSOVCS_COOKIE_SECURE=1   set secure cookie flag (for HTTPS production)
 
+from __future__ import annotations
+
 import os
 import subprocess
 from typing import Optional

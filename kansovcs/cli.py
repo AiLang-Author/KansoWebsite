@@ -6,6 +6,8 @@
 # Usage: python -m kansovcs <command> [options]
 #   or:  kansovcs <command> [options]  (if installed as entry point)
 
+from __future__ import annotations
+
 import argparse
 import os
 import sys

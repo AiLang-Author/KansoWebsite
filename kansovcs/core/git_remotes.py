@@ -4,6 +4,8 @@ Manage git remote configuration (URL, auth credentials, mirror path).
 Copyright (c) 2026 Sean Collins, 2 Paws Machine and Engineering
 MIT License
 """
+from __future__ import annotations
+
 
 import re
 from urllib.parse import urlparse, urlunparse, quote
