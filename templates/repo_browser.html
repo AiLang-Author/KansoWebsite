@@ -1,0 +1,954 @@
+{% extends "base.html" %}
+{% block title %}{{ repo.name }} &mdash; KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* BeOS retro background inherited from base.html */
+
+    /* File Tree */
+    .tree-row {
+        display: flex;
+        align-items: center;
+        padding: 8px 16px;
+        border-bottom: 1px solid #e6e6e0;
+    }
+    .tree-row:last-child {
+        border-bottom: none;
+    }
+    .tree-row:hover {
+        background: #e6e6e0;
+    }
+    .tree-folder {
+        cursor: pointer;
+        user-select: none;
+        background: #ffffff;
+        font-weight: 600;
+    }
+    .tree-icon {
+        width: 24px;
+        text-align: center;
+        margin-right: 8px;
+        display: inline-block;
+    }
+    .tree-item-name { flex: 1; }
+    .tree-item-size {
+        color: #5d646d;
+        font-size: 0.9em;
+        text-align: right;
+        min-width: 80px;
+    }
+    .pay-tribute-box {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 20px 0 24px 0;
+        padding: 14px 20px;
+        background: #fffbef;
+        border: 2px solid #d1a300;
+        border-left: 6px solid #ffcb05;
+        border-radius: 6px;
+        color: #1e2226;
+        text-decoration: none;
+        transition: transform 0.12s ease, box-shadow 0.12s ease,
+                    border-color 0.12s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .pay-tribute-box:hover {
+        transform: translateY(-1px);
+        border-color: #1c5ca8;
+        box-shadow: 0 4px 12px rgba(28, 92, 168, 0.14);
+        text-decoration: none;
+    }
+    .pay-tribute-box .pt-icon {
+        font-size: 1.8em;
+        line-height: 1;
+        color: #b8860b;
+    }
+    .pay-tribute-box .pt-body {
+        flex: 1;
+        line-height: 1.4;
+    }
+    .pay-tribute-box .pt-body strong {
+        color: #1c5ca8;
+        display: block;
+        font-size: 1.02em;
+        letter-spacing: 0.01em;
+    }
+    .pay-tribute-box .pt-sub {
+        display: block;
+        color: #363c44;
+        font-size: 0.9em;
+        margin-top: 2px;
+    }
+    .pay-tribute-box .pt-arrow {
+        color: #1c5ca8;
+        font-size: 1.4em;
+        font-weight: 700;
+        margin-left: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Repo header -->
+    <div class="row-between" style="margin-bottom:24px;">
+        <div>
+            <h1 style="margin-bottom:4px;">{{ repo.name }}</h1>
+            {% if repo.description %}
+                <p style="color:#5d646d; margin:0;">{{ repo.description }}</p>
+            {% endif %}
+            {% if fork_source %}
+            <p style="color:#5d646d; font-size:0.85em; margin:0;">
+                Forked from <a href="/repo/{{ fork_source }}">{{ fork_source }}</a>
+            </p>
+            {% endif %}
+        </div>
+        <div class="row">
+            <span class="badge badge-{{ repo.visibility }}">{{ repo.visibility }}</span>
+            {% if user %}
+                <a href="/api/repos/{{ repo.name }}/clone" class="btn">Clone</a>
+                {% if user.user_id != repo.owner_id %}
+                <button id="fork-btn" class="btn">Fork</button>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Branch selector -->
+    {% if branches %}
+    <div class="row" style="margin-bottom:16px; align-items:center; flex-wrap:wrap;">
+        <span style="color:#5d646d; font-size:0.9em;">Branch:</span>
+        {% for b in branches %}
+            {% set bname = b.ref_name.replace('refs/heads/', '') %}
+            <a href="/repo/{{ repo.name }}?branch={{ bname }}"
+               class="btn {% if bname == current_branch %}btn-primary{% endif %}"
+               style="padding:4px 10px; font-size:0.85em;">
+                {{ bname }}
+            </a>
+        {% endfor %}
+        {% if user %}
+        <button id="new-branch-btn" class="btn"
+                style="padding:4px 10px; font-size:0.85em;
+                       background:#e6e6e0; color:#1c5ca8;
+                       border:1px dashed #cfcfc8;">
+            + New Branch
+            <span style="font-family:monospace;font-size:0.85em;opacity:0.6;">/ git branch</span>
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- New-branch modal — opens from the + New Branch button.  Talks to
+         POST /api/repos/{name}/branches. Source branch defaults to the
+         current view; user can pick any existing branch as the base. -->
+    {% if user %}
+    <div id="new-branch-modal" class="card" style="display:none; margin-bottom:16px;">
+        <h3 style="margin-top:0;">
+            New Branch
+            <span style="font-family:monospace;font-size:0.7em;opacity:0.6;font-weight:400;">/ git branch &lt;name&gt; &lt;source&gt;</span>
+        </h3>
+        <div id="new-branch-error" class="flash flash-error" style="display:none;"></div>
+        <form id="new-branch-form">
+            <div class="form-group">
+                <label>Branch name</label>
+                <input type="text" name="branch_name"
+                       placeholder="feature/something"
+                       pattern="[A-Za-z0-9][A-Za-z0-9._\-/]{0,199}"
+                       required style="font-family:monospace;">
+            </div>
+            <div class="form-group">
+                <label>Branch from</label>
+                <select name="from_branch" style="font-family:monospace;">
+                    {% for b in branches %}
+                    {% set bname = b.ref_name.replace('refs/heads/', '') %}
+                    <option value="{{ bname }}" {% if bname == current_branch %}selected{% endif %}>
+                        {{ bname }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row" style="gap:8px;">
+                <button type="submit" class="btn btn-primary">Create Branch</button>
+                <button type="button" id="new-branch-cancel" class="btn">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    (function() {
+        var btn   = document.getElementById('new-branch-btn');
+        var modal = document.getElementById('new-branch-modal');
+        var cancel = document.getElementById('new-branch-cancel');
+        var form  = document.getElementById('new-branch-form');
+        var err   = document.getElementById('new-branch-error');
+        if (!btn || !modal) return;
+        btn.addEventListener('click', function() {
+            modal.style.display = 'block';
+            btn.style.display = 'none';
+        });
+        cancel.addEventListener('click', function() {
+            modal.style.display = 'none';
+            btn.style.display = 'inline-flex';
+            err.style.display = 'none';
+        });
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            err.style.display = 'none';
+            var fd = new FormData(form);
+            try {
+                var res = await fetch('/api/repos/{{ repo.name }}/branches',
+                    { method: 'POST', body: fd });
+                if (res.ok) {
+                    var data = await res.json();
+                    location.href = '/repo/{{ repo.name }}?branch=' +
+                                    encodeURIComponent(data.branch);
+                } else {
+                    var d = {};
+                    try { d = await res.json(); } catch (_) {}
+                    err.textContent = d.detail || ('Create failed (HTTP ' + res.status + ')');
+                    err.style.display = 'block';
+                }
+            } catch (e2) {
+                err.textContent = 'Network error: ' + e2;
+                err.style.display = 'block';
+            }
+        });
+    })();
+    </script>
+    {% endif %}
+    {% endif %}
+
+    <a href="/repo/{{ repo.name }}/tribute" class="pay-tribute-box">
+        <div class="pt-icon">&#x1F4E1;</div>
+        <div class="pt-body">
+            <strong>Found a bug? Got a patch? Send a Rebel Transmission.</strong>
+            <span class="pt-sub">
+                Report a bug, start an Imprint Note, suggest an edit, or beam up a
+                patch &mdash; all from the browser.
+            </span>
+        </div>
+        <div class="pt-arrow">&rarr;</div>
+    </a>
+
+    <!-- Tabs -->
+    <div style="display:flex; gap:4px; border-bottom:1px solid #cfcfc8; margin-bottom:24px; flex-wrap:wrap;">
+        <a href="/repo/{{ repo.name }}"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'files' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Files
+        </a>
+        <a href="/repo/{{ repo.name }}/commits"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'commits' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Commits
+        </a>
+        <a href="/repo/{{ repo.name }}/mana"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'mana' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Imprint Notes
+        </a>
+        <a href="/repo/{{ repo.name }}/issues"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'issues' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Issues
+            {% set open_count = namespace(n=0) %}
+            <!-- count shown via badge if > 0 -->
+        </a>
+        <a href="/repo/{{ repo.name }}/remotes"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'remotes' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Remotes
+        </a>
+        {% if user and user.role in ('zeus', 'olympian') %}
+        <a href="/repo/{{ repo.name }}/staging"
+           class="btn" style="border:none; border-bottom:2px solid {% if tab == 'staging' %}#1c5ca8{% else %}transparent{% endif %}; border-radius:0;">
+            Staging
+        </a>
+        {% endif %}
+        {% if user and (user.role == 'zeus' or user.user_id == repo.owner_id) %}
+        <a href="/repo/{{ repo.name }}/access"
+           class="btn" style="border:none; border-bottom:2px solid transparent; border-radius:0;">
+            Access
+        </a>
+        {% endif %}
+        {% if user and user.role == 'zeus' %}
+        <a href="/repo/{{ repo.name }}/settings"
+           class="btn" style="border:none; border-bottom:2px solid transparent; border-radius:0;">
+            Settings
+        </a>
+        {% endif %}
+        <form action="/repo/{{ repo.name }}/search" method="get"
+              style="margin-left:auto; display:flex; gap:6px; align-items:center;">
+            <input type="text" name="q" placeholder="Search..."
+                   style="width:180px; padding:4px 8px; font-size:0.85em;">
+            <select name="kind" style="padding:4px 6px; font-size:0.85em; width:auto;">
+                <option value="commits">Commits</option>
+                <option value="files">Files</option>
+            </select>
+            <button type="submit" class="btn" style="padding:4px 10px; font-size:0.85em;">Go</button>
+        </form>
+    </div>
+
+    <!-- COMMITS TAB -->
+    {% if tab == 'commits' %}
+        <h2>Commit History</h2>
+        {% if commits %}
+            {% for c in commits %}
+            <a href="/repo/{{ repo.name }}/commit/{{ c.commit_hash }}" style="text-decoration:none;">
+            <div class="card" style="cursor:pointer;">
+                <div class="card-header">
+                    <span>
+                        <span style="color:#16191d; font-weight:600;">rev {{ c.rev if c.rev else "—" }}</span>
+                        <span class="hash" style="margin-left:8px;">{{ c.commit_hash[:12] }}</span>
+                    </span>
+                    <span class="card-meta">
+                        {% if c.committed_at %}{{ c.committed_at.strftime('%b %d, %Y %H:%M') }}{% endif %}
+                    </span>
+                </div>
+                <p style="margin:4px 0;">{{ c.message }}</p>
+                <div class="card-meta" style="display:flex; justify-content:space-between;">
+                    <span>{{ c.author_name }}</span>
+                    <span style="color:#1c5ca8; font-size:0.8em;">View details →</span>
+                </div>
+            </div>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state"><p>No commits yet.</p></div>
+        {% endif %}
+
+    <!-- MANA TAB -->
+    {% elif tab == 'mana' %}
+        <h2>Imprint Notes &mdash; Design Discussion</h2>
+        <p style="font-size:0.85em; color:#5d646d; margin-top:-6px;">Did I fall asleep? &mdash; For a little while. Topher-approved repo notes, no wipe required.</p>
+
+        {% if user %}
+        <div class="card" style="margin-bottom:24px;">
+            <h3>Record Imprint Note</h3>
+            <div id="mana-error" class="flash flash-error" style="display:none;"></div>
+            <div class="form-group">
+                <textarea id="mana-content" placeholder="Share your thoughts, design rationale, or feedback..."></textarea>
+            </div>
+            <div class="row">
+                <select id="mana-context-type" style="width:auto; flex:0 0 auto;">
+                    <option value="general">General</option>
+                    <option value="file">File</option>
+                    <option value="commit">Commit</option>
+                    <option value="staging">Staging</option>
+                </select>
+                <input type="text" id="mana-context-id" placeholder="Context (file path, commit hash, etc.)" style="flex:1; min-width:200px;">
+                <button id="mana-send-btn" class="btn btn-primary">Send</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <style>
+            .mana-card-link { text-decoration: none; color: inherit; display: block; }
+            .mana-card { padding: 12px; transition: border-color 0.1s; }
+            .mana-card-link:hover .mana-card { border-color: #1c5ca8; }
+        </style>
+        <div id="mana-messages">
+            {% if messages %}
+                {% for m in messages %}
+            <a href="/repo/{{ repo.name }}/mana/{{ m.message_id }}" class="mana-card-link">
+              <div class="card mana-card">
+                <div class="row-between" style="margin-bottom:4px;">
+                    <span style="font-weight:600; color:#16191d;">{{ m.username }}</span>
+                    <span class="card-meta">
+                        {% if m.created_at %}{{ m.created_at.strftime('%b %d %H:%M') }}{% endif %}
+                    </span>
+                </div>
+                <p style="margin:0; white-space:pre-wrap;">{{ m.content }}</p>
+                {% if m.context_type and m.context_type != 'general' %}
+                    <div class="card-meta" style="margin-top:4px;">
+                        {{ m.context_type }}: <code>{{ m.context_id }}</code>
+                    </div>
+                {% endif %}
+                {% if m.reply_count and m.reply_count > 0 %}
+                    <div class="card-meta" style="margin-top:6px;">
+                        💬 {{ m.reply_count }} repl{% if m.reply_count != 1 %}ies{% else %}y{% endif %}
+                    </div>
+                {% endif %}
+              </div>
+            </a>
+            {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No imprint notes yet. Start a discussion.</p></div>
+            {% endif %}
+        </div>
+
+    <!-- STAGING TAB -->
+    {% elif tab == 'staging' %}
+        <h2>Staging Realms</h2>
+        {% if staging_realms %}
+            {% for s in staging_realms %}
+            <div class="card">
+                <div class="card-header">
+                    <span>
+                        <span style="font-weight:600; color:#16191d;">{{ s.username }}</span>
+                        <span class="role-tag role-{{ s.role }}">{{ s.role }}</span>
+                        <span style="margin-left:8px; color:#5d646d;"><code>{{ s.branch_name }}</code></span>
+                    </span>
+                    <span class="row">
+                        <span class="badge" style="background:#1f6feb; color:#fff;">{{ s.change_count }} changes</span>
+                        {% if user and user.role in ('zeus', 'olympian') %}
+                            <a href="/repo/{{ repo.name }}/staging/{{ s.staging_id }}/review"
+                               class="btn btn-gold"
+                               style="padding:4px 10px; font-size:0.8em;">
+                                Review &amp; Promote
+                            </a>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-meta">
+                    {% if s.updated_at %}Updated {{ s.updated_at.strftime('%b %d, %Y %H:%M') }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state"><p>No active staging realms.</p></div>
+        {% endif %}
+
+    <!-- FILES TAB (default) -->
+    {% else %}
+        <h2>Files</h2>
+
+        {% if user %}
+        <div style="margin-bottom: 16px; display: flex; gap: 12px; align-items: center;">
+            <button id="show-upload-btn" class="btn btn-primary">Upload Files</button>
+            {% if user.role == 'zeus' or user.user_id == repo.owner_id %}
+            <a href="/repo/{{ repo.name }}/access" class="btn">Manage Access</a>
+            {% endif %}
+        </div>
+
+        <!-- Upload Modal -->
+        <div id="upload-modal" class="card" style="display:none; margin-bottom: 24px;">
+            <h3 style="margin-top:0;">Upload Files</h3>
+            <div id="upload-error" class="flash flash-error" style="display:none;"></div>
+            
+            <div id="upload-drop-zone" style="border: 2px dashed #cfcfc8; padding: 32px; text-align: center; border-radius: 6px; cursor: pointer; margin-bottom: 16px;">
+                <p style="color:#ffd700; font-size:1.1em; font-weight:600; margin-bottom:8px;">
+                    Drag your project folder onto this box
+                </p>
+                <p style="color:#1e2226; font-size:0.9em; margin-bottom:16px;">
+                    Dropping a folder uploads all files and subfolders recursively.
+                </p>
+                <p style="color:#5d646d; font-size:0.8em;" id="drop-click-hint">
+                    Click here to select individual files instead
+                </p>
+                <input type="file" id="folder-input" multiple style="display: none;">
+            </div>
+            
+            <div id="file-preview" style="margin-bottom: 16px; font-size: 0.9em; color: #5d646d;"></div>
+
+            <div class="form-group">
+                <label for="commit-message-input">Commit Message <span style="color:#5d646d;">*</span></label>
+                <input type="text" id="commit-message-input" placeholder="Add files via web upload">
+            </div>
+
+            <div class="row" style="align-items: center;">
+                <button id="upload-commit-btn" class="btn btn-primary" data-repo-name="{{ repo.name }}">Upload &amp; Commit</button>
+                <button id="upload-cancel-btn" class="btn">Cancel</button>
+                <span id="upload-progress" style="display:none; color:#5d646d; margin-left:8px;">
+                    Uploading...
+                </span>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if files %}
+            <div id="file-tree-container" class="card" style="padding:0; overflow:hidden;"></div>
+        {% else %}
+            <div class="empty-state">
+                <p>No files yet.</p>
+                <p style="margin-top:8px; font-size:0.9em; color:#5d646d;">
+                    Clone this repo and start committing.
+                </p>
+                <pre style="margin-top:16px; text-align:left; display:inline-block; background:#ffffff; padding:12px 16px; border-radius:6px; font-size:0.85em;">cd {{ repo.name }}
+echo "# {{ repo.name }}" &gt; README.md
+kansovcs add .
+kansovcs commit -m "Initial commit"</pre>
+            </div>
+        {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var repoName = {{ repo.name | tojson }};
+    var currentBranch = {{ current_branch | default('main') | tojson }};
+    var filesData = {{ files | default([]) | tojson }};
+
+    // Mana WebSocket
+    var manaChannel = 'repo-' + repoName;
+    var ws = null;
+
+    function connectManaWS() {
+        var proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(proto + '//' + window.location.host + '/ws/mana/' + encodeURIComponent(manaChannel));
+
+        ws.onmessage = function(event) {
+            var msg = JSON.parse(event.data);
+            var container = document.getElementById('mana-messages');
+            if (!container) return;
+            // Replies belong inside the thread view, not the list. Skip them.
+            if (msg.parent_id) return;
+            var a = document.createElement('a');
+            a.href = '/repo/' + encodeURIComponent(repoName) + '/mana/' +
+                     encodeURIComponent(msg.message_id || '');
+            a.className = 'mana-card-link';
+            var div = document.createElement('div');
+            div.className = 'card mana-card';
+            div.innerHTML =
+                '<div class="row-between" style="margin-bottom:4px;">' +
+                '<span style="font-weight:600;color:#16191d;">' + escapeHtml(msg.username) + '</span>' +
+                '<span class="card-meta">' + escapeHtml(msg.created_at) + '</span>' +
+                '</div>' +
+                '<p style="margin:0;white-space:pre-wrap;">' + escapeHtml(msg.content) + '</p>';
+            a.appendChild(div);
+            container.insertBefore(a, container.firstChild);
+        };
+
+        ws.onclose = function() {
+            // Reconnect after 3 seconds
+            setTimeout(connectManaWS, 3000);
+        };
+
+        // Ping every 30 seconds to keep alive
+        setInterval(function() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send('ping');
+            }
+        }, 30000);
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g,'&amp;')
+            .replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;');
+    }
+
+    // File Tree Render
+    function renderFileTree() {
+        var container = document.getElementById('file-tree-container');
+        if (!container || !filesData || filesData.length === 0) return;
+
+        var tree = { name: '', children: {}, files: [] };
+        filesData.forEach(function(f) {
+            var parts = f.path.split('/');
+            var fileName = parts.pop();
+            var current = tree;
+            parts.forEach(function(part) {
+                if (!current.children[part]) {
+                    current.children[part] = { name: part, children: {}, files: [] };
+                }
+                current = current.children[part];
+            });
+            f.name = fileName;
+            current.files.push(f);
+        });
+
+        function getFileIcon(filename) {
+            var parts = filename.split('.');
+            if (parts.length > 1) {
+                var ext = parts.pop().toLowerCase();
+                if (ext === 'py') return '🐍';
+                if (ext === 'md') return '📝';
+                if (ext === 'sql') return '🗄️';
+                if (ext === 'html' || ext === 'htm') return '🌐';
+            }
+            return '📄';
+        }
+
+        var folderCounter = 0;
+        function buildHtml(node, depth) {
+            var html = '';
+            var indent = depth * 20;
+
+            var folderNames = Object.keys(node.children).sort();
+            folderNames.forEach(function(folderName) {
+                var childNode = node.children[folderName];
+                var folderId = 'folder-' + (++folderCounter);
+
+                html += '<div class="tree-row tree-folder" onclick="toggleFolder(\'' + folderId + '\', this)">' +
+                        '<span style="display:inline-block; width:' + indent + 'px"></span>' +
+                        '<span class="tree-icon toggle-icon" style="color:#5d646d; font-size:0.8em;">▼</span>' +
+                        '<span class="tree-icon">📁</span>' +
+                        '<span class="tree-item-name">' + escapeHtml(folderName) + '</span>' +
+                        '</div>';
+
+                html += '<div id="' + folderId + '" style="display:block;">';
+                html += buildHtml(childNode, depth + 1);
+                html += '</div>';
+            });
+
+            node.files.sort(function(a, b) { return a.name.localeCompare(b.name); });
+            node.files.forEach(function(f) {
+                var href = '/repo/' + encodeURIComponent(repoName) + '/blob/' + 
+                           encodeURIComponent(currentBranch) + '/' + 
+                           f.path.split('/').map(encodeURIComponent).join('/');
+                html += '<div class="tree-row">' +
+                        '<span style="display:inline-block; width:' + indent + 'px"></span>' +
+                        '<span class="tree-icon" style="opacity:0;"></span>' + 
+                        '<span class="tree-icon">' + getFileIcon(f.name) + '</span>' +
+                        '<span class="tree-item-name"><a href="' + href + '">' + escapeHtml(f.name) + '</a></span>' +
+                        '<span class="tree-item-size">' + escapeHtml(f.size || '') + '</span>' +
+                        '</div>';
+            });
+
+            return html;
+        }
+
+        container.innerHTML = buildHtml(tree, 0);
+    }
+
+    window.toggleFolder = function(folderId, el) {
+        var content = document.getElementById(folderId);
+        var icon = el.querySelector('.toggle-icon');
+        if (content.style.display === 'none') {
+            content.style.display = 'block';
+            icon.textContent = '▼';
+        } else {
+            content.style.display = 'none';
+            icon.textContent = '▶';
+        }
+    };
+
+    if (document.getElementById('file-tree-container')) {
+        renderFileTree();
+    }
+
+    // Only connect on mana tab
+    {% if tab == 'mana' %}
+    connectManaWS();
+    {% endif %}
+
+    // Mana send - no longer reloads page
+    var manaBtn = document.getElementById('mana-send-btn');
+    if (manaBtn) {
+        manaBtn.addEventListener('click', async function() {
+            var contentEl = document.getElementById('mana-content');
+            var errEl = document.getElementById('mana-error');
+            errEl.style.display = 'none';
+            var content = contentEl.value.trim();
+            if (!content) {
+                errEl.textContent = 'Message cannot be empty.';
+                errEl.style.display = 'block';
+                return;
+            }
+            manaBtn.disabled = true;
+            try {
+                var form = new FormData();
+                form.append('content', content);
+                form.append('context_type', document.getElementById('mana-context-type').value);
+                form.append('context_id', document.getElementById('mana-context-id').value);
+                var res = await fetch('/api/repos/' + encodeURIComponent(repoName) + '/mana', {
+                    method: 'POST',
+                    body: form
+                });
+                if (res.ok) {
+                    contentEl.value = '';
+                } else {
+                    var data = {};
+                    try { data = await res.json(); } catch (e) {}
+                    errEl.textContent = data.detail || 'Could not save imprint note.';
+                    errEl.style.display = 'block';
+                }
+            } catch (err) {
+                errEl.textContent = 'Network error.';
+                errEl.style.display = 'block';
+            } finally {
+                manaBtn.disabled = false;
+            }
+        });
+    }
+
+    // Web Upload
+    var showUploadBtn = document.getElementById('show-upload-btn');
+    if (showUploadBtn) {
+        var uploadModal = document.getElementById('upload-modal');
+        var cancelBtn = document.getElementById('upload-cancel-btn');
+
+        showUploadBtn.addEventListener('click', function() {
+            uploadModal.style.display = 'block';
+            showUploadBtn.style.display = 'none';
+        });
+
+        cancelBtn.addEventListener('click', function() {
+            uploadModal.style.display = 'none';
+            showUploadBtn.style.display = 'inline-block';
+            document.getElementById('folder-input').value = '';
+            var previewEl = document.getElementById('file-preview');
+            if (previewEl) previewEl.innerHTML = '';
+            var errEl = document.getElementById('upload-error');
+            if (errEl) errEl.style.display = 'none';
+            var progEl = document.getElementById('upload-progress');
+            if (progEl) progEl.style.display = 'none';
+            document.getElementById('commit-message-input').value = '';
+        });
+
+        // =========================================================================
+        // FOLDER UPLOAD — paste this into repo_browser.html AND new_repo.html
+        // Replace the existing upload JS block
+        // =========================================================================
+        (function() {
+            var dropZone     = document.getElementById('upload-drop-zone');
+            var fileInput    = document.getElementById('folder-input');
+            var previewEl    = document.getElementById('file-preview');
+            var progressEl   = document.getElementById('upload-progress');
+            var errorEl      = document.getElementById('upload-error');
+            var uploadBtn    = document.getElementById('upload-finish-btn');  // new_repo.html
+            var commitBtn    = document.getElementById('upload-commit-btn');  // repo_browser.html
+
+            // whichever button exists
+            var actionBtn = uploadBtn || commitBtn;
+
+            if (!dropZone) return;
+
+            var collectedFiles = [];
+
+            var IGNORED = [
+                '__pycache__', '.pyc', '.pyo', '.git', 'node_modules',
+                '.venv', 'venv', '.DS_Store', 'Thumbs.db', '.kansovcs',
+                '.pytest_cache', '.mypy_cache', '.ruff_cache'
+            ];
+
+            function isIgnored(path) {
+                return IGNORED.some(function(p) { return path.includes(p); });
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;');
+            }
+
+            function showError(msg) {
+                if (errorEl) {
+                    errorEl.textContent = msg;
+                    errorEl.style.display = 'block';
+                }
+            }
+
+            function showProgress(msg) {
+                if (progressEl) {
+                    progressEl.textContent = msg;
+                    progressEl.style.display = 'inline-block';
+                }
+                if (errorEl) errorEl.style.display = 'none';
+            }
+
+            function showFileList(files) {
+                if (!previewEl) return;
+                if (files.length === 0) {
+                    previewEl.innerHTML = '<span style="color:#f85149;">No files found after filtering ignored paths.</span>';
+                    return;
+                }
+                previewEl.innerHTML =
+                    '<strong style="color:#3fb950;">' + files.length + ' file(s) ready to upload</strong>' +
+                    '<div style="max-height:180px; overflow-y:auto; margin-top:8px;' +
+                    'background:#f7f7f3; padding:8px; border-radius:4px; font-size:0.8em;">' +
+                    files.slice(0, 60).map(function(f) {
+                        return '<div style="color:#5d646d; font-family:monospace;">' +
+                            escapeHtml(f.path) + '</div>';
+                    }).join('') +
+                    (files.length > 60
+                        ? '<div style="color:#484f58; margin-top:4px;">... and ' +
+                          (files.length - 60) + ' more files</div>'
+                        : '') +
+                    '</div>';
+            }
+
+            // =====================================================================
+            // DRAG AND DROP — uses webkitGetAsEntry for recursive folder reading
+            // =====================================================================
+
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#1c5ca8';
+                dropZone.style.background  = 'rgba(31,111,235,0.08)';
+            });
+
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                dropZone.style.borderColor = '#cfcfc8';
+                dropZone.style.background  = 'rgba(255,255,255,0.96)';
+            });
+
+            dropZone.addEventListener('drop', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#3fb950';
+                dropZone.style.background  = 'rgba(255,255,255,0.96)';
+
+                collectedFiles = [];
+                showProgress('Reading folder contents...');
+                if (previewEl) previewEl.innerHTML = '';
+
+                var items = Array.from(e.dataTransfer.items);
+                var entries = items
+                    .map(function(item) {
+                        return item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+                    })
+                    .filter(Boolean);
+
+                if (entries.length === 0) {
+                    showError('Could not read dropped items. Try dragging a folder.');
+                    return;
+                }
+
+                for (var i = 0; i < entries.length; i++) {
+                    await readEntry(entries[i], '');
+                }
+
+                if (progressEl) progressEl.style.display = 'none';
+                showFileList(collectedFiles);
+            });
+
+            // Recursively read a filesystem entry
+            async function readEntry(entry, basePath) {
+                if (!entry) return;
+
+                var fullPath = basePath ? basePath + '/' + entry.name : entry.name;
+
+                if (isIgnored(fullPath)) return;
+
+                if (entry.isFile) {
+                    try {
+                        var file = await new Promise(function(resolve, reject) {
+                            entry.file(resolve, reject);
+                        });
+                        collectedFiles.push({ file: file, path: fullPath });
+                    } catch(e) {
+                        console.warn('Could not read file:', fullPath, e);
+                    }
+                } else if (entry.isDirectory) {
+                    var reader = entry.createReader();
+                    // readEntries may not return all entries in one call — loop until empty
+                    var allEntries = [];
+                    while (true) {
+                        var batch = await new Promise(function(resolve, reject) {
+                            reader.readEntries(resolve, reject);
+                        });
+                        if (batch.length === 0) break;
+                        allEntries = allEntries.concat(Array.from(batch));
+                    }
+                    for (var i = 0; i < allEntries.length; i++) {
+                        await readEntry(allEntries[i], fullPath);
+                    }
+                }
+            }
+
+            // =====================================================================
+            // CLICK TO BROWSE — individual files only (no webkitdirectory)
+            // =====================================================================
+
+            if (fileInput) {
+                dropZone.addEventListener('click', function(e) {
+                    if (e.target === dropZone ||
+                        e.target.id === 'drop-click-hint') {
+                        fileInput.click();
+                    }
+                });
+
+                fileInput.addEventListener('change', function(e) {
+                    collectedFiles = [];
+                    Array.from(e.target.files).forEach(function(file) {
+                        var path = file.webkitRelativePath || file.name;
+                        if (!isIgnored(path)) {
+                            collectedFiles.push({ file: file, path: path });
+                        }
+                    });
+                    showFileList(collectedFiles);
+                });
+            }
+
+            // =====================================================================
+            // UPLOAD
+            // =====================================================================
+
+            if (actionBtn) {
+                actionBtn.addEventListener('click', async function() {
+                    if (collectedFiles.length === 0) {
+                        // No files — just navigate to repo
+                        var repoName = actionBtn.getAttribute('data-repo-name');
+                        if (repoName) window.location = '/repo/' + encodeURIComponent(repoName);
+                        return;
+                    }
+
+                    var msgInput = document.getElementById('commit-message-input');
+                    var message  = msgInput ? msgInput.value.trim() : 'Initial commit';
+                    if (!message) message = 'Initial commit';
+
+                    var repoName = actionBtn.getAttribute('data-repo-name');
+                    if (!repoName) {
+                        showError('Repository name not found.');
+                        return;
+                    }
+
+                    showProgress('Uploading ' + collectedFiles.length + ' file(s)...');
+                    actionBtn.disabled = true;
+
+                    try {
+                        var form = new FormData();
+                        form.append('message', message);
+
+                        collectedFiles.forEach(function(f) {
+                            form.append('files', f.file, f.path);
+                        });
+
+                        var res = await fetch(
+                            '/api/repos/' + encodeURIComponent(repoName) + '/upload',
+                            { method: 'POST', body: form }
+                        );
+
+                        if (res.ok) {
+                            var data = await res.json();
+                            showProgress('Done! ' + data.files_uploaded + ' file(s) committed.');
+                            setTimeout(function() {
+                                window.location = '/repo/' + encodeURIComponent(repoName);
+                            }, 800);
+                        } else {
+                            var d = {};
+                            try { d = await res.json(); } catch(e) {}
+                            showError(d.detail || 'Upload failed.');
+                            actionBtn.disabled = false;
+                        }
+                    } catch(err) {
+                        showError('Network error during upload.');
+                        actionBtn.disabled = false;
+                    }
+                });
+            }
+
+        })();
+    }
+
+    var forkBtn = document.getElementById('fork-btn');
+    if (forkBtn) {
+        forkBtn.addEventListener('click', async function() {
+            forkBtn.disabled = true;
+            forkBtn.textContent = 'Forking...';
+            try {
+                var res = await fetch('/api/repos/' + encodeURIComponent(repoName) + '/fork',
+                                      {method: 'POST'});
+                var data = await res.json();
+                if (res.ok) {
+                    window.location = '/repo/' + encodeURIComponent(data.name);
+                } else {
+                    alert(data.detail || 'Fork failed.');
+                    forkBtn.disabled = false;
+                    forkBtn.textContent = 'Fork';
+                }
+            } catch(e) {
+                alert('Network error.');
+                forkBtn.disabled = false;
+                forkBtn.textContent = 'Fork';
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

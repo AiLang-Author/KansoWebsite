@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Tickets — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    {% include "_tracker_nav.html" %}
+
+    <div class="row" style="margin-bottom:12px;">
+        {% set st = f.status or 'active' %}
+        <a class="btn {{ 'btn-primary' if st == 'active' }}" href="?status=active">Active ({{ counts.active }})</a>
+        {% for s in STATUSES %}{% if s != 'closed' and counts.get(s) %}
+        <a class="btn {{ 'btn-primary' if st == s }}" href="?status={{ s }}">{{ s.replace('_',' ') }} ({{ counts[s] }})</a>
+        {% endif %}{% endfor %}
+        <a class="btn {{ 'btn-primary' if st == 'closed' }}" href="?status=closed">Closed ({{ counts.closed }})</a>
+        <a class="btn {{ 'btn-primary' if st == 'all' }}" href="?status=all">All</a>
+        {% if user %}<a class="btn" href="?status=active&owner={{ user.username|urlencode }}">My tickets</a>{% endif %}
+        <a class="btn" href="?status=active&owner=none">Unowned</a>
+    </div>
+
+    <details class="card" {% if f.type or f.priority or f.component or f.milestone or f.version or f.owner or f.reporter or f.keyword or f.q or f.resolution %}open{% endif %}>
+        <summary style="cursor:pointer; color:#16191d;">Custom query</summary>
+        <form method="get" style="margin-top:12px;">
+            <div class="tk-filters">
+                <select name="status">
+                    {% for s in ['active','all'] + STATUSES|list %}<option value="{{ s }}" {{ 'selected' if st == s }}>{{ s.replace('_',' ') }}</option>{% endfor %}
+                </select>
+                <select name="type"><option value="">any type</option>
+                    {% for t in TYPES %}<option {{ 'selected' if f.type == t }}>{{ t }}</option>{% endfor %}</select>
+                <select name="priority"><option value="">any priority</option>
+                    {% for p in PRIORITIES %}<option {{ 'selected' if f.priority == p }}>{{ p }}</option>{% endfor %}</select>
+                <select name="component"><option value="">any component</option><option value="none" {{ 'selected' if f.component == 'none' }}>(none)</option>
+                    {% for c in vocab.components %}<option value="{{ c.component_id }}" {{ 'selected' if f.component == c.component_id|string }}>{{ c.name }}</option>{% endfor %}</select>
+                <select name="milestone"><option value="">any milestone</option><option value="none" {{ 'selected' if f.milestone == 'none' }}>(none)</option>
+                    {% for m in vocab.milestones %}<option value="{{ m.milestone_id }}" {{ 'selected' if f.milestone == m.milestone_id|string }}>{{ m.name }}</option>{% endfor %}</select>
+                <select name="version"><option value="">any version</option>
+                    {% for v in vocab.versions %}<option value="{{ v.version_id }}" {{ 'selected' if f.version == v.version_id|string }}>{{ v.name }}</option>{% endfor %}</select>
+                <select name="owner"><option value="">any owner</option><option value="none" {{ 'selected' if f.owner == 'none' }}>(unowned)</option>
+                    {% for u in users %}<option {{ 'selected' if f.owner == u.username }}>{{ u.username }}</option>{% endfor %}</select>
+                <select name="resolution"><option value="">any resolution</option>
+                    {% for x in RESOLUTIONS %}<option {{ 'selected' if f.resolution == x }}>{{ x }}</option>{% endfor %}</select>
+                <input type="text" name="reporter" placeholder="reporter" value="{{ f.reporter }}">
+                <input type="text" name="keyword" placeholder="keyword" value="{{ f.keyword }}">
+                <input type="text" name="q" placeholder="text or #number" value="{{ f.q }}">
+                <select name="sort">
+                    {% for s in ['priority','updated','created','number','due'] %}<option {{ 'selected' if (f.sort or 'priority') == s }}>{{ s }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="row" style="margin-top:10px;"><button class="btn btn-primary" type="submit">Run query</button>
+                <a class="btn" href="/repo/{{ repo.name }}/issues">Reset</a>
+                <span class="muted small">Bookmark the URL to save a query.</span></div>
+        </form>
+    </details>
+
+    {% if tickets %}
+    <table class="tk-table">
+        <thead><tr>
+            <th style="width:60px;">#</th><th>Summary</th><th style="width:110px;">Component</th>
+            <th style="width:110px;">Milestone</th><th style="width:80px;">Priority</th>
+            <th style="width:100px;">Status</th><th style="width:100px;">Owner</th><th style="width:95px;">Updated</th>
+        </tr></thead>
+        <tbody>
+        {% for t in tickets %}
+            <tr class="{{ 'closed' if t.status == 'closed' }}">
+                <td><a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ t.number }}">#{{ t.number }}</a></td>
+                <td>
+                    <a href="/repo/{{ repo.name }}/issues/{{ t.number }}" style="color:#16191d;">{{ t.title }}</a>
+                    <div class="row" style="gap:6px; margin-top:2px;">
+                        <span class="ty ty-{{ t.issue_type }}">{{ t.issue_type }}</span>
+                        {% for k in t.keywords %}<a class="kw" href="?status=all&keyword={{ k|urlencode }}">{{ k }}</a>{% endfor %}
+                        {% if t.open_blockers %}<span class="pill" style="background:#3d1214;color:#f85149;">blocked by {{ t.open_blockers }}</span>{% endif %}
+                        {% if t.commit_count %}<span class="muted small">⎇ {{ t.commit_count }}</span>{% endif %}
+                        {% if t.comment_count %}<span class="muted small">💬 {{ t.comment_count }}</span>{% endif %}
+                    </div>
+                </td>
+                <td class="small">{{ t.component_name or '' }}</td>
+                <td class="small">{{ t.milestone_name or '' }}</td>
+                <td class="small pr-{{ t.priority }}">{{ t.priority }}</td>
+                <td><span class="pill st-{{ t.status }}">{{ t.status.replace('_',' ') }}</span>
+                    {% if t.resolution %}<div class="muted small">{{ t.resolution }}</div>{% endif %}</td>
+                <td class="small">{{ t.owner_name or '—' }}</td>
+                <td class="small muted">{{ t.updated_at.strftime('%Y-%m-%d') if t.updated_at }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p class="muted small" style="margin-top:8px;">{{ tickets|length }} ticket{{ 's' if tickets|length != 1 }}{% if tickets|length >= 500 %} (first 500 shown — narrow the query){% endif %}</p>
+    {% else %}
+    <div class="empty-state"><p>No tickets match.</p>
+        {% if perms.report %}<a class="btn btn-primary" href="/repo/{{ repo.name }}/issues/new">File the first one</a>{% endif %}</div>
+    {% endif %}
+</div>
+{% endblock %}

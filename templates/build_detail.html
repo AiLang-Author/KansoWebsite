@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Build #{{ job.job_id }} — KansoOS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="margin-bottom:12px; font-size:0.9em;">
+        <a href="/builds">&larr; Back to Build Queue</a>
+    </div>
+    <div class="card">
+        <h1>Build #{{ job.job_id }} &mdash; {{ job.repo_name }}</h1>
+        <p style="color:#5d646d;">
+            Type: <code>{{ job.job_type }}</code>
+            &middot; Ref: <code>{{ job.ref_label }}</code>
+            &middot; Status: <strong>{{ job.status }}</strong>
+            {% if job.worker_name %}&middot; Worker: {{ job.worker_name }}{% endif %}
+        </p>
+        {% if job.summary %}
+            <p><strong>Summary:</strong> {{ job.summary }}</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Build Log</h3>
+        <pre style="background:#f7f7f3; border:1px solid #cfcfc8; color:#1e2226; padding:14px; border-radius:6px; overflow-x:auto; font-size:0.85em; white-space:pre-wrap;">{{ job.log_text or "(no output yet)" }}</pre>
+    </div>
+</div>
+{% endblock %}

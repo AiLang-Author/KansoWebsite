@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+{% block title %}KansoOS — Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-stage {
+        position: relative;
+        background: #ffffff url('/static/media/beos-hero-bg.jpg') center / cover no-repeat;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 6px;
+        margin-bottom: 24px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    #kanso-hero-canvas {
+        display: block;
+        width: 100%;
+        height: 310px;
+    }
+    .hero-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 24px;
+        background: #fafaf7;
+        border-top: 1px solid #e6e6e0;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mission-box {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 5px solid #1c5ca8;
+        border-radius: 6px;
+        padding: 24px 28px;
+        margin-bottom: 28px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .mission-box h2 { margin-top: 0; margin-bottom: 10px; color: #16191d; }
+    .mission-box p { color: #363c44; margin-bottom: 10px; font-size: 1.02em; }
+    .mission-box p:last-child { margin-bottom: 0; }
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .media-slot {
+        background: #f7f7f3;
+        border: 1px dashed #b8b8b0;
+        border-radius: 6px;
+        padding: 28px 16px;
+        text-align: center;
+        color: #5d646d;
+        font-size: 0.9em;
+    }
+    .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.78em;
+        font-weight: 600;
+        background: #e6e6e0;
+        color: #2b3036;
+    }
+    .pill-ok { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
+    .pill-warn { background: #fff4d6; color: #8a5a00; border: 1px solid #e2b93b; }
+    .pill-err { background: #fdecea; color: #a61d24; border: 1px solid #e58983; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="hero-stage">
+        <canvas id="kanso-hero-canvas"></canvas>
+        <div class="hero-bar">
+            <div class="hero-actions">
+                <a href="/about" class="btn btn-primary">Read the Architecture</a>
+                <a href="/forum" class="btn btn-gold">Join the Forum</a>
+                <a href="/repos" class="btn">Browse Source</a>
+                {% if not user %}
+                    <a href="/login" class="btn">Sign In</a>
+                {% endif %}
+            </div>
+            <button type="button" id="replay-intro" class="btn" style="font-size:0.82em; padding:6px 12px;">Replay Intro</button>
+        </div>
+    </section>
+
+    <section class="mission-box">
+        <h2>Our Mission</h2>
+        <p>
+            Modern operating systems treat your computer like a rented billboard. You bought 32 gigs of RAM and
+            an NVMe drive just to watch a weather widget phone home to three data brokers while an unrequested
+            update reboots your machine mid-compile.
+        </p>
+        <p>
+            <strong>KansoOS is done with that nonsense.</strong> We&rsquo;re stealing the best parts of
+            <strong>BeOS</strong> (snappy, object-clean desktop ergonomics), <strong>Haiku</strong> (sane packages
+            and zero clutter), and <strong>Linux</strong> (battle-tested hardware &amp; kernel grit), and throwing
+            the rest in the woodchipper. No telemetry, no mystery daemons eating your battery, no Electron apps
+            cosplaying as system utilities&mdash;just a fast, sovereign OS with an attitude problem toward bloat.
+        </p>
+    </section>
+
+    <h2>Video Demos &amp; Screenshots</h2>
+    <div class="grid-3">
+        <div class="card">
+            <h3>Desktop &amp; Boot Demo</h3>
+            <div class="media-slot">
+                Video demo placeholder<br>
+                <span style="font-size:0.8em;">Drop <code>static/media/demo-boot.mp4</code> here later</span>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Package &amp; Ports Workflow</h3>
+            <div class="media-slot">
+                Screenshot placeholder<br>
+                <span style="font-size:0.8em;">Drop <code>static/media/screenshot-ports.png</code> here later</span>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Developer Toolchain</h3>
+            <div class="media-slot">
+                Screenshot placeholder<br>
+                <span style="font-size:0.8em;">Drop <code>static/media/screenshot-dev.png</code> here later</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+                <h3 style="margin:0;">Recent Forum Threads</h3>
+                <a href="/forum" style="font-size:0.85em;">All threads &rarr;</a>
+            </div>
+            {% if recent_threads %}
+                {% for t in recent_threads %}
+                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
+                    <a href="/forum/t/{{ t.thread_id }}"><strong>{{ t.title }}</strong></a>
+                    <div style="font-size:0.8em; color:#5d646d;">
+                        {{ t.category_name }} &middot; by {{ t.author_name }}
+                        {% if t.linked_issue_number %}
+                            &middot; <span class="pill">Ticket #{{ t.linked_issue_number }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#5d646d; font-size:0.9em;">No forum threads yet. <a href="/forum">Start the first discussion</a>.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+                <h3 style="margin:0;">Public Repositories</h3>
+                <a href="/repos" style="font-size:0.85em;">All repos &rarr;</a>
+            </div>
+            {% if public_repos %}
+                {% for r in public_repos %}
+                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
+                    <a href="/repo/{{ r.name }}"><strong>{{ r.name }}</strong></a>
+                    <div style="font-size:0.8em; color:#5d646d;">
+                        {{ r.description or "No description" }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#5d646d; font-size:0.9em;">No public repositories yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+                <h3 style="margin:0;">Build Bot Queue</h3>
+                <a href="/builds" style="font-size:0.85em;">All builds &rarr;</a>
+            </div>
+            {% if recent_builds %}
+                {% for b in recent_builds %}
+                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
+                    <div class="row-between">
+                        <a href="/builds/{{ b.job_id }}"><strong>#{{ b.job_id }} {{ b.repo_name }}</strong></a>
+                        <span class="pill {% if b.status == 'passed' %}pill-ok{% elif b.status == 'failed' %}pill-err{% else %}pill-warn{% endif %}">{{ b.status }}</span>
+                    </div>
+                    <div style="font-size:0.8em; color:#5d646d;">
+                        {{ b.job_type }} &middot; {{ b.ref_label }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color:#5d646d; font-size:0.9em;">No build jobs queued yet. Worker API ready at <code>/api/builds</code>.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var canvas = document.getElementById('kanso-hero-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var replayBtn = document.getElementById('replay-intro');
+    var H = 310;
+    var labels = ['systemd', 'telemetry', 'snapd', 'electron', 'ads', 'bloatware', 'forced reboot', 'daemons', 'tracker', 'cloud sync'];
+    var bubbles = [], halves = [], sparks = [];
+    var startTs = 0, swordAngle = -0.35, swordSwing = 0, swordX = 0, swordY = 0;
+
+    function resize() {
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function spawnSwarm(w) {
+        bubbles = [];
+        halves = [];
+        sparks = [];
+        var cx = w * 0.5, cy = H * 0.5;
+        for (var i = 0; i < 10; i++) {
+            var side = i % 4;
+            var x, y;
+            if (side === 0) { x = -40 - i * 28; y = 45 + Math.random() * (H - 95); }
+            else if (side === 1) { x = w + 40 + i * 28; y = 45 + Math.random() * (H - 95); }
+            else if (side === 2) { x = 80 + Math.random() * (w - 160); y = -35 - i * 18; }
+            else { x = 80 + Math.random() * (w - 160); y = H + 35 + i * 18; }
+            var dx = cx - x, dy = cy - y;
+            var dist = Math.hypot(dx, dy) || 1;
+            var speed = 2.6 + (i % 3) * 0.55;
+            bubbles.push({
+                x: x, y: y,
+                vx: (dx / dist) * speed,
+                vy: (dy / dist) * speed,
+                r: 25 + (i % 3) * 4,
+                label: labels[i % labels.length],
+                sliced: false
+            });
+        }
+    }
+
+    function resetIntro() {
+        var w = canvas.getBoundingClientRect().width || 900;
+        startTs = performance.now();
+        swordAngle = -0.35;
+        swordSwing = 0;
+        spawnSwarm(w);
+    }
+    if (replayBtn) replayBtn.addEventListener('click', resetIntro);
+
+    function sliceBubble(b, angle) {
+        b.sliced = true;
+        swordSwing = 1.0;
+        swordAngle = angle;
+        for (var k = 0; k < 6; k++) {
+            var a = Math.random() * Math.PI * 2;
+            sparks.push({ x: b.x, y: b.y, vx: Math.cos(a) * 3.5, vy: Math.sin(a) * 3.5, life: 1.0 });
+        }
+        [-1, 1].forEach(function(side) {
+            halves.push({
+                x: b.x, y: b.y,
+                vx: side * (1.8 + Math.random() * 1.4),
+                vy: -2.2 - Math.random() * 1.4,
+                rot: 0, vrot: side * 0.08,
+                r: b.r, side: side, alpha: 1.0
+            });
+        });
+    }
+
+    function drawKatana(x, y, angle, scale) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        // Blade
+        ctx.fillStyle = '#dce3ec';
+        ctx.strokeStyle = '#1c5ca8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.lineTo(108, -2);
+        ctx.lineTo(122, 0);
+        ctx.lineTo(106, 3);
+        ctx.lineTo(0, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Guard (tsuba) & hilt
+        ctx.fillStyle = '#ffcb05';
+        ctx.fillRect(-4, -9, 5, 18);
+        ctx.fillStyle = '#221d00';
+        ctx.fillRect(-26, -4, 22, 8);
+        ctx.restore();
+    }
+
+    function drawSamuraiWord(x, y, scale, wieldSword) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var wK = ctx.measureText('Kanso').width;
+        var wO = ctx.measureText('OS').width;
+        var total = wK + wO;
+        ctx.fillStyle = '#16191d';
+        ctx.fillText('Kanso', -total / 2 + wK / 2, 0);
+        ctx.fillStyle = '#1c5ca8';
+        ctx.fillText('OS', -total / 2 + wK + wO / 2, 0);
+        if (wieldSword) {
+            drawKatana(total / 2 - 4, 4, swordAngle, 0.9);
+        }
+        ctx.restore();
+    }
+
+    function step(ts) {
+        if (!startTs) resetIntro();
+        var t = (ts - startTs) / 1000;
+        var w = canvas.getBoundingClientRect().width || 900;
+        var cx = w * 0.5, cy = H * 0.5;
+        ctx.clearRect(0, 0, w, H);
+
+        // Subtle floor line
+        ctx.strokeStyle = '#e0e0d8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, H - 18);
+        ctx.lineTo(w, H - 18);
+        ctx.stroke();
+
+        // ACT 1 (0 - 3.2s): Bloat swarm chopped by KansoOS
+        if (t < 3.2) {
+            swordX = cx + Math.sin(t * 2.2) * 28;
+            swordY = cy + Math.cos(t * 1.8) * 10;
+            for (var i = bubbles.length - 1; i >= 0; i--) {
+                var b = bubbles[i];
+                b.x += b.vx;
+                b.y += b.vy;
+                var d = Math.hypot(b.x - swordX, b.y - swordY);
+                if (!b.sliced && d < 125) {
+                    sliceBubble(b, Math.atan2(b.y - swordY, b.x - swordX));
+                }
+                if (b.sliced) {
+                    bubbles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.fillStyle = '#fdecea';
+                ctx.strokeStyle = '#c9302c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#7a161b';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.label, b.x, b.y);
+                ctx.restore();
+            }
+            if (swordSwing > 0) {
+                swordAngle += 0.22;
+                swordSwing = Math.max(0, swordSwing - 0.12);
+            }
+            drawSamuraiWord(swordX, swordY, 0.95, true);
+        }
+
+        // Falling chopped halves & sparks
+        for (var j = halves.length - 1; j >= 0; j--) {
+            var p = halves[j];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.rot += p.vrot;
+            if (p.y > H - 20) {
+                p.y = H - 20;
+                p.vy *= -0.25;
+                p.vx *= 0.7;
+                p.alpha -= 0.035;
+            }
+            if (p.alpha <= 0) { halves.splice(j, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.beginPath();
+            if (p.side < 0) ctx.arc(0, 0, p.r, Math.PI * 0.5, Math.PI * 1.5);
+            else ctx.arc(0, 0, p.r, -Math.PI * 0.5, Math.PI * 0.5);
+            ctx.closePath();
+            ctx.fillStyle = '#fdecea';
+            ctx.fill();
+            ctx.strokeStyle = '#c9302c';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+        for (var s = sparks.length - 1; s >= 0; s--) {
+            var sp = sparks[s];
+            sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.08;
+            if (sp.life <= 0) { sparks.splice(s, 1); continue; }
+            ctx.fillStyle = 'rgba(255, 203, 5, ' + sp.life + ')';
+            ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+        }
+
+        // ACT 2 & 3 (3.2s+): KansoOS centers, katana pierces through word, tagline drops in
+        if (t >= 3.2) {
+            var p2 = Math.min(1, (t - 3.2) / 0.55);
+            var ease = 1 - Math.pow(1 - p2, 3);
+            var targetY = cy - 22;
+            var wordX = swordX + (cx - swordX) * ease;
+            var wordY = swordY + (targetY - swordY) * ease;
+            var scale = 0.95 + 0.3 * ease;
+
+            // Katana flying horizontally through the word KansoOS
+            if (t >= 3.45) {
+                var pk = Math.min(1, (t - 3.45) / 0.35);
+                var ke = 1 - Math.pow(1 - pk, 3);
+                var kStart = -180;
+                var kEnd = cx - 95;
+                var kx = kStart + (kEnd - kStart) * ke;
+                ctx.save();
+                ctx.translate(kx, wordY + 3);
+                // Long gleaming blade passing through KansoOS
+                ctx.fillStyle = '#e6edf5';
+                ctx.strokeStyle = '#1c5ca8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, -3);
+                ctx.lineTo(255, -2);
+                ctx.lineTo(278, 0);
+                ctx.lineTo(252, 3);
+                ctx.lineTo(0, 3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffcb05';
+                ctx.fillRect(-5, -11, 6, 22);
+                ctx.fillStyle = '#221d00';
+                ctx.fillRect(-34, -4, 29, 8);
+                ctx.restore();
+            }
+
+            drawSamuraiWord(wordX, wordY, scale, false);
+
+            // Tagline drops in underneath
+            if (t >= 3.85) {
+                var pt = Math.min(1, (t - 3.85) / 0.45);
+                var te = 1 - Math.pow(1 - pt, 3);
+                var tagY = (targetY + 58) - (1 - te) * 32;
+                ctx.save();
+                ctx.globalAlpha = te;
+                // Yellow BeOS pill behind tagline
+                var tag = 'No Bullshit, No Filler, All OS All the Time!';
+                ctx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+                var tw = ctx.measureText(tag).width + 28;
+                ctx.fillStyle = '#ffcb05';
+                ctx.strokeStyle = '#d1a300';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(cx - tw / 2, tagY - 17, tw, 34, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#1a1600';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tag, cx, tagY + 1);
+                ctx.restore();
+            }
+        }
+
+        requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Forum — KansoOS{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <div class="row-between" style="margin-bottom:20px;">
+        <div>
+            <h1 style="margin-bottom:4px;">Community Forum</h1>
+            <p style="color:#5d646d; margin:0;">
+                Discussions, crash logs, screenshots, and ticket sidechaining with the issue tracker.
+            </p>
+        </div>
+        {% if user %}
+            <a href="/forum/new{% if active_cat %}?cat={{ active_cat }}{% endif %}" class="btn btn-primary">+ New Thread</a>
+        {% else %}
+            <a href="/login" class="btn">Sign in to post</a>
+        {% endif %}
+    </div>
+
+    <div class="row" style="margin-bottom:16px;">
+        <a href="/forum" class="btn {% if not active_cat %}btn-primary{% endif %}">All</a>
+        {% for c in categories %}
+            <a href="/forum?cat={{ c.slug }}" class="btn {% if active_cat == c.slug %}btn-primary{% endif %}">
+                {{ c.name }} ({{ c.thread_count }})
+            </a>
+        {% endfor %}
+        <form method="get" action="/forum" style="margin-left:auto; display:flex; gap:8px;">
+            {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+            <input type="text" name="q" value="{{ q }}" placeholder="Search threads..." style="width:220px;">
+            <button type="submit" class="btn">Search</button>
+        </form>
+    </div>
+
+    {% if threads %}
+        {% for t in threads %}
+        <div class="card">
+            <div class="row-between">
+                <div>
+                    <a href="/forum/t/{{ t.thread_id }}" style="font-size:1.1em; font-weight:600;">{{ t.title }}</a>
+                    <div style="font-size:0.85em; color:#5d646d; margin-top:4px;">
+                        <span style="background:#e6e6e0; color:#2b3036; padding:2px 8px; border-radius:4px;">{{ t.category_name }}</span>
+                        &middot; by <strong>{{ t.author_name }}</strong>
+                        &middot; {{ t.reply_count }} replies
+                        &middot; updated {{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at else '' }}
+                    </div>
+                </div>
+                {% if t.linked_repo_name and t.linked_issue_number %}
+                    <a href="/repo/{{ t.linked_repo_name }}/issues/{{ t.linked_issue_number }}"
+                       style="background:#e6f4ea; border:1px solid #74b887; color:#166530; padding:4px 10px; border-radius:12px; font-size:0.82em; font-weight:600;">
+                        {{ t.linked_repo_name }}#{{ t.linked_issue_number }} ({{ t.linked_issue_status }})
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card" style="color:#5d646d;">
+            No threads match your filter.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

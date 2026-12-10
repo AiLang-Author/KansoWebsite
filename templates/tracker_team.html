@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Who's on what — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}
+<style>
+    .people { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:14px; }
+    .person h3 { margin:0; color:#16191d; }
+    .person ul { list-style:none; font-size:0.86em; margin-top:6px; }
+    .person li { padding:3px 0; border-bottom:1px solid #e6e6e0; }
+    .person .label { font-size:0.75em; text-transform:uppercase; letter-spacing:0.05em; color:#5d646d; margin-top:10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    {% include "_tracker_nav.html" %}
+    <div class="row-between" style="margin-bottom:12px;">
+        <h1 style="margin:0;">Who's working on what</h1>
+        <div class="row small">commits from the last
+            {% for d in [7, 14, 30, 90] %}<a class="btn {{ 'btn-primary' if days == d }}" href="?days={{ d }}" style="padding:2px 10px;">{{ d }}d</a>{% endfor %}</div>
+    </div>
+
+    <div class="people">
+    {% for p in people %}
+        <div class="card person">
+            <div class="row-between">
+                <h3>{{ p.username }}{% if p.role %} <span class="role-tag role-{{ p.role | role_label }}">{{ p.role | role_label }}</span>{% endif %}</h3>
+                <a class="small" href="/repo/{{ repo.name }}/issues?status=active&owner={{ p.username|urlencode }}">{{ p.tickets|length }} open</a>
+            </div>
+            {% if p.full_name %}<div class="muted small">{{ p.full_name }}</div>{% endif %}
+
+            <div class="label">Working on now</div>
+            <ul>
+            {% for t in p.in_progress %}
+                <li><span class="pill st-{{ t.status }}">{{ t.status.replace('_',' ') }}</span>
+                    <a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ t.number }}">#{{ t.number }}</a> {{ t.title[:70] }}
+                    {% if t.started_at %}<span class="muted">since {{ t.started_at.strftime('%m-%d') }}</span>{% endif %}</li>
+            {% else %}<li class="muted">nothing marked in progress</li>{% endfor %}
+            </ul>
+
+            {% set queued = p.tickets|rejectattr('status', 'in', ['in_progress','in_review'])|list %}
+            {% if queued %}
+            <div class="label">Queued ({{ queued|length }})</div>
+            <ul>{% for t in queued[:5] %}
+                <li><span class="pr-{{ t.priority }} small">{{ t.priority }}</span>
+                    <a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ t.number }}">#{{ t.number }}</a> {{ t.title[:70] }}</li>
+            {% endfor %}{% if queued|length > 5 %}<li class="muted">…and {{ queued|length - 5 }} more</li>{% endif %}</ul>
+            {% endif %}
+
+            <div class="label">Recent commits</div>
+            <ul>
+            {% for c in p.commits %}
+                <li><a class="hash" href="/repo/{{ repo.name }}/commit/{{ c.commit_hash }}">{{ c.commit_hash[:10] }}</a>
+                    {{ (c.message or '').split('\n')[0][:60] }}
+                    {% for n in c.tickets %}<a class="tk-ref small" href="/repo/{{ repo.name }}/issues/{{ n }}">#{{ n }}</a> {% endfor %}
+                    <span class="muted small">{{ c.committed_at.strftime('%m-%d') if c.committed_at }}</span></li>
+            {% else %}<li class="muted">none in {{ days }} days</li>{% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <p class="muted">Nobody has open tickets or recent commits here yet.</p>
+    {% endfor %}
+    </div>
+
+    {% if unowned %}
+    <h2>Up for grabs ({{ unowned|length }}{{ '+' if unowned|length >= 50 }})</h2>
+    <table class="tk-table">
+        {% for t in unowned %}
+        <tr><td style="width:60px;"><a class="tk-ref" href="/repo/{{ repo.name }}/issues/{{ t.number }}">#{{ t.number }}</a></td>
+            <td>{{ t.title }}</td><td class="small" style="width:120px;">{{ t.component_name or '' }}</td>
+            <td class="small pr-{{ t.priority }}" style="width:80px;">{{ t.priority }}</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

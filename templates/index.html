@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}KansoOS &mdash; Repositories{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* BeOS retro background inherited from base.html */
+
+    /* Gateway CTA banner — matches the gold accent on /new and /import */
+    .import-banner {
+        display: block;
+        margin: 0 0 24px 0;
+        padding: 14px 20px;
+        border-radius: 6px;
+        background: #fffbef;
+        border: 2px solid #d1a300;
+        border-left: 6px solid #ffcb05;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        text-decoration: none;
+        color: #1e2226;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .import-banner:hover,
+    .import-banner:focus {
+        transform: translateY(-1px);
+        border-color: #1c5ca8;
+        box-shadow: 0 4px 12px rgba(28,92,168,0.14);
+        text-decoration: none;
+    }
+    .import-banner strong { color: #1c5ca8; }
+    .import-banner .arrow { float: right; color: #1c5ca8; font-size: 1.2em; font-weight: 700; }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container">
+    <div class="row-between" style="margin-bottom:24px;">
+        <h1 style="margin-bottom:0;">Repositories</h1>
+        {% if user and user.role == 'zeus' %}
+            <a href="/new" class="btn btn-primary">New Repository</a>
+        {% endif %}
+    </div>
+
+    {% if user and user.role in ('zeus', 'olympian') %}
+    <a href="/import" class="import-banner">
+        <span class="arrow">&rarr;</span>
+        <strong>New to KansoOS?</strong>
+        Import your GitHub repo here &mdash; full commit history, one click.
+    </a>
+    {% endif %}
+
+    {% if repos %}
+        {% for r in repos %}
+        <a href="/repo/{{ r.name }}" style="display:block; text-decoration:none; color:inherit;">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">{{ r.name }}</span>
+                    <span class="badge badge-{{ r.visibility }}">{{ r.visibility }}</span>
+                </div>
+                {% if r.description and r.description != r.name %}
+                    <p style="color:#5d646d; font-size:0.9em; margin:0;">{{ r.description }}</p>
+                {% endif %}
+                <div class="card-meta" style="margin-top:8px;">
+                    {% if r.updated_at %}
+                        Updated {{ r.updated_at.strftime('%b %d, %Y') }}
+                    {% else %}
+                        Never updated
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <p>No repositories yet.</p>
+            {% if not user %}
+                <p style="margin-top:12px;">
+                    <a href="/login">Login</a> to see private repositories or create new ones.
+                </p>
+            {% elif user.role == 'zeus' %}
+                <p style="margin-top:12px;">
+                    <a href="/new">Create your first repository</a> to get started.
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

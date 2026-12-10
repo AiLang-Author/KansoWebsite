@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My work{% endblock %}
+{% block extra_css %}
+<style>main { background:none; }</style>
+{% set perms = {} %}{% include "_tracker_head.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <h1>My work</h1>
+    {% for key, label in [('owned', 'Assigned to me'), ('reported', 'Reported by me'), ('watching', 'Watching')] %}
+    <h2>{{ label }} ({{ w[key]|length }})</h2>
+    {% if w[key] %}
+    <table class="tk-table">
+        <tr><th style="width:150px;">Repo</th><th style="width:60px;">#</th><th>Summary</th><th style="width:110px;">Milestone</th>
+            <th style="width:80px;">Priority</th><th style="width:100px;">Status</th><th style="width:90px;">Due</th></tr>
+        {% for t in w[key] %}
+        <tr><td><a href="/repo/{{ t.repo_name }}/issues">{{ t.repo_name }}</a></td>
+            <td><a class="tk-ref" href="/repo/{{ t.repo_name }}/issues/{{ t.number }}">#{{ t.number }}</a></td>
+            <td>{{ t.title }} <span class="ty ty-{{ t.issue_type }}">{{ t.issue_type }}</span></td>
+            <td class="small">{{ t.milestone_name or '' }}</td>
+            <td class="small pr-{{ t.priority }}">{{ t.priority }}</td>
+            <td><span class="pill st-{{ t.status }}">{{ t.status.replace('_',' ') }}</span></td>
+            <td class="small">{{ t.due_at or '' }}</td></tr>
+        {% endfor %}
+    </table>
+    {% else %}<p class="muted">Nothing here.</p>{% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<div class="tk-subnav">
+    <a class="tk-repo" href="/repo/{{ repo.name }}">{{ repo.name }}</a>
+    <a href="/repo/{{ repo.name }}/issues" class="{{ 'on' if sub == 'tickets' }}">Tickets</a>
+    <a href="/repo/{{ repo.name }}/board" class="{{ 'on' if sub == 'board' }}">Board</a>
+    <a href="/repo/{{ repo.name }}/roadmap" class="{{ 'on' if sub == 'roadmap' }}">Roadmap</a>
+    <a href="/repo/{{ repo.name }}/team" class="{{ 'on' if sub == 'team' }}">Who's on what</a>
+    <a href="/repo/{{ repo.name }}/timeline" class="{{ 'on' if sub == 'timeline' }}">Timeline</a>
+    {% if perms.admin %}<a href="/repo/{{ repo.name }}/tracker/settings" class="{{ 'on' if sub == 'settings' }}">Settings</a>{% endif %}
+    <span class="spacer"></span>
+    {% if perms.report %}<a href="/repo/{{ repo.name }}/issues/new" class="btn btn-primary" style="margin-bottom:6px; border-bottom:none;">New ticket</a>{% endif %}
+</div>
+<div class="flash flash-error tk-err" id="tk-err"></div>
+<script>
+// Shared helper: send a form-encoded request, show server errors inline.
+async function tkSend(url, data, method) {
+    const fd = (data instanceof FormData) ? data : new FormData();
+    if (!(data instanceof FormData)) for (const k in (data || {})) fd.append(k, data[k] == null ? '' : data[k]);
+    const res = await fetch(url, { method: method || 'POST', body: fd, credentials: 'same-origin' });
+    let body = null;
+    try { body = await res.json(); } catch (e) {}
+    if (!res.ok) {
+        const box = document.getElementById('tk-err');
+        let msg = (body && body.detail) ? body.detail : ('Request failed (' + res.status + ')');
+        if (Array.isArray(msg)) msg = msg.map(function (d) { return d.msg || JSON.stringify(d); }).join('; ');
+        box.textContent = msg;
+        box.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        throw new Error(msg);
+    }
+    return body;
+}
+</script>

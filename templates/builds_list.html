@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Build Queue — KansoOS{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <h1>Build &amp; Test Bot Queue</h1>
+    <p style="color:#5d646d;">
+        Foundation for automated OS image builds, package checks, and future AI PR-test bots.
+        Workers authenticate with a bearer token and poll <code>POST /api/builds/claim</code>.
+    </p>
+
+    {% if new_worker_token %}
+    <div class="flash flash-success">
+        Worker <strong>{{ new_worker_name }}</strong> registered. Copy this token now (it will not be shown again):
+        <code style="display:block; margin-top:6px; user-select:all;">{{ new_worker_token }}</code>
+    </div>
+    {% endif %}
+
+    {% if user and repos %}
+    <div class="card">
+        <h3>Queue a Build / Test Job</h3>
+        <form method="post" action="/builds/enqueue" class="row" style="gap:10px; align-items:flex-end;">
+            <div>
+                <label style="font-size:0.8em;">Repository</label>
+                <select name="repo_name">
+                    {% for r in repos %}<option value="{{ r.name }}">{{ r.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="font-size:0.8em;">Job Type</label>
+                <select name="job_type">
+                    {% for jt in JOB_TYPES %}<option value="{{ jt }}">{{ jt }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label style="font-size:0.8em;">Ref / Branch / Staging</label>
+                <input type="text" name="ref_label" value="main" required style="width:180px;">
+            </div>
+            <div>
+                <label style="font-size:0.8em;">Commit Hash (optional)</label>
+                <input type="text" name="commit_hash" placeholder="abc123..." style="width:160px;">
+            </div>
+            <button type="submit" class="btn btn-primary">Enqueue Job</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>Recent Jobs</h3>
+        {% if jobs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Repository</th>
+                    <th>Type</th>
+                    <th>Ref</th>
+                    <th>Status</th>
+                    <th>Worker</th>
+                    <th>Summary</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in jobs %}
+                <tr>
+                    <td><a href="/builds/{{ j.job_id }}">#{{ j.job_id }}</a></td>
+                    <td><a href="/repo/{{ j.repo_name }}">{{ j.repo_name }}</a></td>
+                    <td><code>{{ j.job_type }}</code></td>
+                    <td>{{ j.ref_label }}</td>
+                    <td><strong>{{ j.status }}</strong></td>
+                    <td>{{ j.worker_name or "-" }}</td>
+                    <td>{{ j.summary or "" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#5d646d; margin:0;">No build jobs yet.</p>
+        {% endif %}
+    </div>
+
+    {% if user and user.role == 'zeus' %}
+    <div class="card">
+        <h3>Droid Foundry — Build Workers (Emperor)</h3>
+        <form method="post" action="/builds/workers" class="row" style="gap:10px; margin-bottom:14px; align-items:flex-end;">
+            <div>
+                <label style="font-size:0.8em;">Worker Name</label>
+                <input type="text" name="name" required placeholder="kanso-builder-01">
+            </div>
+            <div>
+                <label style="font-size:0.8em;">Capabilities</label>
+                <input type="text" name="capabilities" value="build,test,pr_ai_review">
+            </div>
+            <button type="submit" class="btn btn-primary">Register Worker</button>
+        </form>
+        {% if workers %}
+        <table>
+            <thead>
+                <tr><th>Name</th><th>Capabilities</th><th>Active</th><th>Last Seen</th></tr>
+            </thead>
+            <tbody>
+                {% for w in workers %}
+                <tr>
+                    <td>{{ w.name }}</td>
+                    <td><code>{{ w.capabilities }}</code></td>
+                    <td>{{ "yes" if w.is_active else "no" }}</td>
+                    <td>{{ w.last_seen_at.strftime('%Y-%m-%d %H:%M') if w.last_seen_at else "never" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

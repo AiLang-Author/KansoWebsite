@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}#{{ t.number }} {{ t.title }} — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}
+<style>
+    .log-entry { border-left:2px solid #cfcfc8; padding:6px 0 10px 14px; margin-left:6px; }
+    .log-entry.comment { border-left-color:#1f6feb; }
+    .log-entry.commit  { border-left-color:#3fb950; }
+    .log-head { font-size:0.85em; color:#5d646d; margin-bottom:4px; }
+    .log-head b { color:#1e2226; }
+    .chg { font-size:0.88em; color:#5d646d; }
+    .chg em { color:#1e2226; font-style:normal; }
+    .side h3 { font-size:0.95em; margin:14px 0 6px; color:#16191d; }
+    .side ul { list-style:none; font-size:0.88em; }
+    .side li { padding:3px 0; border-bottom:1px solid #e6e6e0; }
+    .act label { display:flex; gap:8px; align-items:center; padding:3px 0; font-size:0.92em; }
+    .act select { width:auto; padding:2px 6px; font-size:0.9em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    {% include "_tracker_nav.html" %}
+
+    <div class="row-between" style="margin-bottom:8px;">
+        <div>
+            <span class="muted" style="font-size:1.3em;">#{{ t.number }}</span>
+            <h1 style="display:inline; margin-left:6px;">{{ t.title }}</h1>
+        </div>
+        <div class="row">
+            <span class="pill st-{{ t.status }}" style="font-size:0.9em;">{{ t.status.replace('_',' ') }}{% if t.resolution %}: {{ t.resolution }}{% endif %}</span>
+            {% if perms.report %}
+            <button class="btn" id="watch-btn" data-on="{{ '0' if watching else '1' }}">{{ 'Unwatch' if watching else 'Watch' }}</button>
+            {% endif %}
+        </div>
+    </div>
+    <p class="muted small">Reported by <b>{{ t.reporter_name or 'unknown' }}</b> {{ t.created_at.strftime('%Y-%m-%d %H:%M') }}
+        · updated {{ t.updated_at.strftime('%Y-%m-%d %H:%M') }}
+        {% if t.started_at and t.status in ('in_progress','in_review') %} · in progress since {{ t.started_at.strftime('%Y-%m-%d') }}{% endif %}</p>
+
+    <div class="tk-grid2">
+    <div>
+        <div class="card">
+            <dl class="tk-props" style="margin-bottom:12px;">
+                <dt>Type</dt><dd><span class="ty ty-{{ t.issue_type }}">{{ t.issue_type }}</span></dd>
+                <dt>Priority</dt><dd class="pr-{{ t.priority }}">{{ t.priority }}</dd>
+                <dt>Owner</dt><dd>{{ t.owner_name or '—' }}</dd>
+                <dt>Component</dt><dd>{{ t.component_name or '—' }}</dd>
+                <dt>Milestone</dt><dd>{% if t.milestone_name %}<a href="/repo/{{ repo.name }}/issues?status=all&milestone={{ t.milestone_id }}">{{ t.milestone_name }}</a>{% else %}—{% endif %}</dd>
+                <dt>Version</dt><dd>{{ t.version_name or '—' }}</dd>
+                <dt>Platform</dt><dd>{{ t.platform or '—' }}</dd>
+                {% if t.due_at %}<dt>Due</dt><dd>{{ t.due_at }}</dd>{% endif %}
+                <dt>Keywords</dt><dd>{% for k in t.keywords %}<a class="kw" href="/repo/{{ repo.name }}/issues?status=all&keyword={{ k|urlencode }}">{{ k }}</a> {% else %}—{% endfor %}</dd>
+                <dt>CC</dt><dd class="small">{% for c in d.cc %}{{ c.username }}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</dd>
+            </dl>
+            <h3>Description</h3>
+            <div class="tk-text">{{ render_text(t.description, repo.name) if t.description else '' }}{% if not t.description %}<span class="muted">No description.</span>{% endif %}</div>
+            {% if d.files %}
+            <div class="small muted" style="margin-top:10px;">Files:
+                {% for fl in d.files %}<a href="/repo/{{ repo.name }}/blob/{{ repo.default_branch }}/{{ fl.path }}">{{ fl.path }}{% if fl.line_start %}:{{ fl.line_start }}{% endif %}</a>{{ ', ' if not loop.last }}{% endfor %}</div>
+            {% endif %}
+        </div>
+
+        <h2>Change history</h2>
+        {% for e in d.log %}
+            {% if e.kind == 'comment' %}
+            <div class="log-entry comment">
+                <div class="log-head"><b>{{ e.user or 'unknown' }}</b>{% if e.role %} <span class="role-tag role-{{ e.role | role_label }}">{{ e.role | role_label }}</span>{% endif %} commented · {{ e.at.strftime('%Y-%m-%d %H:%M') }}</div>
+                <div class="tk-text">{{ render_text(e.comment.content, repo.name) }}</div>
+            </div>
+            {% elif e.kind == 'commit' %}
+            <div class="log-entry commit">
+                <div class="log-head">{{ e.event.new_value }} by commit
+                    <a class="hash" href="/repo/{{ repo.name }}/commit/{{ e.event.commit_hash }}">{{ e.event.commit_hash[:12] }}</a>
+                    · {{ e.at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            {% else %}
+            <div class="log-entry">
+                <div class="log-head"><b>{{ e.user or 'system' }}</b> · {{ e.at.strftime('%Y-%m-%d %H:%M') }}
+                    {% if e.commit_hash %} via <a class="hash" href="/repo/{{ repo.name }}/commit/{{ e.commit_hash }}">{{ e.commit_hash[:12] }}</a>{% endif %}</div>
+                {% for c in e.changes %}
+                <div class="chg">
+                    {% if c.field == 'description' %}description edited
+                    {% elif c.field in ('attachment','relation') %}{{ c.field }} <em>{{ c.new_value }}</em> added
+                    {% elif c.old_value and c.new_value %}<b>{{ c.field }}</b> changed from <em>{{ c.old_value }}</em> to <em>{{ c.new_value }}</em>
+                    {% elif c.new_value %}<b>{{ c.field }}</b> set to <em>{{ c.new_value }}</em>
+                    {% else %}<b>{{ c.field }}</b> <em>{{ c.old_value }}</em> removed{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% else %}
+            <p class="muted">No activity yet.</p>
+        {% endfor %}
+
+        {% if perms.report %}
+        <h2>Modify ticket</h2>
+        <form id="modify" class="card">
+            <div class="form-group"><label>Comment</label><textarea name="comment" rows="5"></textarea></div>
+
+            {% if perms.triage or is_reporter %}
+            <div class="act form-group">
+                <label><input type="radio" name="action" value="leave" checked> leave as <b>{{ t.status.replace('_',' ') }}</b></label>
+                {% if perms.triage %}
+                    {% if t.status != 'closed' %}
+                    {% if not user or t.assigned_to != user.user_id %}<label><input type="radio" name="action" value="accept"> accept (assign to me)</label>{% endif %}
+                    {% if t.status != 'in_progress' %}<label><input type="radio" name="action" value="start"> start work</label>{% endif %}
+                    {% if t.status != 'in_review' %}<label><input type="radio" name="action" value="review"> send to review</label>{% endif %}
+                    <label><input type="radio" name="action" value="reassign"> reassign to
+                        <select name="reassign_to">{% for u in users %}<option value="{{ u.user_id }}" {{ 'selected' if u.user_id == t.assigned_to }}>{{ u.username }}</option>{% endfor %}</select></label>
+                    {% endif %}
+                {% endif %}
+                {% if t.status != 'closed' %}
+                <label><input type="radio" name="action" value="resolve"> resolve as
+                    <select name="resolve_as">{% for x in RESOLUTIONS %}{% if perms.triage or x in ('invalid','worksforme','duplicate') %}<option>{{ x }}</option>{% endif %}{% endfor %}</select></label>
+                {% elif perms.triage %}
+                <label><input type="radio" name="action" value="reopen"> reopen</label>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if perms.triage or is_reporter %}
+            <details style="margin-bottom:12px;"><summary style="cursor:pointer;">Edit properties</summary>
+                <div class="tk-filters" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); margin-top:10px;">
+                    <div class="form-group" style="grid-column:1/-1;"><label>Summary</label><input type="text" name="title" value="{{ t.title }}" maxlength="300"></div>
+                    <div class="form-group" style="grid-column:1/-1;"><label>Description</label><textarea name="description" rows="6">{{ t.description or '' }}</textarea></div>
+                    <div class="form-group"><label>Keywords</label><input type="text" name="keywords" value="{{ t.keywords|join(' ') }}"></div>
+                    {% if perms.triage %}
+                    <div class="form-group"><label>Type</label><select name="type">{% for x in TYPES %}<option {{ 'selected' if x == t.issue_type }}>{{ x }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Priority</label><select name="priority">{% for x in PRIORITIES %}<option {{ 'selected' if x == t.priority }}>{{ x }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Component</label><select name="component"><option value="">—</option>{% for c in vocab.components %}<option value="{{ c.component_id }}" {{ 'selected' if c.component_id == t.component_id }}>{{ c.name }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Milestone</label><select name="milestone"><option value="">—</option>{% for m in vocab.milestones %}<option value="{{ m.milestone_id }}" {{ 'selected' if m.milestone_id == t.milestone_id }}>{{ m.name }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Version</label><select name="version"><option value="">—</option>{% for v in vocab.versions %}<option value="{{ v.version_id }}" {{ 'selected' if v.version_id == t.version_id }}>{{ v.name }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Platform</label><select name="platform"><option value="">—</option>{% for p in PLATFORMS %}<option {{ 'selected' if p == t.platform }}>{{ p }}</option>{% endfor %}</select></div>
+                    <div class="form-group"><label>Due</label><input type="date" name="due" value="{{ t.due_at or '' }}"></div>
+                    {% endif %}
+                </div>
+            </details>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">Submit changes</button>
+        </form>
+        {% else %}
+        <p class="muted"><a href="/login">Log in</a> to comment.</p>
+        {% endif %}
+    </div>
+
+    <aside class="side">
+        <h3>Commits ({{ d.commits|length }})</h3>
+        <ul>
+        {% for c in d.commits %}
+            <li><a class="hash" href="/repo/{{ repo.name }}/commit/{{ c.commit_hash }}">{{ c.commit_hash[:10] }}</a>
+                {% if c.rev %}<span class="muted">r{{ c.rev }}</span>{% endif %}
+                <span class="pill" style="background:#e6e6e0;color:{{ '#3fb950' if c.link_type == 'fixed' else '#5d646d' }};">{{ c.link_type }}</span><br>
+                <span class="small">{{ (c.message or '').split('\n')[0][:90] }}</span><br>
+                <span class="muted small">{{ c.author_name }} · {{ c.committed_at.strftime('%Y-%m-%d') if c.committed_at }}</span></li>
+        {% else %}<li class="muted">None yet. Reference this ticket in a commit: <code>Fixes #{{ t.number }}</code></li>{% endfor %}
+        </ul>
+
+        <h3>Related tickets</h3>
+        <ul>
+        {% for rel in d.relations %}
+            <li>
+                {% if rel.dir == 'out' %}{{ {'blocks':'blocks','duplicate_of':'duplicate of','parent_of':'parent of','relates':'relates to'}[rel.rel_type] }}
+                {% else %}{{ {'blocks':'blocked by','duplicate_of':'duplicated by','parent_of':'child of','relates':'related from'}[rel.rel_type] }}{% endif %}
+                <a href="/repo/{{ repo.name }}/issues/{{ rel.number }}" style="{{ 'text-decoration:line-through;' if rel.status == 'closed' }}">#{{ rel.number }}</a>
+                <span class="small">{{ rel.title[:50] }}</span>
+                {% if perms.triage %}<a href="#" class="muted small rel-del" data-type="{{ rel.rel_type }}" data-other="{{ rel.number }}" title="remove">✕</a>{% endif %}
+            </li>
+        {% else %}<li class="muted">None</li>{% endfor %}
+        </ul>
+        {% if perms.triage %}
+        <form id="relate" class="row" style="gap:4px; margin-top:6px;">
+            <select name="rel_type" style="width:auto;padding:2px 4px;font-size:0.85em;">
+                <option value="blocks">blocks</option><option value="parent_of">parent of</option>
+                <option value="relates">relates to</option><option value="duplicate_of">duplicate of</option></select>
+            <input type="text" name="other" placeholder="#" style="width:70px;padding:2px 6px;">
+            <button class="btn" type="submit" style="padding:2px 8px;">Link</button>
+        </form>
+        {% endif %}
+
+        <h3>Attachments</h3>
+        <ul>
+        {% for a in d.attachments %}
+            <li><a href="/repo/{{ repo.name }}/issues/{{ t.number }}/attachments/{{ a.attachment_id }}">{{ a.filename }}</a>
+                <a class="muted small" href="/repo/{{ repo.name }}/issues/{{ t.number }}/attachments/{{ a.attachment_id }}?download=1">⇩</a>
+                <span class="muted small">{{ (a.size_bytes / 1024)|round(1) }} KB · {{ a.username }}</span>
+                {% if a.description %}<br><span class="small">{{ a.description }}</span>{% endif %}</li>
+        {% else %}<li class="muted">None</li>{% endfor %}
+        </ul>
+        {% if perms.report %}
+        <form id="attach" style="margin-top:6px;">
+            <input type="file" name="file" required style="font-size:0.8em;">
+            <input type="text" name="description" placeholder="description (optional)" style="margin-top:4px;padding:3px 6px;font-size:0.85em;">
+            <button class="btn" type="submit" style="margin-top:4px;padding:2px 8px;">Attach</button>
+        </form>
+        {% endif %}
+    </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if perms.report %}
+<script>
+(function () {
+    const base = '/api/repos/{{ repo.name }}/issues/{{ t.number }}';
+    const me = {{ (user.user_id if user else 0)|tojson }};
+    const owner = {{ t.assigned_to|tojson }};
+    const orig = {{ {'title': t.title, 'description': t.description or '', 'keywords': t.keywords|join(' '),
+                     'type': t.issue_type, 'priority': t.priority, 'component': (t.component_id or '')|string,
+                     'milestone': (t.milestone_id or '')|string, 'version': (t.version_id or '')|string,
+                     'platform': t.platform or '', 'due': (t.due_at or '')|string}|tojson }};
+
+    const w = document.getElementById('watch-btn');
+    if (w) w.addEventListener('click', async function () {
+        await tkSend(base + '/cc', { on: w.dataset.on }); location.reload();
+    });
+
+    const modify = document.getElementById('modify');
+    modify.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const f = new FormData(modify), out = new FormData();
+        const comment = (f.get('comment') || '').trim();
+        if (comment) out.append('comment', comment);
+        // Only send properties that actually changed, so the history stays clean
+        // and reporters don't trip maintainer-only fields.
+        for (const k in orig) {
+            if (f.has(k) && String(f.get(k)) !== String(orig[k])) out.append(k, f.get(k));
+        }
+        switch (f.get('action')) {
+            case 'accept':   out.append('owner', me); out.append('status', 'assigned'); break;
+            case 'start':    if (!owner) out.append('owner', me); out.append('status', 'in_progress'); break;
+            case 'review':   out.append('status', 'in_review'); break;
+            case 'reassign': out.append('owner', f.get('reassign_to')); break;
+            case 'resolve':  out.append('status', 'closed'); out.append('resolution', f.get('resolve_as')); break;
+            case 'reopen':   out.append('status', 'reopened'); break;
+        }
+        if ([...out.keys()].length === 0) return;
+        await tkSend(base + '/update', out);
+        location.reload();
+    });
+
+    const relate = document.getElementById('relate');
+    if (relate) relate.addEventListener('submit', async function (e) {
+        e.preventDefault(); await tkSend(base + '/relations', new FormData(relate)); location.reload();
+    });
+    document.querySelectorAll('.rel-del').forEach(function (a) {
+        a.addEventListener('click', async function (e) {
+            e.preventDefault();
+            await tkSend(base + '/relations/' + encodeURIComponent(a.dataset.type) + '/' + encodeURIComponent(a.dataset.other), null, 'DELETE');
+            location.reload();
+        });
+    });
+    const attach = document.getElementById('attach');
+    if (attach) attach.addEventListener('submit', async function (e) {
+        e.preventDefault(); await tkSend(base + '/attachments', new FormData(attach)); location.reload();
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

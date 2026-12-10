@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}New ticket — {{ repo.name }}{% endblock %}
+{% block extra_css %}{% include "_tracker_head.html" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% include "_tracker_nav.html" %}
+    <h1>New ticket</h1>
+    <form id="new-ticket" class="card">
+        <div class="form-group"><label>Summary</label>
+            <input type="text" name="title" maxlength="300" required autofocus></div>
+        <div class="form-group"><label>Description</label>
+            <textarea name="description" rows="10" placeholder="Steps to reproduce, expected vs actual, syslog excerpts, hrev you tested on…"></textarea>
+            <div class="muted small">#123 links a ticket, hrev1234 links a commit by revision.</div></div>
+
+        <div class="tk-filters" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+            <div class="form-group"><label>Type</label><select name="type">
+                {% for t in TYPES %}<option {{ 'selected' if t == 'bug' }}>{{ t }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Priority</label><select name="priority">
+                {% for p in PRIORITIES %}{% if perms.triage or p not in ('blocker','critical') %}<option {{ 'selected' if p == 'normal' }}>{{ p }}</option>{% endif %}{% endfor %}</select></div>
+            <div class="form-group"><label>Component</label><select name="component"><option value="">—</option>
+                {% for c in vocab.components if not c.archived %}<option value="{{ c.component_id }}">{{ c.name }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Version</label><select name="version"><option value="">—</option>
+                {% for v in vocab.versions %}<option value="{{ v.version_id }}">{{ v.name }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Platform</label><select name="platform"><option value="">—</option>
+                {% for p in PLATFORMS %}<option>{{ p }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Keywords</label><input type="text" name="keywords" placeholder="space separated"></div>
+            {% if perms.triage %}
+            <div class="form-group"><label>Milestone</label><select name="milestone"><option value="">—</option>
+                {% for m in vocab.milestones if not m.completed_at %}<option value="{{ m.milestone_id }}">{{ m.name }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Owner</label><select name="owner"><option value="">(component default)</option>
+                {% for u in users %}<option value="{{ u.user_id }}">{{ u.username }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label>Due</label><input type="date" name="due"></div>
+            {% endif %}
+        </div>
+        {% if prefill_file %}
+        <div class="form-group"><label>File</label>
+            <input type="text" name="file_path" value="{{ prefill_file }}">
+            <input type="hidden" name="line_start" value="{{ prefill_line }}"></div>
+        {% endif %}
+        <button class="btn btn-primary" type="submit">Create ticket</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('new-ticket').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = this.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+        const out = await tkSend('/api/repos/{{ repo.name }}/issues', new FormData(this));
+        window.location = out.url;
+    } catch (err) { btn.disabled = false; }
+});
+</script>
+{% endblock %}

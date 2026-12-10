@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KansoOS{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+            background: #efefeb url('/static/media/beos-retro-bg.jpg') center / cover fixed no-repeat;
+            color: #1e2226;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { color: #1c5ca8; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* NAV — Modern BeOS / Haiku bar */
+        nav {
+            background: #e4e4df;
+            border-bottom: 2px solid #c6c6be;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav .logo {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #221d00;
+            background: linear-gradient(180deg, #ffd84d 0%, #ffcb05 100%);
+            border: 1px solid #d1a300;
+            padding: 4px 12px;
+            border-radius: 5px;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset;
+        }
+
+        nav .logo:hover { text-decoration: none; filter: brightness(0.98); }
+        nav .logo span { color: #1a1600; }
+
+        nav .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+        nav .nav-links a {
+            color: #363c44;
+            font-size: 0.92em;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 5px;
+        }
+
+        nav .nav-links a:hover {
+            color: #111417;
+            background: #d6d6cf;
+            text-decoration: none;
+        }
+
+        nav .user-badge {
+            background: #ffffff;
+            border: 1px solid #c6c6be;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #1e2226;
+        }
+
+        nav .role-tag {
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+
+        .role-zeus { background: #ffd700; color: #000; }
+        .role-olympian { background: #6e40c9; color: #fff; }
+        .role-titan { background: #1f6feb; color: #fff; }
+        .role-mortal { background: #cfcfc8; color: #5d646d; }
+        .role-prometheus { background: #f85149; color: #fff; }
+        .role-hermes { background: #3fb950; color: #fff; }
+
+        /* MAIN CONTENT */
+        main { flex: 1; }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .container-wide {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        h1 { font-size: 1.6em; color: #16191d; margin-bottom: 16px; }
+        h2 { font-size: 1.3em; color: #16191d; margin-bottom: 12px; margin-top: 24px; }
+        h3 { font-size: 1.08em; color: #262b31; margin-bottom: 8px; }
+
+        p { margin-bottom: 12px; }
+
+        /* CARDS */
+        .card {
+            background: #ffffff;
+            border: 1px solid #cfcfc8;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        .card:hover { border-color: #1c5ca8; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-title { font-size: 1.1em; font-weight: 600; color: #1c5ca8; }
+
+        .card-meta {
+            font-size: 0.85em;
+            color: #5d646d;
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .badge-public { background: #238636; color: #fff; }
+        .badge-private { background: #da3633; color: #fff; }
+        .badge-internal { background: #9e6a03; color: #fff; }
+
+        /* TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 2px solid #cfcfc8;
+            color: #5d646d;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e6e6e0;
+            vertical-align: top;
+        }
+
+        tr:hover td { background: #f8f8f5; }
+
+        /* FORMS */
+        .form-group { margin-bottom: 16px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: #2b3036;
+        }
+
+        input[type="text"], input[type="password"], input[type="email"], textarea, select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1px solid #b8b8b0;
+            border-radius: 5px;
+            color: #1e2226;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #1c5ca8;
+            box-shadow: 0 0 0 2px rgba(28, 92, 168, 0.15);
+        }
+
+        textarea { min-height: 80px; resize: vertical; }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 5px;
+            border: 1px solid #b8b8b0;
+            background: linear-gradient(180deg, #ffffff 0%, #eaeae4 100%);
+            color: #1e2226;
+            font-size: 0.9em;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .btn:hover { background: #e0e0d8; text-decoration: none; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: linear-gradient(180deg, #2773cf 0%, #1c5ca8 100%); border-color: #174b8a; color: #fff; }
+        .btn-primary:hover { background: #184e91; }
+        .btn-danger { background: #c9302c; border-color: #a52421; color: #fff; }
+        .btn-danger:hover { background: #b02521; }
+        .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #ffcb05 100%); border-color: #d1a300; color: #221d00; }
+        .btn-gold:hover { background: #f2be00; }
+
+        /* CODE / MONO */
+        code, .mono {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9em;
+        }
+
+        .hash { color: #5d646d; font-family: monospace; font-size: 0.85em; }
+
+        /* DIFF */
+        .diff-add { color: #1a7f37; }
+        .diff-remove { color: #cf222e; }
+        .diff-stats { font-size: 0.85em; color: #5d646d; }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: #5d646d;
+        }
+
+        .empty-state p { font-size: 1.1em; }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid #cfcfc8;
+            background: #e4e4df;
+            padding: 20px 24px;
+            text-align: center;
+            color: #5d646d;
+            font-size: 0.85em;
+        }
+
+        /* FLASH MESSAGES */
+        .flash { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+        .flash-error { background: #fdecea; border: 1px solid #e58983; color: #a61d24; }
+        .flash-success { background: #e6f4ea; border: 1px solid #74b887; color: #166530; }
+
+        /* UTILITY */
+        .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .row-end { display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+        .row-between { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo"><span>Kanso</span>OS</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+            <a href="/forum">Forum</a>
+            <a href="/repos">Code</a>
+            <a href="/builds">Builds</a>
+            {% if user %}
+                <a href="/tracker">My work</a>
+                {% if user.role in ('zeus', 'olympian') %}
+                    <a href="/zeus">Imperial Command</a>
+                {% endif %}
+                <a href="/messages" class="nav-links" id="messages-nav-link"
+                   style="color:#5d646d; font-size:0.9em; padding:6px 12px; position:relative;">
+                    Messages
+                    <span id="msg-unread-badge" style="display:none; position:absolute;
+                          top:2px; right:2px; background:#ffd700; color:#000;
+                          border-radius:8px; font-size:0.65em; padding:1px 5px;
+                          font-weight:700; min-width:16px; text-align:center;"></span>
+                </a>
+                <span class="user-badge">
+                    {{ user.username }}
+                    <span class="role-tag role-{{ user.role | role_label }}">{{ user.role | role_label }}</span>
+                </span>
+                <div id="notif-wrapper" style="position:relative;">
+                    <button id="notif-btn" class="btn"
+                            style="padding:6px 10px; position:relative; background:none; border:none;">
+                        &#x1F514;
+                        <span id="notif-badge" style="display:none; position:absolute; top:2px; right:2px;
+                              background:#f85149; color:#fff; border-radius:8px; font-size:0.65em;
+                              padding:1px 5px; font-weight:700;"></span>
+                    </button>
+                    <div id="notif-dropdown" style="display:none; position:absolute; right:0; top:38px;
+                         width:320px; background:#ffffff; border:1px solid #cfcfc8; border-radius:6px;
+                         z-index:100; max-height:400px; overflow-y:auto;">
+                        <div style="padding:10px 14px; border-bottom:1px solid #cfcfc8;
+                                    display:flex; justify-content:space-between; align-items:center;">
+                            <strong>Notifications</strong>
+                            <a href="#" id="mark-all-read" style="font-size:0.8em;">Mark all read</a>
+                        </div>
+                        <div id="notif-list" style="padding:8px 0;"></div>
+                    </div>
+                </div>
+                <a href="/logout" id="logout-link">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        KansoOS &middot; Aiming to misbehave
+        &middot; <a href="/about" style="color:#5d646d;">About</a>
+        &middot; <a href="/forum" style="color:#5d646d;">Forum</a>
+        &middot; <a href="/repos" style="color:#5d646d;">Code</a>
+        &middot; No active imprints required &middot; MIT License
+    </footer>
+
+    <script>
+        (function() {
+            var btn = document.getElementById('notif-btn');
+            var dropdown = document.getElementById('notif-dropdown');
+            var badge = document.getElementById('notif-badge');
+            var list = document.getElementById('notif-list');
+            if (!btn) return;
+
+            async function loadNotifications() {
+                try {
+                    var res = await fetch('/api/notifications');
+                    if (!res.ok) return;
+                    var data = await res.json();
+                    if (data.unread > 0) {
+                        badge.textContent = data.unread;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                    list.innerHTML = '';
+                    if (data.notifications.length === 0) {
+                        list.innerHTML = '<div style="padding:12px 14px; color:#5d646d; font-size:0.9em;">No notifications.</div>';
+                        return;
+                    }
+                    data.notifications.forEach(function(n) {
+                        var div = document.createElement('div');
+                        div.style.cssText = 'padding:10px 14px; border-bottom:1px solid #e6e6e0; cursor:pointer;' +
+                            (n.is_read ? 'opacity:0.6;' : 'background:#f7f7f3;');
+                        // Notification text contains user-supplied titles and
+                        // messages: build it with textContent, never innerHTML.
+                        var msg = document.createElement('div');
+                        msg.style.cssText = 'font-size:0.85em; color:#1e2226;';
+                        msg.textContent = n.message || '';
+                        var when = document.createElement('div');
+                        when.style.cssText = 'font-size:0.75em; color:#5d646d; margin-top:2px;';
+                        when.textContent = new Date(n.created_at).toLocaleDateString();
+                        div.appendChild(msg);
+                        div.appendChild(when);
+                        div.addEventListener('click', async function() {
+                            await fetch('/api/notifications/' + n.notif_id + '/read', {method:'POST'});
+                            // Only follow same-origin paths ("/x", not "//host" or "javascript:").
+                            if (n.link && /^\/(?!\/)/.test(n.link)) window.location = n.link;
+                            else loadNotifications();
+                        });
+                        list.appendChild(div);
+                    });
+                } catch(e) {}
+            }
+
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var isOpen = dropdown.style.display !== 'none';
+                dropdown.style.display = isOpen ? 'none' : 'block';
+                if (!isOpen) loadNotifications();
+            });
+
+            document.addEventListener('click', function() {
+                dropdown.style.display = 'none';
+            });
+
+            document.getElementById('mark-all-read').addEventListener('click', async function(e) {
+                e.preventDefault();
+                await fetch('/api/notifications/read-all', {method:'POST'});
+                loadNotifications();
+            });
+
+            // Poll every 60 seconds for new notifications
+            loadNotifications();
+            setInterval(loadNotifications, 300000);
+
+            // Poll for unread messages
+            var msgBadge = document.getElementById('msg-unread-badge');
+            if (msgBadge) {
+                async function loadUnreadMessages() {
+                    try {
+                        var res = await fetch('/api/messages/unread-count');
+                        if (!res.ok) return;
+                        var data = await res.json();
+                        if (data.unread > 0) {
+                            msgBadge.textContent = data.unread;
+                            msgBadge.style.display = 'inline-block';
+                        } else {
+                            msgBadge.style.display = 'none';
+                        }
+                    } catch(e) {}
+                }
+                loadUnreadMessages();
+                setInterval(loadUnreadMessages, 300000);
+            }
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

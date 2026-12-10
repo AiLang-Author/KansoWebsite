@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}New Thread — KansoOS Forum{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Start a Forum Thread</h1>
+    <form method="post" action="/forum/new" enctype="multipart/form-data" class="card">
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                {% for c in categories %}
+                    <option value="{{ c.slug }}" {% if c.slug == selected_cat %}selected{% endif %}>
+                        {{ c.name }} — {{ c.description }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" maxlength="200" required placeholder="Short summary of topic or issue">
+        </div>
+
+        <div class="form-group">
+            <label for="body">Message</label>
+            <textarea id="body" name="body" rows="8" required placeholder="Describe what happened, steps, or ideas. Use repo#123 or #123 to reference tracker tickets."></textarea>
+        </div>
+
+        <div class="row" style="margin-bottom:16px;">
+            <div class="form-group" style="flex:1; min-width:200px; margin-bottom:0;">
+                <label for="linked_repo">Link Repository (optional)</label>
+                <select id="linked_repo" name="linked_repo">
+                    <option value="">-- None --</option>
+                    {% for r in repos %}
+                        <option value="{{ r.name }}">{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="width:160px; margin-bottom:0;">
+                <label for="linked_issue">Ticket # (optional)</label>
+                <input type="text" id="linked_issue" name="linked_issue" placeholder="e.g. 12">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="attachment">Attach Screenshot or Crash Log (optional, max 10 MiB)</label>
+            <input type="file" id="attachment" name="attachment">
+        </div>
+
+        <div class="row-end">
+            <a href="/forum" class="btn">Cancel</a>
+            <button type="submit" class="btn btn-primary">Post Thread</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

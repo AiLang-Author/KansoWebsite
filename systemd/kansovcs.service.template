@@ -1,0 +1,58 @@
+[Unit]
+Description=Kanso VCS — sovereign version control
+Documentation=https://github.com/AiLang-Author/Kanso VCS
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+WorkingDirectory=__INSTALL_DIR__
+
+# Load KANSOVCS_* vars from the generated .env.
+# Without this, psycopg2 gets no DB_PASS and fails with:
+#   fe_sendauth: no password supplied
+EnvironmentFile=__INSTALL_DIR__/.env
+
+ExecStart=__INSTALL_DIR__/.venv/bin/uvicorn kansovcs.web.app:app \
+    --host __BIND_HOST__ --proxy-headers --forwarded-allow-ips=127.0.0.1 \
+    --port __APP_PORT__
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kansovcs
+
+# --- Hardening ------------------------------------------------------------
+# Defense in depth. If the app is ever exploited, these limit blast radius.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# The app needs to write to its own install dir (objects store, .kansovcs,
+# potentially uploaded blobs). Grant exactly that and nothing more.
+ReadWritePaths=__INSTALL_DIR__/objects __INSTALL_DIR__/mirrors __INSTALL_DIR__/gateways __INSTALL_DIR__/.kansovcs
+PrivateDevices=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

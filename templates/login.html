@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+{% block title %}KansoOS &mdash; Sign In{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { overflow-x: hidden; }
+    nav { position: relative; z-index: 10; }
+    footer { position: relative; z-index: 10; }
+
+    .hero-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: url('/static/media/beos-hero-bg.jpg') center center / cover no-repeat;
+    }
+    .hero-bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(239,239,235,0.15) 0%, rgba(239,239,235,0.55) 60%, #efefeb 100%);
+    }
+
+    .login-wrapper {
+        position: relative;
+        z-index: 1;
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+    }
+
+    .login-inner {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .login-title {
+        text-align: center;
+        font-size: 2.4em;
+        font-weight: 800;
+        color: #16191d;
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .login-subtitle {
+        text-align: center;
+        font-size: 1em;
+        color: #5d646d;
+        margin-bottom: 28px;
+    }
+
+    .fate-divider {
+        border: none;
+        border-top: 2px solid #ffcb05;
+        margin: 0 0 24px 0;
+    }
+
+    .fate-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .fate-btn-enter {
+        padding: 13px 32px;
+        font-size: 1.02em;
+        font-weight: 700;
+        background: linear-gradient(180deg, #2773cf 0%, #1c5ca8 100%);
+        border: 1px solid #174b8a;
+        color: #fff;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+    }
+    .fate-btn-enter:hover { background: #184e91; }
+
+    .fate-btn-browse {
+        padding: 13px 32px;
+        font-size: 1.02em;
+        font-weight: 700;
+        background: #ffffff;
+        border: 1px solid #1c5ca8;
+        color: #1c5ca8;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+    }
+    .fate-btn-browse:hover { background: #eef4fc; }
+
+    .fate-tagline {
+        text-align: center;
+        margin-top: 26px;
+        font-size: 1.02em;
+        font-weight: 600;
+        color: #363c44;
+        letter-spacing: 0.02em;
+            0 5px 6px rgba(0,0,0,0.65),
+            0 8px 14px rgba(0,0,0,0.45);
+    }
+
+    .auth-card {
+        background: rgba(255,255,255,0.96);
+        border: 1px solid #cfcfc8;
+        border-radius: 6px;
+        padding: 24px;
+        backdrop-filter: blur(8px);
+    }
+
+    /* Fleeing-git banner — gold accent matches /import, /new, and /. */
+    .flee-banner {
+        display: block;
+        margin: 28px auto 0 auto;
+        max-width: 440px;
+        padding: 12px 18px;
+        text-align: center;
+        border-radius: 10px;
+        background: linear-gradient(180deg, rgba(255,215,0,0.08), rgba(255,215,0,0.02));
+        border: 1px solid #b8860b;
+        box-shadow: 0 0 22px rgba(255,215,0,0.12);
+        color: #1e2226;
+        text-decoration: none;
+        font-size: 0.95em;
+        line-height: 1.4;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+    }
+    .flee-banner:hover,
+    .flee-banner:focus {
+        transform: translateY(-1px);
+        border-color: #ffd700;
+        box-shadow: 0 0 32px rgba(255,215,0,0.25);
+        text-decoration: none;
+    }
+    .flee-banner strong { color: #ffd700; letter-spacing: 0.02em; }
+    .flee-banner .sub { display: block; color: #5d646d; font-size: 0.85em; margin-top: 2px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-bg"></div>
+
+<div class="login-wrapper">
+    <div class="login-inner">
+
+        <div class="login-title">KansoOS</div>
+        <div class="login-subtitle">Sovereign Version Control</div>
+
+        <!-- FATE SCREEN -->
+        <div id="fate-screen">
+            <hr class="fate-divider">
+            <p style="text-align:center; color:#1c5ca8; font-size:1.1em; font-weight:700; margin-bottom:22px;">
+                Step Into the Chair
+            </p>
+            <div class="fate-buttons">
+                <button class="fate-btn-enter" id="enter-realm-btn">Engage Imprint (Sign In)</button>
+                <button class="fate-btn-browse" id="browse-btn">Browse the Cortex</button>
+            </div>
+            <p class="fate-tagline">Everything&rsquo;s shiny, Cap&rsquo;n. Not to fret.</p>
+
+            <a href="#" id="flee-banner" class="flee-banner" style="background:#ffffff; border-color:#d1a300; color:#1e2226;">
+                <strong style="color:#1c5ca8;">Leaving the Alliance?</strong> We&rsquo;ve got you covered.
+                <span class="sub" style="color:#5d646d;">Import your full commit history &mdash; sign up and bring your ship with you.</span>
+            </a>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="login-form" style="display:none;">
+            <div class="auth-card">
+                <h2 style="margin-top:0;">Login</h2>
+                <div id="login-error" class="flash flash-error" style="display:none;"></div>
+                <div class="form-group">
+                    <label for="login-user">Username</label>
+                    <input type="text" id="login-user" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="login-pass">Password</label>
+                    <input type="password" id="login-pass" autocomplete="current-password">
+                </div>
+                <button id="login-btn" class="btn btn-primary" style="width:100%;">Login</button>
+                <p style="margin-top:12px; text-align:center; color:#5d646d; font-size:0.9em;">
+                    No account? <a href="#" id="show-signup">Sign up</a>
+                    &nbsp;&middot;&nbsp;
+                    <a href="#" id="show-reset">Forgot password?</a>
+                </p>
+                <p style="margin-top:8px; text-align:center;">
+                    <a href="#" id="back-to-fate" style="color:#484f58; font-size:0.8em;">&larr; Back</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- SIGNUP FORM -->
+        <div id="signup-form" style="display:none;">
+            <div class="auth-card">
+                <h2 style="margin-top:0;">Sign Up</h2>
+                <div id="signup-error" class="flash flash-error" style="display:none;"></div>
+                <div id="signup-success" class="flash flash-success" style="display:none;"></div>
+                <div class="form-group">
+                    <label for="signup-user">Username <span style="color:#5d646d;">*</span></label>
+                    <input type="text" id="signup-user" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="signup-email">Email (optional)</label>
+                    <input type="email" id="signup-email">
+                </div>
+                <div class="form-group">
+                    <label for="signup-name">Full Name (optional)</label>
+                    <input type="text" id="signup-name">
+                </div>
+                <div class="form-group">
+                    <label for="signup-pass">Password <span style="color:#5d646d;">(8 chars min) *</span></label>
+                    <input type="password" id="signup-pass" autocomplete="new-password">
+                </div>
+                <button id="signup-btn" class="btn btn-primary" style="width:100%;">Create Account</button>
+                <p style="margin-top:12px; text-align:center; color:#5d646d; font-size:0.9em;">
+                    Already have an account? <a href="#" id="show-login">Login</a>
+                </p>
+                <p style="margin-top:8px; text-align:center;">
+                    <a href="#" id="back-to-fate-2" style="color:#484f58; font-size:0.8em;">&larr; Back</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- RESET FORM -->
+        <div id="reset-form" style="display:none;">
+            <div class="auth-card">
+                <h2 style="margin-top:0;">Reset Password</h2>
+                <div id="reset-error" class="flash flash-error" style="display:none;"></div>
+                <div id="reset-success" class="flash flash-success" style="display:none;"></div>
+                <div class="form-group">
+                    <label for="reset-email">Email address</label>
+                    <input type="email" id="reset-email">
+                </div>
+                <button id="reset-req-btn" class="btn btn-primary" style="width:100%;">Send Reset Link</button>
+                <p style="margin-top:12px; text-align:center; color:#5d646d; font-size:0.9em;">
+                    <a href="#" id="show-login-from-reset">Back to login</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var fateScreen  = document.getElementById('fate-screen');
+    var loginForm   = document.getElementById('login-form');
+    var signupForm  = document.getElementById('signup-form');
+    var resetForm   = document.getElementById('reset-form');
+
+    function hideAll() {
+        fateScreen.style.display  = 'none';
+        loginForm.style.display   = 'none';
+        signupForm.style.display  = 'none';
+        resetForm.style.display   = 'none';
+    }
+
+    function showFate()   { hideAll(); fateScreen.style.display  = 'block'; }
+    function showLogin()  { hideAll(); loginForm.style.display   = 'block'; setTimeout(function(){ document.getElementById('login-user').focus(); }, 50); }
+    function showSignup() { hideAll(); signupForm.style.display  = 'block'; setTimeout(function(){ document.getElementById('signup-user').focus(); }, 50); }
+    function showReset()  { hideAll(); resetForm.style.display   = 'block'; }
+
+    // Fate screen buttons
+    document.getElementById('enter-realm-btn').addEventListener('click', showLogin);
+    document.getElementById('browse-btn').addEventListener('click', function() {
+    window.location = '/browse';
+});
+    document.getElementById('flee-banner').addEventListener('click', function(e) {
+        e.preventDefault();
+        showSignup();
+    });
+
+    // Back links
+    document.getElementById('back-to-fate').addEventListener('click', function(e) { e.preventDefault(); showFate(); });
+    document.getElementById('back-to-fate-2').addEventListener('click', function(e) { e.preventDefault(); showFate(); });
+
+    // Toggle links
+    document.getElementById('show-signup').addEventListener('click', function(e) { e.preventDefault(); showSignup(); });
+    document.getElementById('show-login').addEventListener('click', function(e) { e.preventDefault(); showLogin(); });
+    document.getElementById('show-reset').addEventListener('click', function(e) { e.preventDefault(); showReset(); });
+    document.getElementById('show-login-from-reset').addEventListener('click', function(e) { e.preventDefault(); showLogin(); });
+
+    // LOGIN
+    async function doLogin() {
+        var btn   = document.getElementById('login-btn');
+        var errEl = document.getElementById('login-error');
+        errEl.style.display = 'none';
+        var username = document.getElementById('login-user').value.trim();
+        var password = document.getElementById('login-pass').value;
+        if (!username || !password) {
+            errEl.textContent = 'Username and password are required.';
+            errEl.style.display = 'block';
+            return;
+        }
+        btn.disabled = true;
+        try {
+            var form = new FormData();
+            form.append('username', username);
+            form.append('password', password);
+            var res = await fetch('/api/auth/login', { method: 'POST', body: form });
+            if (res.ok) {
+                window.location = '/';
+            } else {
+                var data = {};
+                try { data = await res.json(); } catch(e) {}
+                errEl.textContent = data.detail || 'Login failed.';
+                errEl.style.display = 'block';
+            }
+        } catch(err) {
+            errEl.textContent = 'Network error. Is the server running?';
+            errEl.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // SIGNUP
+    async function doSignup() {
+        var btn   = document.getElementById('signup-btn');
+        var errEl = document.getElementById('signup-error');
+        var okEl  = document.getElementById('signup-success');
+        errEl.style.display = 'none';
+        okEl.style.display  = 'none';
+        var username = document.getElementById('signup-user').value.trim();
+        var password = document.getElementById('signup-pass').value;
+        if (!username || !password) {
+            errEl.textContent = 'Username and password are required.';
+            errEl.style.display = 'block';
+            return;
+        }
+        if (password.length < 8) {
+            errEl.textContent = 'Password must be at least 8 characters.';
+            errEl.style.display = 'block';
+            return;
+        }
+        btn.disabled = true;
+        try {
+            var form = new FormData();
+            form.append('username', username);
+            form.append('password', password);
+            form.append('email', document.getElementById('signup-email').value);
+            form.append('full_name', document.getElementById('signup-name').value);
+            var res = await fetch('/api/auth/signup', { method: 'POST', body: form });
+            if (res.ok) {
+                okEl.textContent = 'Account created. You can now login.';
+                okEl.style.display = 'block';
+                setTimeout(showLogin, 1500);
+            } else {
+                var data = {};
+                try { data = await res.json(); } catch(e) {}
+                errEl.textContent = data.detail || 'Signup failed.';
+                errEl.style.display = 'block';
+            }
+        } catch(err) {
+            errEl.textContent = 'Network error.';
+            errEl.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // RESET
+    async function doReset() {
+        var btn   = document.getElementById('reset-req-btn');
+        var errEl = document.getElementById('reset-error');
+        var okEl  = document.getElementById('reset-success');
+        errEl.style.display = 'none';
+        okEl.style.display  = 'none';
+        var email = document.getElementById('reset-email').value.trim();
+        if (!email) {
+            errEl.textContent = 'Email is required.';
+            errEl.style.display = 'block';
+            return;
+        }
+        btn.disabled = true;
+        try {
+            var form = new FormData();
+            form.append('email', email);
+            var res = await fetch('/api/auth/request-reset', { method: 'POST', body: form });
+            var data = await res.json();
+            okEl.textContent = data.message || 'Check server console for reset link.';
+            okEl.style.display = 'block';
+        } catch(e) {
+            errEl.textContent = 'Network error.';
+            errEl.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById('login-btn').addEventListener('click', doLogin);
+    document.getElementById('signup-btn').addEventListener('click', doSignup);
+    document.getElementById('reset-req-btn').addEventListener('click', doReset);
+
+    // Enter key
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        if (loginForm.style.display  !== 'none') doLogin();
+        else if (signupForm.style.display !== 'none') doSignup();
+        else if (resetForm.style.display  !== 'none') doReset();
+        else if (fateScreen.style.display !== 'none') showLogin();
+    });
+})();
+</script>
+{% endblock %}
