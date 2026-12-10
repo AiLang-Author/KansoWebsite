@@ -20,10 +20,13 @@ SERVICE_USER="kansovcs"
 DB_NAME="kansovcs"
 DB_USER="olympus"
 
+echo "==> Waiting for any background apt/dpkg lock..."
+while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do sleep 3; done
+
 echo "==> Installing system packages..."
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-    postgresql postgresql-contrib python3-venv python3-pip git rsync ufw curl caddy
+    postgresql postgresql-contrib python3-venv python3-pip git rsync ufw curl nginx certbot python3-certbot-nginx
 
 echo "==> Creating non-root service user ($SERVICE_USER)..."
 if ! id -u "$SERVICE_USER" >/dev/null 2>&1; then
@@ -92,15 +95,34 @@ systemctl daemon-reload
 systemctl enable --now kansovcs
 systemctl restart kansovcs
 
-echo "==> Configuring Caddy reverse proxy (automatic HTTPS for $DOMAIN)..."
-cat > /etc/caddy/Caddyfile << EOF
-$DOMAIN {
-    encode zstd gzip
-    reverse_proxy 127.0.0.1:8000
+echo "==> Configuring Nginx reverse proxy for $DOMAIN..."
+cat > /etc/nginx/sites-available/kansovcs << EOF
+server {
+    listen 80;
+    server_name $DOMAIN www.$DOMAIN;
+    client_max_body_size 25M;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
 }
 EOF
-systemctl enable --now caddy
-systemctl reload caddy
+rm -f /etc/nginx/sites-enabled/default
+ln -sf /etc/nginx/sites-available/kansovcs /etc/nginx/sites-enabled/kansovcs
+nginx -t
+systemctl enable --now nginx
+systemctl reload nginx
+
+echo "==> Requesting Let's Encrypt HTTPS certificate..."
+certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --redirect || \
+    echo "NOTE: Certbot could not issue TLS yet (DNS may still be propagating). Run: certbot --nginx -d $DOMAIN -d www.$DOMAIN"
 
 echo "==> Configuring UFW firewall (22, 80, 443)..."
 ufw allow 22/tcp >/dev/null
