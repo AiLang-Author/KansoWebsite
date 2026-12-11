@@ -10,7 +10,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from ..core import db, forum as fm, objects as obj_store, repo as repo_mod
+from ..core import db, forum as fm, objects as obj_store, repo as repo_mod, tracker as tk
 
 router = APIRouter()
 
@@ -125,7 +125,8 @@ def forum_thread_page(thread_id: int, request: Request, conn=Depends(get_db)):
         raise HTTPException(404, "Thread not found.")
     # Do not leak private linked repo metadata to users who can't view it
     if t.get("linked_repo_visibility") == "private":
-        if not user or not repo_mod.get_repo(conn, t["linked_repo_name"]):
+        linked_r = repo_mod.get_repo(conn, t["linked_repo_name"]) if t.get("linked_repo_name") else None
+        if not user or not linked_r or not tk.can_view(conn, linked_r, user):
             t["linked_repo_name"] = None
             t["linked_issue_number"] = None
             t["linked_issue_status"] = None
@@ -203,6 +204,7 @@ def forum_attachment_download(thread_id: int, attachment_id: int, conn=Depends(g
         headers={
             "Content-Disposition": disp,
             "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self'",
         },
     )
 

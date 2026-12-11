@@ -1655,6 +1655,7 @@ def change_password(
     confirm_password: str = Form(...),
     conn=Depends(get_db),
 ):
+    _rate_limit(request, "change_password", max_hits=10, window_sec=900)
     user = require_user(request, conn)
     if not db.verify_password(conn, user["username"], current_password):
         raise HTTPException(401, "Current password is incorrect.")

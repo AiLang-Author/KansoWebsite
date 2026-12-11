@@ -74,11 +74,11 @@ def list_threads(conn, category_slug: str = "", q: str = "", limit: int = 50) ->
                c.name AS category_name,
                u.username AS author_name,
                u.role AS author_role,
-               r.name AS linked_repo_name,
+               CASE WHEN r.visibility = 'public' THEN r.name ELSE NULL END AS linked_repo_name,
                r.visibility AS linked_repo_visibility,
-               i.number AS linked_issue_number,
-               i.status AS linked_issue_status,
-               i.title AS linked_issue_title
+               CASE WHEN r.visibility = 'public' THEN i.number ELSE NULL END AS linked_issue_number,
+               CASE WHEN r.visibility = 'public' THEN i.status ELSE NULL END AS linked_issue_status,
+               CASE WHEN r.visibility = 'public' THEN i.title ELSE NULL END AS linked_issue_title
           FROM forum_threads t
           JOIN forum_categories c ON c.category_id = t.category_id
           JOIN repo_users u ON u.user_id = t.author_id
@@ -97,11 +97,11 @@ def get_thread(conn, thread_id: int) -> Optional[dict]:
                c.name AS category_name,
                u.username AS author_name,
                u.role AS author_role,
-               r.name AS linked_repo_name,
+               CASE WHEN r.visibility = 'public' THEN r.name ELSE NULL END AS linked_repo_name,
                r.visibility AS linked_repo_visibility,
-               i.number AS linked_issue_number,
-               i.status AS linked_issue_status,
-               i.title AS linked_issue_title,
+               CASE WHEN r.visibility = 'public' THEN i.number ELSE NULL END AS linked_issue_number,
+               CASE WHEN r.visibility = 'public' THEN i.status ELSE NULL END AS linked_issue_status,
+               CASE WHEN r.visibility = 'public' THEN i.title ELSE NULL END AS linked_issue_title,
                i.priority AS linked_issue_priority
           FROM forum_threads t
           JOIN forum_categories c ON c.category_id = t.category_id
