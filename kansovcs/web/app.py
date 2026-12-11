@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import os
+import logging
 import subprocess
 from typing import Optional
 
@@ -144,7 +145,18 @@ async def lifespan(app):
     yield
     # shutdown — nothing to clean up (daemon thread dies with process)
 
-app = FastAPI(title="Kanso VCS", version="0.2", lifespan=lifespan)
+_log = logging.getLogger("kansovcs")
+
+_PROD_DOCS_OFF = os.environ.get("KANSOVCS_COOKIE_SECURE") == "1"
+
+app = FastAPI(
+    title="Kanso VCS",
+    version="0.2",
+    lifespan=lifespan,
+    docs_url=None if _PROD_DOCS_OFF else "/docs",
+    redoc_url=None if _PROD_DOCS_OFF else "/redoc",
+    openapi_url=None if _PROD_DOCS_OFF else "/openapi.json",
+)
 
 from fastapi.staticfiles import StaticFiles
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "static")
@@ -503,7 +515,7 @@ def delete_repo_api(name: str, request: Request, conn=Depends(get_db)):
         return {"status": "deleted", "name": name}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, f"Could not delete repository: {e}")
+        _log.exception("delete repository failed"); raise HTTPException(500, "Could not delete repository.")
 
 
 @app.get("/api/notifications")
@@ -1927,7 +1939,7 @@ def create_repo_api(request: Request,
         )
         return result
     except Exception as e:
-        raise HTTPException(500, f"Could not create repository: {e}")
+        _log.exception("create repository failed"); raise HTTPException(500, "Could not create repository.")
 
 
 # =========================================================================
@@ -2763,7 +2775,7 @@ def prune_repo(name: str, request: Request,
         return {"status": "pruned", "revs_pruned": pruned}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 
 # =========================================================================
@@ -3009,7 +3021,7 @@ def do_password_reset(request: Request,
         return {"status": "ok", "message": "Password updated. You can now log in."}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 @app.post("/api/repos/{name}/fork")
 def fork_repo(name: str, request: Request, conn=Depends(get_db)):
@@ -3062,7 +3074,7 @@ def fork_repo(name: str, request: Request, conn=Depends(get_db)):
         return {"status": "forked", "name": fork_name, "repo_id": fork["repo_id"]}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, f"Fork failed: {e}")
+        _log.exception("fork failed"); raise HTTPException(500, "Fork failed.")
 
 
 @app.get("/zeus/audit", response_class=HTMLResponse)
@@ -3269,7 +3281,7 @@ def send_direct_message(request: Request,
         return {"status": "sent", "message_id": msg_id}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 
 @app.get("/api/messages/unread-count")
@@ -3371,7 +3383,7 @@ def post_inline_comment(name: str, request: Request,
         return {"status": "posted", "message_id": msg_id, "line_num": line_num}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 
 @app.post("/api/repos/{name}/commit/{commit_hash}/comments")
@@ -3416,7 +3428,7 @@ def post_commit_comment(name: str, commit_hash: str,
         return {"status": "posted", "message_id": msg_id}
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 
 @app.get("/api/repos/{name}/commit/{commit_hash}/comments")
@@ -3840,7 +3852,7 @@ async def receive_offer(name: str, request: Request,
 
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, str(e))
+        _log.exception("internal error"); raise HTTPException(500, "Internal server error.")
 
 
 # =========================================================================
@@ -4124,7 +4136,7 @@ def promote_staging(name: str, staging_id: int,
 
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, f"Promotion failed: {e}")
+        _log.exception("promotion failed"); raise HTTPException(500, "Promotion failed.")
 
 
 # =========================================================================
@@ -4359,7 +4371,7 @@ async def tribute_edit_api(name: str, request: Request,
         conn.commit()
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, f"Could not create offer: {e}")
+        _log.exception("create offer failed"); raise HTTPException(500, "Could not create offer.")
 
     return {"staging_id": staging_id,
             "redirect": f"/repo/{name}/staging/{staging_id}"}
@@ -4568,7 +4580,7 @@ async def tribute_patch_api(name: str, request: Request,
         raise
     except Exception as e:
         conn.rollback()
-        raise HTTPException(500, f"Could not create patch offer: {e}")
+        _log.exception("create patch offer failed"); raise HTTPException(500, "Could not create patch offer.")
 
     return {"staging_id": staging_id,
             "files": len(changes),
