@@ -16,16 +16,90 @@
             (drivers that don&rsquo;t need a prayer circle to boot on real hardware)&mdash;and leaving the
             telemetry, ad-tech, and bloated service managers on the curb.
         </p>
-        <div id="about-more" style="display:none; color:#363c44; border-top:1px solid #e6e6e0; padding-top:12px; margin-top:8px;">
+        <div id="about-more" style="display:none; color:#363c44; border-top:1px solid #e6e6e0; padding-top:14px; margin-top:10px;">
+            <h3 style="margin-top:4px; color:#1c5ca8;">Why KansoOS Exists</h3>
             <p>
-                Every layer of KansoOS is built to stay small enough that one engineer can actually read
-                and understand it. No mystery background services, no gigabytes of Electron wrappers pretending
-                to be system tools, and no surprise reboots while you&rsquo;re in the middle of real work.
+                Modern computing has a structural sickness: every layer of the stack assumes hardware is infinite
+                and human attention is free. A text editor ships with a web browser inside it. Booting a desktop
+                takes tens of thousands of lines of tangled service-manager state, opaque binary logs, and
+                background daemons phone-homing before you even open a terminal. Meanwhile, basic system
+                behavior&mdash;what&rsquo;s running, why it started, what files it can touch&mdash;is buried under
+                decades of inherited workarounds.
             </p>
-            <p style="margin-bottom:10px;">
-                Packages are built from reproducible recipes in <code>Kanso-Ports</code>, signed once with
-                an offline minisign key, and served straight from a single source of truth so what you see
-                on the site matches what the solver installs.
+            <p>
+                <strong>Kanso (&#x7C21;&#x7D20;)</strong> is the Japanese aesthetic principle of simplicity and
+                the elimination of clutter&mdash;not stripping things down until they are crippled, but removing
+                everything that doesn&rsquo;t earn its place.
+            </p>
+            <p>
+                KansoOS is built on a simple premise: a fast, modern desktop OS should be small enough for one
+                engineer to read, understand, and reason about from PID 1 to the pixels on your screen.
+            </p>
+
+            <h3 style="margin-top:18px; color:#1c5ca8;">Core Computing Philosophy</h3>
+
+            <p><strong>1. Simplicity Is an Architectural Feature, Not a Missing One</strong><br>
+                Complexity isn&rsquo;t proof of sophistication; usually, it&rsquo;s proof that nobody stopped
+                to question the inherited assumptions. When you remove legacy kernel layers, custom libc
+                re-implementations, and layers of redundant glue code, two things happen immediately: the attack
+                surface collapses, and the system gets dramatically faster without needing clever hacks to
+                compensate for its own weight.
+            </p>
+
+            <p><strong>2. Zero Dependency Bloat &amp; Direct Execution</strong><br>
+                Software shouldn&rsquo;t need a sprawling tree of shared libraries, runtime brokers, or framework
+                abstractions just to talk to the kernel or draw a window. Core KansoOS system components&mdash;from
+                PID 1 init and service supervision to the capability VFS and desktop launcher&mdash;are compiled
+                down to clean, self-contained native binaries talking directly to the Linux kernel. Fewer
+                translation layers mean predictable latency, lower memory footprint, and fewer places for silent
+                bugs to hide.
+            </p>
+
+            <p><strong>3. Capabilities Over Ambient Authority</strong><br>
+                On a traditional desktop, any random program you run inherits broad access to your entire home
+                directory, network, and hardware devices unless you wrap it in heavy container machinery after the
+                fact. KansoOS flips that model: authority is explicit and scoped through a capability-based Virtual
+                File System (VFS). Processes and package builds only see and touch the exact handles and roots
+                granted to them. Security comes from clean boundaries, not bolted-on band-aids.
+            </p>
+
+            <p><strong>4. Structured State Over Fragile Text Soup</strong><br>
+                System state, service definitions, dependencies, and runtime status shouldn&rsquo;t require parsing
+                dozens of scattered config files with ad-hoc regexes just to answer &ldquo;what is running and
+                why?&rdquo; KansoOS treats system state as structured, queryable data&mdash;so startup ordering,
+                health checks, restarts, and VFS metadata are deterministic, inspectable, and atomic.
+            </p>
+
+            <p><strong>5. Hardware &amp; Data Types Should Respect the Machine</strong><br>
+                Good systems software respects how CPUs actually execute instructions. Don&rsquo;t bounce integers
+                through floating-point registers for trivial scaling. Don&rsquo;t shuffle widths every five lines.
+                Don&rsquo;t burn gigabytes of RAM and millions of cycles spinning up Electron wrappers to display a
+                settings dialog. When every layer respects the hardware underneath it, a desktop feels
+                instantaneous&mdash;even under heavy load.
+            </p>
+
+            <p><strong>6. Your Computer Belongs to You</strong><br>
+                No telemetry. No forced accounts. No background updates hijacking your machine mid-compile. No
+                &ldquo;recommended&rdquo; widgets injected into your workspace. KansoOS is a sovereign workstation:
+                it boots fast, stays out of your way, lets you inspect or replace any piece of it, and does
+                strictly what you tell it to do.
+            </p>
+
+            <h3 style="margin-top:18px; color:#1c5ca8;">How the Stack Fits Together</h3>
+            <p>
+                <strong>Kernel &amp; Hardware (Linux):</strong> Upstream Linux handles drivers, filesystems,
+                networking, and real hardware support&mdash;no reinventing PCI enumeration or GPU bring-up from
+                scratch.
+            </p>
+            <p>
+                <strong>Init, VFS &amp; Core Daemons (AiLang):</strong> A lean, native PID 1 init, structured
+                service supervisor, capability-enforced VFS, and desktop launcher built without libc bloat or
+                sprawling daemon trees.
+            </p>
+            <p style="margin-bottom:12px;">
+                <strong>Desktop &amp; Userland (BeOS / Haiku Heritage):</strong> Snappy, message-driven desktop
+                ergonomics, clean APIs, and Kanso-Ports for building real-world software in isolated, reproducible
+                capability views.
             </p>
         </div>
         <button type="button" id="about-toggle-btn" class="btn" style="padding:5px 12px; font-size:0.85em;">Read more</button>
