@@ -84,7 +84,7 @@
             <thead>
                 <tr>
                     <th style="width:18%;">Dimension</th>
-                    <th class="col-kanso" style="width:28%;">KansoOS (Upstream Linux + AiLang Core)</th>
+                    <th class="col-kanso" style="width:28%;">KansoOS (Upstream Linux + Lightweight Core)</th>
                     <th style="width:26%;">Haiku (NewOS Kernel)</th>
                     <th style="width:28%;">Vitruvian (Debian + Nexus)</th>
                 </tr>
@@ -98,7 +98,7 @@
                 </tr>
                 <tr>
                     <td><strong>Base Userspace</strong></td>
-                    <td class="col-kanso">Lean AiLang PID 1 / VFS / daemons + Haiku C++ layer (<code>libkanso</code> over glibc)</td>
+                    <td class="col-kanso">Lightweight native PID 1 / VFS / daemons + Haiku C++ layer (<code>libkanso</code> over glibc)</td>
                     <td>Custom C++ userland &amp; <code>libroot</code></td>
                     <td>Full Debian 13 (trixie) userspace + Haiku C++ layer</td>
                 </tr>
@@ -116,7 +116,7 @@
                 </tr>
                 <tr>
                     <td><strong>Init &amp; Boot Overhead</strong></td>
-                    <td class="col-kanso">AiLang <code>Init</code> &amp; <code>ServiceDaemon</code> (dozens of KB each, near-zero RAM, ~10s boot from POST)</td>
+                    <td class="col-kanso">Native <code>Init</code> &amp; <code>ServiceDaemon</code> (dozens of KB each, near-zero RAM, ~10s boot from POST)</td>
                     <td>Haiku <code>launch_daemon</code>, low RAM</td>
                     <td>Debian <code>systemd</code>/<code>udev</code>/<code>dbus</code> (~35&ndash;55 units, ~250&ndash;400 MB idle desktop RAM, ~3&ndash;5+ GB disk)</td>
                 </tr>
@@ -169,7 +169,7 @@
                 at desktop idle) and ~3&ndash;5+ GB of disk.
             </p>
             <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
-                <strong>KansoOS replaces that entire layer with AiLang:</strong> <code>Init.ailang</code>,
+                <strong>KansoOS replaces that entire layer with a lightweight native core:</strong> <code>Init</code>,
                 <code>ServiceDaemon</code>, and the capability VFS (<code>FileTree</code>) compile to a few dozen KB
                 each, use almost zero RAM, and boot to desktop in roughly <strong>10 seconds from the motherboard
                 POST screen</strong>.
@@ -194,9 +194,9 @@
     <h2>Three Distinct Architectures</h2>
     <div class="arch-grid">
         <div class="arch-card kanso">
-            <h3 style="margin-top:0; color:#8a5a00;">KansoOS: Stock Linux Hardware, Tiny AiLang Core</h3>
+            <h3 style="margin-top:0; color:#8a5a00;">KansoOS: Stock Linux Hardware, Lightweight Core</h3>
             <p style="color:#363c44; font-size:0.93em;">
-                Pairs an upstream Linux kernel (Buildroot) with a lean native AiLang core (<code>Init</code>,
+                Pairs an upstream Linux kernel (Buildroot) with a lightweight native core (<code>Init</code>,
                 <code>ServiceDaemon</code>, capability-enforced <code>FileTree</code> VFS, structured
                 <code>Schema</code> state), <code>libkanso</code> over glibc, and a rebuilt <code>media_server</code>
                 (PipeWire + direct ALSA).
@@ -238,7 +238,7 @@
     <div class="card">
         <p style="color:#363c44;">
             <strong>KansoOS</strong> is built for users who want stock Linux hardware support, ~10-second
-            POST-to-desktop boots, and PipeWire/ALSA audio paired with a tiny, capability-enforced AiLang
+            POST-to-desktop boots, and PipeWire/ALSA audio paired with a tiny, capability-enforced lightweight
             core, <code>.hpkg</code> hygiene, and zero distro or DKMS bloat.
         </p>
         <p style="color:#363c44;">
