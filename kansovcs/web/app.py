@@ -862,6 +862,49 @@ def security_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "security.html", {"user": user})
 
 
+def _human_size(num_bytes: int) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if num_bytes < 1024.0 or unit == "GB":
+            return f"{num_bytes:.1f} {unit}" if unit != "B" else f"{num_bytes} B"
+        num_bytes /= 1024.0
+    return f"{num_bytes:.1f} GB"
+
+
+@app.get("/downloads", response_class=HTMLResponse)
+def downloads_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    dl_dir = os.path.join(STATIC_DIR, "downloads")
+    images = []
+    if os.path.isdir(dl_dir):
+        files = sorted(os.listdir(dl_dir))
+        file_set = set(files)
+        for fname in files:
+            if fname.lower().endswith((".iso", ".img", ".img.gz", ".img.xz")):
+                full_path = os.path.join(dl_dir, fname)
+                if not os.path.isfile(full_path):
+                    continue
+                size_human = _human_size(os.path.getsize(full_path))
+                torrent_name = f"{fname}.torrent"
+                sha_name = f"{fname}.sha256"
+                sha256_val = ""
+                if sha_name in file_set:
+                    try:
+                        with open(os.path.join(dl_dir, sha_name), "r", encoding="utf-8", errors="ignore") as f:
+                            sha256_val = f.read().strip().split()[0]
+                    except OSError:
+                        sha256_val = ""
+                images.append({
+                    "name": os.path.splitext(fname)[0],
+                    "filename": fname,
+                    "size_human": size_human,
+                    "url": f"/static/downloads/{fname}",
+                    "torrent_url": f"/static/downloads/{torrent_name}" if torrent_name in file_set else "",
+                    "sha_url": f"/static/downloads/{sha_name}" if sha_name in file_set else "",
+                    "sha256": sha256_val,
+                })
+    return templates.TemplateResponse(request, "downloads.html", {"user": user, "images": images})
+
+
 @app.get("/repos", response_class=HTMLResponse)
 def repos_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)

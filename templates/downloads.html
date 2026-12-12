@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Downloads — KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dl-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 24px 28px;
+        margin-bottom: 22px;
+    }
+    .dl-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .dl-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 18px 20px;
+    }
+    .dl-card.gold-accent {
+        border-left-color: #d1a300;
+    }
+    .status-pill {
+        display: inline-block;
+        font-size: 0.74em;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+    .status-ready { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
+    .status-soon { background: #fff4d6; color: #8a5a00; border: 1px solid #e2b93b; }
+    .dl-meta {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84em;
+        background: #f5f5f1;
+        border: 1px solid #deded6;
+        border-radius: 3px;
+        padding: 10px 12px;
+        margin: 10px 0;
+        overflow-x: auto;
+        color: #16191d;
+    }
+    .dl-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="dl-hero">
+        <h1 style="margin:0 0 8px 0;">Download KansoOS</h1>
+        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.04em; max-width:860px;">
+            Bootable <strong>x86_64</strong> live ISO images for real hardware and virtual machines.
+            Direct HTTP downloads and BitTorrent (<code>.torrent</code>) links appear here automatically as
+            each build is published.
+        </p>
+        <div style="font-size:0.86em; color:#5d646d;">
+            <strong>Target Architecture:</strong> x86_64 (UEFI / BIOS)
+            &nbsp;&middot;&nbsp;
+            <strong>Filesystem:</strong> ext4 (resizable)
+            &nbsp;&middot;&nbsp;
+            <strong>Boot Time:</strong> ~10s POST-to-desktop
+        </div>
+    </section>
+
+    {% if images %}
+    <div class="dl-grid">
+        {% for img in images %}
+        <div class="dl-card gold-accent">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                {{ img.name }}
+                <span class="status-pill status-ready">Available</span>
+            </h2>
+            <div class="dl-meta">
+                <div><strong>File:</strong> {{ img.filename }}</div>
+                <div><strong>Size:</strong> {{ img.size_human }}</div>
+                {% if img.sha256 %}
+                <div style="word-break:break-all;"><strong>SHA-256:</strong> {{ img.sha256 }}</div>
+                {% endif %}
+            </div>
+            <div class="dl-actions">
+                <a href="{{ img.url }}" class="btn btn-primary" download>Download ISO &darr;</a>
+                {% if img.torrent_url %}
+                <a href="{{ img.torrent_url }}" class="btn btn-gold" download>Download .torrent</a>
+                {% endif %}
+                {% if img.sha_url %}
+                <a href="{{ img.sha_url }}" class="btn">SHA-256</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dl-grid">
+        <div class="dl-card gold-accent">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                KansoOS Live ISO (x86_64)
+                <span class="status-pill status-soon">Preparing Release</span>
+            </h2>
+            <p style="color:#363c44; font-size:0.93em;">
+                The bootable live ISO and accompanying <code>.torrent</code> mirror are being readied for
+                public release. Once uploaded, direct download, torrent, and SHA-256 verification links
+                will appear right here.
+            </p>
+            <div class="dl-meta">
+                <div><strong>Format:</strong> Bootable Live ISO (<code>.iso</code>) + <code>.torrent</code></div>
+                <div><strong>Installer Status:</strong> Live boot ready; automated disk partitioning &amp; installer in active work</div>
+                <div><strong>Drop Path:</strong> <code>static/downloads/</code></div>
+            </div>
+            <div class="dl-actions">
+                <a href="/builds" class="btn">View Build Queue</a>
+                <a href="/repos" class="btn">Browse Source</a>
+            </div>
+        </div>
+
+        <div class="dl-card">
+            <h2 style="margin-top:0; font-size:1.15em;">BitTorrent &amp; Mirrors</h2>
+            <p style="color:#363c44; font-size:0.93em;">
+                Every ISO release will ship with a companion <code>.torrent</code> file so community members
+                can seed and verify checksums cleanly without saturating a single origin server.
+            </p>
+            <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
+                Want to test or build from source right now? Check out the
+                <a href="/repo/KansoOS">KansoOS</a> and <a href="/repo/Kanso-Ports">Kanso-Ports</a>
+                repositories or watch the boot clip on the <a href="/">home page</a>.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="beos-win">
+        <div class="beos-tab">Booting &amp; Installation Notes</div>
+        <div class="beos-body">
+            <div class="dl-grid" style="margin-bottom:0;">
+                <div>
+                    <h3 style="margin-top:0; font-size:1.02em;">Quick Test in QEMU</h3>
+                    <div class="dl-meta" style="margin-bottom:0;">qemu-system-x86_64 -enable-kvm -m 2048 -cdrom kansoos-live.iso -boot d</div>
+                </div>
+                <div>
+                    <h3 style="margin-top:0; font-size:1.02em;">Write to USB (Linux)</h3>
+                    <div class="dl-meta" style="margin-bottom:0;">sudo dd if=kansoos-live.iso of=/dev/sdX bs=4M status=progress oflag=sync</div>
+                </div>
+            </div>
+            <p style="color:#5d646d; font-size:0.88em; margin:14px 0 0 0;">
+                <strong>Note on disk installation:</strong> KansoOS uses resizable <code>ext4</code> images.
+                Automated disk partitioning and guided installer integration (using standard Linux disk
+                utilities) are currently in development; early builds focus on live ISO booting and manual
+                deployment.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
