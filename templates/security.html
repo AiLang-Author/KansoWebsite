@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Capabilities, VFS &amp; Encryption — KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sec-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 24px 28px;
+        margin-bottom: 22px;
+    }
+    .sec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .sec-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 18px 20px;
+    }
+    .status-pill {
+        display: inline-block;
+        font-size: 0.74em;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+    .status-built { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
+    .status-wip { background: #fff4d6; color: #8a5a00; border: 1px solid #e2b93b; }
+    .sec-table-wrap {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 4px;
+        padding: 16px;
+        overflow-x: auto;
+        margin-bottom: 24px;
+    }
+    .sec-table th {
+        background: #f3f3ee;
+        color: #16191d;
+        font-weight: 700;
+        border-bottom: 2px solid #cfcfc8;
+    }
+    .sec-table th.col-kanso {
+        background: #fff8db;
+        color: #1c5ca8;
+        border-bottom-color: #d1a300;
+    }
+    .sec-table td.col-kanso {
+        background: #fffdf5;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="sec-hero">
+        <h1 style="margin:0 0 8px 0;">Capabilities, Database-Backed VFS &amp; Layered Encryption</h1>
+        <p style="color:#363c44; margin:0 0 14px 0; font-size:1.04em; max-width:880px;">
+            Traditional UNIX/Linux systems were built around multi-user accounts (<code>uid</code>/<code>gid</code>),
+            ambient authority, and sprawling filesystem hierarchies with scattered text configs, special files,
+            and permission edge cases. KansoOS is designed around a capability-enforced Virtual File System (VFS),
+            PostgreSQL-backed structured state, and a layered path to end-to-end encryption from boot to
+            filesystem&mdash;without dragging in heavy filesystem machinery or out-of-tree kernel modules.
+        </p>
+        <div style="font-size:0.86em; color:#5d646d;">
+            <span class="status-pill status-built">Implemented</span> Core DB schema, PID 1 init, and <code>FileTree</code> + <code>UUIDStore</code> blob index
+            &nbsp;&middot;&nbsp;
+            <span class="status-pill status-wip">In Progress / Roadmap</span> Kernel sandbox syscalls (<code>mmap</code>, isolation), live VFS wiring, and full-stack encryption
+        </div>
+    </section>
+
+    <div class="sec-grid">
+        <div class="sec-card">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                1. Capabilities vs. Ambient Authority
+                <span class="status-pill status-wip">In Progress</span>
+            </h2>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Explicit capabilities over ambient privileges:</strong> Instead of relying on broad UNIX
+                permission bits and ambient root/user privileges everywhere, KansoOS centers access around
+                explicit capabilities and scoped sandbox boundaries (sandbox directories and per-sandbox rows
+                seeded at bootstrap, moving toward full mount-namespace and syscall isolation).
+            </p>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Smaller blast radius:</strong> Constraining what a process or sandbox can reach&mdash;and
+                keeping privileged operations explicit rather than implicit&mdash;reduces lateral movement and
+                shrinks the day-to-day attack surface.
+            </p>
+            <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
+                <strong>Clear v1-to-v2 hardening path (deferred / active work):</strong> Rather than pretending
+                a mount namespace alone solves everything on day one, KansoOS is actively building out kernel
+                syscall support for sandboxed <code>mmap</code>, <code>unshare</code>/<code>pivot_root</code>
+                isolation, per-sandbox identity enforcement, and non-superuser/peer-authenticated database
+                connections with Row-Level Security (RLS).
+            </p>
+        </div>
+
+        <div class="sec-card">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                2. Why a PostgreSQL-Backed VFS Beats Heavy FS Machinery
+                <span class="status-pill status-built">Core Built</span>
+            </h2>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Structured state instead of config &amp; metadata sprawl:</strong> Traditional systems
+                scatter system state, metadata, and indexing across thousands of ad-hoc files, lockfiles, and
+                flat text configs. Backing VFS metadata (<code>FileTree</code> + <code>UUIDStore</code> blob
+                storage on disk) and runtime state (<code>Schema</code>) in PostgreSQL gives relational integrity,
+                atomic transactions, and clean queries instead of brittle filesystem-walking hacks.
+            </p>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>No heavy filesystem machinery required:</strong> You don&rsquo;t need exotic
+                multi-device volume managers or sprawling metadata daemons just to track structured state,
+                blobs, and capability relationships.
+            </p>
+            <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
+                <strong>Massive reduction in glue code:</strong> Centralizing state in PostgreSQL alongside our
+                lightweight native PID 1/service layer replaces thousands of lines of custom parsing,
+                synchronization, and state-recovery code. <em>(Currently verified in unit tests; live wiring
+                into the display server and sandboxes is in progress.)</em>
+            </p>
+        </div>
+
+        <div class="sec-card">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                3. Path to a Completely Encrypted OS (Boot to Filesystem)
+                <span class="status-pill status-wip">Roadmap</span>
+            </h2>
+            <p style="color:#363c44; font-size:0.92em;">
+                Security is only as strong as its weakest unencrypted link. KansoOS&rsquo;s architecture maps
+                cleanly onto a four-layer encryption chain from power-on to stored data:
+            </p>
+            <p style="color:#363c44; font-size:0.9em;">
+                <strong>Boot &amp; Pre-OS Layer:</strong> Encrypted boot stages / measured or disk-encrypted
+                boot flow so the OS image and early boot components aren&rsquo;t exposed to offline tampering.
+            </p>
+            <p style="color:#363c44; font-size:0.9em;">
+                <strong>Block / Volume Encryption Layer:</strong> Full-disk / volume-level encryption underneath
+                the root and data storage layers so raw block reads yield ciphertext at rest.
+            </p>
+            <p style="color:#363c44; font-size:0.9em;">
+                <strong>Database &amp; VFS Storage Layer:</strong> Encrypted underlying storage for the
+                PostgreSQL state and <code>/data/blobs/</code> object store, cleanly separated across sandbox
+                boundaries.
+            </p>
+            <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
+                <strong>Runtime &amp; Capability Isolation:</strong> Process/sandbox isolation
+                (<code>unshare</code>/<code>pivot_root</code>, sandboxed <code>mmap</code> syscalls, dropped
+                capabilities) keeping unprivileged workloads from reading outside their permitted scope at runtime.
+            </p>
+        </div>
+    </div>
+
+    <h2>At a Glance: KansoOS vs. Traditional Multi-User / Distro Stacks</h2>
+    <div class="sec-table-wrap">
+        <table class="sec-table">
+            <thead>
+                <tr>
+                    <th style="width:22%;">Dimension</th>
+                    <th class="col-kanso" style="width:40%;">KansoOS (Target Architecture)</th>
+                    <th style="width:38%;">Traditional UNIX / Distro Stack</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Access Model</strong></td>
+                    <td class="col-kanso">Capability-enforced VFS + scoped sandbox execution <span class="status-pill status-wip">In Progress</span></td>
+                    <td><code>uid</code>/<code>gid</code> + ambient permissions + <code>sudo</code>/<code>setuid</code></td>
+                </tr>
+                <tr>
+                    <td><strong>System State &amp; Metadata</strong></td>
+                    <td class="col-kanso">Structured PostgreSQL-backed VFS &amp; state store <span class="status-pill status-built">Core Built</span></td>
+                    <td>Scattered files, <code>/etc</code> text configs, custom indexes</td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance &amp; Complexity</strong></td>
+                    <td class="col-kanso">Lightweight native core, direct Linux syscalls, <code>.hpkg</code> hygiene</td>
+                    <td>Heavy distro/init/shim layers &amp; thousands of lines of glue</td>
+                </tr>
+                <tr>
+                    <td><strong>Encryption Story</strong></td>
+                    <td class="col-kanso">Cohesive layered path from boot &amp; block storage up through VFS/DB &amp; runtime isolation <span class="status-pill status-wip">Roadmap</span></td>
+                    <td>Often bolted on piecemeal per volume/service</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

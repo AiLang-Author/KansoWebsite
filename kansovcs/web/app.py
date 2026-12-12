@@ -856,6 +856,12 @@ def windows_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "windows.html", {"user": user})
 
 
+@app.get("/security", response_class=HTMLResponse)
+def security_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    return templates.TemplateResponse(request, "security.html", {"user": user})
+
+
 @app.get("/repos", response_class=HTMLResponse)
 def repos_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
