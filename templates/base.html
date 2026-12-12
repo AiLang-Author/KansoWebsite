@@ -5,70 +5,81 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}KansoOS{% endblock %}</title>
     <style>
+        :root {
+            --ink: #16191d;
+            --kanso-blue: #1c5ca8;
+            --beos-gold: #ffcb05;
+            --paper: #efefeb;
+            --surface: #ffffff;
+            --border: #cfcfc8;
+            --muted: #5d646d;
+            --err: #a61d24;
+            --radius: 4px;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-            background: #efefeb url('/static/media/beos-retro-bg.jpg') center / cover fixed no-repeat;
-            color: #1e2226;
-            line-height: 1.6;
+            background: var(--paper) url('/static/media/beos-retro-bg.jpg') center / cover fixed no-repeat;
+            color: var(--ink);
+            line-height: 1.55;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
 
-        a { color: #1c5ca8; text-decoration: none; }
+        a { color: var(--kanso-blue); text-decoration: none; }
         a:hover { text-decoration: underline; }
 
-        /* NAV — Modern BeOS / Haiku bar */
+        /* NAV — Compact BeOS window bar */
         nav {
             background: #e4e4df;
             border-bottom: 2px solid #c6c6be;
-            padding: 10px 24px;
+            padding: 8px 20px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
 
         nav .logo {
-            font-size: 1.15em;
+            font-size: 1.1em;
             font-weight: 700;
-            color: #221d00;
-            background: linear-gradient(180deg, #ffd84d 0%, #ffcb05 100%);
+            color: var(--ink);
+            background: var(--beos-gold);
             border: 1px solid #d1a300;
             padding: 4px 12px;
-            border-radius: 5px;
-            box-shadow: 0 1px 0 rgba(255,255,255,0.6) inset;
+            border-radius: var(--radius);
         }
 
-        nav .logo:hover { text-decoration: none; filter: brightness(0.98); }
-        nav .logo span { color: #1a1600; }
+        nav .logo:hover { text-decoration: none; background: #f5c200; }
+        nav .logo span { color: var(--ink); }
 
-        nav .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        nav .nav-links { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
         nav .nav-links a {
-            color: #363c44;
-            font-size: 0.92em;
+            color: var(--ink);
+            font-size: 0.9em;
             font-weight: 500;
-            padding: 6px 12px;
-            border-radius: 5px;
+            padding: 5px 10px;
+            border-radius: 3px;
         }
 
         nav .nav-links a:hover {
-            color: #111417;
-            background: #d6d6cf;
+            color: var(--kanso-blue);
+            background: #d8d8d1;
             text-decoration: none;
         }
 
         nav .user-badge {
-            background: #ffffff;
-            border: 1px solid #c6c6be;
-            padding: 4px 12px;
-            border-radius: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: var(--radius);
             font-size: 0.85em;
-            color: #1e2226;
+            color: var(--ink);
         }
 
         nav .role-tag {
@@ -107,17 +118,16 @@
 
         p { margin-bottom: 12px; }
 
-        /* CARDS */
+        /* CARDS — Flat BeOS window surfaces */
         .card {
-            background: #ffffff;
-            border: 1px solid #cfcfc8;
-            border-radius: 6px;
-            padding: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
             margin-bottom: 12px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
         }
 
-        .card:hover { border-color: #1c5ca8; }
+        .card:hover { border-color: var(--kanso-blue); }
 
         .card-header {
             display: flex;
@@ -185,43 +195,42 @@
 
         input[type="text"], input[type="password"], input[type="email"], textarea, select {
             width: 100%;
-            padding: 8px 12px;
-            background: #ffffff;
+            padding: 7px 10px;
+            background: var(--surface);
             border: 1px solid #b8b8b0;
-            border-radius: 5px;
-            color: #1e2226;
-            font-size: 0.95em;
+            border-radius: var(--radius);
+            color: var(--ink);
+            font-size: 0.92em;
             font-family: inherit;
         }
 
         input:focus, textarea:focus, select:focus {
             outline: none;
-            border-color: #1c5ca8;
-            box-shadow: 0 0 0 2px rgba(28, 92, 168, 0.15);
+            border-color: var(--kanso-blue);
         }
 
         textarea { min-height: 80px; resize: vertical; }
 
         .btn {
             display: inline-block;
-            padding: 8px 16px;
-            border-radius: 5px;
+            padding: 6px 14px;
+            border-radius: var(--radius);
             border: 1px solid #b8b8b0;
-            background: linear-gradient(180deg, #ffffff 0%, #eaeae4 100%);
-            color: #1e2226;
-            font-size: 0.9em;
+            background: #f5f5f2;
+            color: var(--ink);
+            font-size: 0.88em;
             cursor: pointer;
             font-weight: 600;
             font-family: inherit;
         }
 
-        .btn:hover { background: #e0e0d8; text-decoration: none; }
+        .btn:hover { background: #e6e6e0; text-decoration: none; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-primary { background: linear-gradient(180deg, #2773cf 0%, #1c5ca8 100%); border-color: #174b8a; color: #fff; }
-        .btn-primary:hover { background: #184e91; }
-        .btn-danger { background: #c9302c; border-color: #a52421; color: #fff; }
-        .btn-danger:hover { background: #b02521; }
-        .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #ffcb05 100%); border-color: #d1a300; color: #221d00; }
+        .btn-primary { background: var(--kanso-blue); border-color: #164985; color: #fff; }
+        .btn-primary:hover { background: #164985; }
+        .btn-danger { background: var(--err); border-color: #82161b; color: #fff; }
+        .btn-danger:hover { background: #82161b; }
+        .btn-gold { background: var(--beos-gold); border-color: #d1a300; color: var(--ink); }
         .btn-gold:hover { background: #f2be00; }
 
         /* CODE / MONO */
