@@ -305,9 +305,11 @@ if(t<2.7)bubble('Here comes the bloat.',x+145,55);else if(t>5&&t<5.8)bubble('Ser
 if(t>17.3){g.save();g.globalAlpha=ease((t-17.3)/.9);g.fillStyle=gold;g.beginPath();g.roundRect(337,217,426,39,5);g.fill();text('No bullshit. No filler. All OS.',550,237,22);g.restore()}}
 function render(t){let r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;g.setTransform(dpr*scale,0,0,dpr*scale,dpr*offset,0);g.clearRect(-offset/scale,0,r.width/scale,H/scale);frame(t)}
 function resize(){let r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);scale=Math.min(r.width/W,r.height/H);offset=(r.width-W*scale)/2;render(last)}
-function tick(ts){last=Math.min(END,(ts-start)/1000);render(last);raf=last<END?requestAnimationFrame(tick):0}
+function tick(ts){last=Math.min(END,(ts-start)/1000);render(last);if(last<END){raf=requestAnimationFrame(tick)}else{raf=0;try{sessionStorage.setItem('kanso_intro_played','1')}catch(e){}}}
 function replay(){cancelAnimationFrame(raf);start=performance.now();last=0;raf=requestAnimationFrame(tick)}
-window.addEventListener('resize',resize);document.getElementById('replay-intro')?.addEventListener('click',replay);resize();if(matchMedia('(prefers-reduced-motion: reduce)').matches){last=END;render(last)}else replay();
+window.addEventListener('resize',resize);document.getElementById('replay-intro')?.addEventListener('click',replay);resize();
+let seen=false;try{seen=sessionStorage.getItem('kanso_intro_played')==='1'}catch(e){}
+if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){last=END;render(last)}else replay();
 })();
 </script>
 {% endblock %}

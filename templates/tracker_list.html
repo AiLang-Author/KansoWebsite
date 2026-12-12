@@ -86,7 +86,9 @@
     </table>
     <p class="muted small" style="margin-top:8px;">{{ tickets|length }} ticket{{ 's' if tickets|length != 1 }}{% if tickets|length >= 500 %} (first 500 shown — narrow the query){% endif %}</p>
     {% else %}
-    <div class="empty-state"><p>No tickets match.</p>
+    <div class="empty-state">
+        <img src="/static/kanso-assets/svg/ninja-meditating.svg" alt="Meditating KansoOS Ninja" style="width:84px; height:84px; margin-bottom:10px;">
+        <p>No tickets match.</p>
         {% if perms.report %}<a class="btn btn-primary" href="/repo/{{ repo.name }}/issues/new">File the first one</a>{% endif %}</div>
     {% endif %}
 </div>
