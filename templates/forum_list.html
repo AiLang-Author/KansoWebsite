@@ -1,62 +1,203 @@
 {% extends "base.html" %}
 {% block title %}Forum — KansoOS{% endblock %}
 
+{% block extra_css %}
+<style>
+    .forum-shell {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+    @media (max-width: 820px) {
+        .forum-shell { grid-template-columns: 1fr; }
+    }
+    .forum-sidebar {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 4px solid #ffcb05;
+        border-radius: 6px;
+        padding: 14px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .sidebar-heading {
+        font-size: 0.78em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #5d646d;
+        margin: 14px 0 6px 0;
+    }
+    .sidebar-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 10px;
+        border-radius: 5px;
+        color: #1e2226;
+        font-size: 0.9em;
+        font-weight: 500;
+        margin-bottom: 2px;
+        text-decoration: none;
+    }
+    .sidebar-link:hover {
+        background: #efefeb;
+        text-decoration: none;
+    }
+    .sidebar-link.active {
+        background: #fff8db;
+        border: 1px solid #d1a300;
+        color: #1c5ca8;
+        font-weight: 700;
+    }
+    .sidebar-count {
+        font-size: 0.8em;
+        background: #e6e6e0;
+        color: #363c44;
+        padding: 1px 7px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    .forum-main-header {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 6px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+    }
+    .thread-row {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 6px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+    .thread-row:hover { border-color: #1c5ca8; }
+    .thread-stats {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .reply-pill {
+        background: #f3f3ee;
+        border: 1px solid #cfcfc8;
+        color: #363c44;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.82em;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-wide">
-    <div class="row-between" style="margin-bottom:20px;">
-        <div>
-            <h1 style="margin-bottom:4px;">Community Forum</h1>
-            <p style="color:#5d646d; margin:0;">
-                Discussions, crash logs, screenshots, and ticket sidechaining with the issue tracker.
-            </p>
-        </div>
-        {% if user %}
-            <a href="/forum/new{% if active_cat %}?cat={{ active_cat }}{% endif %}" class="btn btn-primary">+ New Thread</a>
-        {% else %}
-            <a href="/login" class="btn">Sign in to post</a>
-        {% endif %}
-    </div>
+    <div class="forum-shell">
+        <aside class="forum-sidebar">
+            {% if user %}
+                <a href="/forum/new{% if active_cat %}?cat={{ active_cat }}{% endif %}" class="btn btn-primary" style="width:100%; text-align:center;">+ New Thread</a>
+            {% else %}
+                <a href="/login" class="btn btn-gold" style="width:100%; text-align:center;">Sign in to Post</a>
+            {% endif %}
 
-    <div class="row" style="margin-bottom:16px;">
-        <a href="/forum" class="btn {% if not active_cat %}btn-primary{% endif %}">All</a>
-        {% for c in categories %}
-            <a href="/forum?cat={{ c.slug }}" class="btn {% if active_cat == c.slug %}btn-primary{% endif %}">
-                {{ c.name }} ({{ c.thread_count }})
+            <div class="sidebar-heading">Categories</div>
+            <a href="/forum" class="sidebar-link {% if not active_cat and not linked_only %}active{% endif %}">
+                <span>All Discussions</span>
+                <span class="sidebar-count">{{ total_threads }}</span>
             </a>
-        {% endfor %}
-        <form method="get" action="/forum" style="margin-left:auto; display:flex; gap:8px;">
-            {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
-            <input type="text" name="q" value="{{ q }}" placeholder="Search threads..." style="width:220px;">
-            <button type="submit" class="btn">Search</button>
-        </form>
-    </div>
+            {% for c in categories %}
+                <a href="/forum?cat={{ c.slug }}" class="sidebar-link {% if active_cat == c.slug %}active{% endif %}" title="{{ c.description }}">
+                    <span>{{ c.name }}</span>
+                    <span class="sidebar-count">{{ c.thread_count }}</span>
+                </a>
+            {% endfor %}
 
-    {% if threads %}
-        {% for t in threads %}
-        <div class="card">
-            <div class="row-between">
-                <div>
-                    <a href="/forum/t/{{ t.thread_id }}" style="font-size:1.1em; font-weight:600;">{{ t.title }}</a>
-                    <div style="font-size:0.85em; color:#5d646d; margin-top:4px;">
-                        <span style="background:#e6e6e0; color:#2b3036; padding:2px 8px; border-radius:4px;">{{ t.category_name }}</span>
-                        &middot; by <strong>{{ t.author_name }}</strong>
-                        &middot; {{ t.reply_count }} replies
-                        &middot; updated {{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at else '' }}
+            <div class="sidebar-heading">Quick Views</div>
+            <a href="/forum?linked=1" class="sidebar-link {% if linked_only %}active{% endif %}">
+                <span>Ticket-Linked</span>
+            </a>
+            <a href="/forum?cat=support" class="sidebar-link {% if active_cat == 'support' %}active{% endif %}">
+                <span>Crash Logs</span>
+            </a>
+
+            <div class="sidebar-heading">Sidechain Tips</div>
+            <p style="font-size:0.8em; color:#5d646d; margin:0; line-height:1.45;">
+                Reference tracker issues with <code>#123</code> or <code>KansoOS#123</code>,
+                attach screenshots or <code>.log</code> files, or promote any thread straight
+                into a tracked bug.
+            </p>
+        </aside>
+
+        <section>
+            <div class="forum-main-header">
+                <div class="row-between">
+                    <div>
+                        <h1 style="margin:0 0 4px 0; font-size:1.45em;">
+                            {% if active_cat_obj %}
+                                {{ active_cat_obj.name }}
+                            {% elif linked_only %}
+                                Ticket-Linked Threads
+                            {% else %}
+                                Community Forum
+                            {% endif %}
+                        </h1>
+                        <p style="color:#5d646d; margin:0; font-size:0.9em;">
+                            {% if active_cat_obj %}
+                                {{ active_cat_obj.description }}
+                            {% else %}
+                                Discussions, crash logs, screenshots, and ticket sidechaining with the issue tracker.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <form method="get" action="/forum" style="display:flex; gap:8px;">
+                        {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+                        {% if linked_only %}<input type="hidden" name="linked" value="1">{% endif %}
+                        <input type="text" name="q" value="{{ q }}" placeholder="Search threads..." style="width:210px;">
+                        <button type="submit" class="btn">Search</button>
+                    </form>
+                </div>
+            </div>
+
+            {% if threads %}
+                {% for t in threads %}
+                <div class="thread-row">
+                    <div style="flex:1; min-width:240px;">
+                        <div>
+                            {% if t.pinned %}
+                                <span style="background:#ffcb05; color:#221d00; padding:1px 6px; border-radius:4px; font-size:0.75em; font-weight:700; margin-right:6px;">PINNED</span>
+                            {% endif %}
+                            <a href="/forum/t/{{ t.thread_id }}" style="font-size:1.06em; font-weight:600;">{{ t.title }}</a>
+                        </div>
+                        <div style="font-size:0.84em; color:#5d646d; margin-top:4px;">
+                            <span style="background:#e6e6e0; color:#2b3036; padding:2px 8px; border-radius:4px;">{{ t.category_name }}</span>
+                            &middot; by <strong>{{ t.author_name }}</strong>
+                            <span class="role-tag role-{{ t.author_role }}">{{ t.author_role | role_label }}</span>
+                            &middot; {{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at else '' }}
+                        </div>
+                    </div>
+                    <div class="thread-stats">
+                        {% if t.linked_repo_name and t.linked_issue_number %}
+                            <a href="/repo/{{ t.linked_repo_name }}/issues/{{ t.linked_issue_number }}"
+                               style="background:#e6f4ea; border:1px solid #74b887; color:#166530; padding:3px 10px; border-radius:12px; font-size:0.82em; font-weight:600;">
+                                {{ t.linked_repo_name }}#{{ t.linked_issue_number }} ({{ t.linked_issue_status }})
+                            </a>
+                        {% endif %}
+                        <span class="reply-pill">{{ t.reply_count }} replies</span>
                     </div>
                 </div>
-                {% if t.linked_repo_name and t.linked_issue_number %}
-                    <a href="/repo/{{ t.linked_repo_name }}/issues/{{ t.linked_issue_number }}"
-                       style="background:#e6f4ea; border:1px solid #74b887; color:#166530; padding:4px 10px; border-radius:12px; font-size:0.82em; font-weight:600;">
-                        {{ t.linked_repo_name }}#{{ t.linked_issue_number }} ({{ t.linked_issue_status }})
-                    </a>
-                {% endif %}
-            </div>
-        </div>
-        {% endfor %}
-    {% else %}
-        <div class="card" style="color:#5d646d;">
-            No threads match your filter.
-        </div>
-    {% endif %}
+                {% endfor %}
+            {% else %}
+                <div class="card" style="color:#5d646d;">
+                    No threads here yet. {% if user %}<a href="/forum/new{% if active_cat %}?cat={{ active_cat }}{% endif %}">Start the first one</a>.{% endif %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
 </div>
 {% endblock %}

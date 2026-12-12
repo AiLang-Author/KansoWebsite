@@ -1,5 +1,5 @@
 -- 022_forum.sql
--- Lightweight community forum with OlympusRepo tracker sidechaining.
+-- Lightweight community forum with KansoVCS tracker sidechaining.
 -- Safe to re-run (idempotent).
 
 CREATE TABLE IF NOT EXISTS forum_categories (
@@ -11,11 +11,16 @@ CREATE TABLE IF NOT EXISTS forum_categories (
 );
 
 INSERT INTO forum_categories (slug, name, description, sort_order) VALUES
-    ('general',     'General Discussion', 'KansoOS news, ideas, and community chat.', 10),
-    ('support',     'Help & Crash Logs',  'Boot issues, hardware reports, and crash log attachments.', 20),
-    ('development', 'Development',        'Kernel, kits, ports, and code contribution discussions.', 30),
-    ('showcase',    'Demos & Screenshots','Desktop screenshots, videos, and ported apps.', 40)
-ON CONFLICT (slug) DO NOTHING;
+    ('general',     'General Discussion',    'KansoOS news, ideas, and community chat.', 10),
+    ('support',     'Help & Crash Logs',     'Boot issues, hardware reports, and crash log attachments.', 20),
+    ('development', 'Development & Kernel',  'Kernel, kits, drivers, and code contribution discussions.', 30),
+    ('ports',       'Ports & Packages',      'Porting apps, recipes, and Kanso-Ports requests.', 35),
+    ('showcase',    'Demos & Screenshots',   'Desktop screenshots, videos, and ported apps.', 40),
+    ('meta',        'Site & KansoVCS',       'Feedback on kansoos.com, the tracker, and build bots.', 50)
+ON CONFLICT (slug) DO UPDATE SET
+    name = EXCLUDED.name,
+    description = EXCLUDED.description,
+    sort_order = EXCLUDED.sort_order;
 
 CREATE TABLE IF NOT EXISTS forum_threads (
     thread_id       SERIAL PRIMARY KEY,

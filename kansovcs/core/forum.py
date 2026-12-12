@@ -56,12 +56,14 @@ def get_category_by_slug(conn, slug: str) -> Optional[dict]:
     return db.query_one(conn, "SELECT * FROM forum_categories WHERE slug = %s", (slug,))
 
 
-def list_threads(conn, category_slug: str = "", q: str = "", limit: int = 50) -> list[dict]:
+def list_threads(conn, category_slug: str = "", q: str = "", linked_only: bool = False, limit: int = 50) -> list[dict]:
     where = []
     params: list = []
     if category_slug:
         where.append("c.slug = %s")
         params.append(category_slug)
+    if linked_only:
+        where.append("t.linked_issue_id IS NOT NULL AND r.visibility = 'public'")
     if q:
         where.append("(t.title ILIKE %s OR t.body ILIKE %s)")
         like = f"%{q}%"

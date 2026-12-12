@@ -51,15 +51,26 @@ def _visible_public_repos(conn, user: Optional[dict]) -> list[dict]:
 
 
 @router.get("/forum", response_class=HTMLResponse)
-def forum_index(request: Request, cat: str = "", q: str = "", conn=Depends(get_db)):
+def forum_index(request: Request, cat: str = "", q: str = "", linked: int = 0, conn=Depends(get_db)):
     user = _app().get_current_user(request, conn)
     categories = fm.list_categories(conn)
-    threads = fm.list_threads(conn, category_slug=cat.strip(), q=q.strip(), limit=60)
+    threads = fm.list_threads(
+        conn,
+        category_slug=cat.strip(),
+        q=q.strip(),
+        linked_only=bool(linked),
+        limit=60,
+    )
+    active_cat_obj = next((c for c in categories if c["slug"] == cat.strip()), None)
+    total_threads = sum(c["thread_count"] for c in categories)
     return _app().templates.TemplateResponse(request, "forum_list.html", {
         "user": user,
         "categories": categories,
         "threads": threads,
         "active_cat": cat.strip(),
+        "active_cat_obj": active_cat_obj,
+        "total_threads": total_threads,
+        "linked_only": bool(linked),
         "q": q.strip(),
     })
 
