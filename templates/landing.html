@@ -245,9 +245,15 @@
         <div class="beos-tab">Media &amp; Demonstrations</div>
         <div class="beos-body">
             <div class="grid-3">
-                <div class="media-slot">
-                    <strong>Desktop &amp; Boot Demo</strong><br>
-                    <span style="font-size:0.85em;">Drop <code>static/media/demo-boot.mp4</code></span>
+                <div class="media-slot" style="padding:10px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong>Desktop &amp; Boot Demo</strong>
+                        <span style="font-size:0.8em; color:var(--ink-muted);">MP4</span>
+                    </div>
+                    <video controls preload="metadata" playsinline style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                        <source src="/static/media/demo-boot.mp4" type="video/mp4">
+                        Your browser does not support HTML5 video.
+                    </video>
                 </div>
                 <div class="media-slot">
                     <strong>Package &amp; Ports Workflow</strong><br>
