@@ -850,6 +850,12 @@ def compare_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "compare.html", {"user": user})
 
 
+@app.get("/windows", response_class=HTMLResponse)
+def windows_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    return templates.TemplateResponse(request, "windows.html", {"user": user})
+
+
 @app.get("/repos", response_class=HTMLResponse)
 def repos_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)

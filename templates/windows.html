@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}KansoOS vs. Windows — Why Switch?{% endblock %}
+
+{% block extra_css %}
+<style>
+    .win-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 6px;
+        padding: 28px 30px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+    .win-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .win-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 6px;
+        padding: 18px 20px;
+    }
+    .win-table-wrap {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 6px;
+        padding: 16px;
+        overflow-x: auto;
+        margin-bottom: 24px;
+    }
+    .win-table th {
+        background: #f3f3ee;
+        color: #16191d;
+        font-weight: 700;
+        border-bottom: 2px solid #cfcfc8;
+    }
+    .win-table th.col-kanso {
+        background: #fff8db;
+        color: #1c5ca8;
+        border-bottom-color: #d1a300;
+    }
+    .win-table td.col-kanso {
+        background: #fffdf5;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="win-hero">
+        <h1 style="margin:0 0 8px 0;">KansoOS vs. Windows</h1>
+        <p style="color:#363c44; margin:0 0 16px 0; font-size:1.06em; max-width:840px;">
+            Tired of your PC feeling slower every year while Windows nags you for a Microsoft account,
+            injects ads into your Start menu, and reboots in the middle of your work?
+            <strong>KansoOS</strong> gives you a fast, quiet, point-click-and-run desktop where your
+            hardware actually works for you again.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/about" class="btn btn-primary">Explore the Architecture</a>
+            <a href="/compare" class="btn">Compare vs. Haiku &amp; Vitruvian</a>
+            <a href="/forum" class="btn btn-gold">Ask in the Forum</a>
+        </div>
+    </section>
+
+    <h2>At a Glance</h2>
+    <div class="win-table-wrap">
+        <table class="win-table">
+            <thead>
+                <tr>
+                    <th style="width:22%;">What Matters</th>
+                    <th class="col-kanso" style="width:39%;">KansoOS</th>
+                    <th style="width:39%;">Windows 10 / 11</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Install Time</strong></td>
+                    <td class="col-kanso">Under 5 minutes with a clean, straightforward installer</td>
+                    <td>30&ndash;60+ minutes, account sign-in walls, and OOBE upsells</td>
+                </tr>
+                <tr>
+                    <td><strong>Boot Time</strong></td>
+                    <td class="col-kanso">~10 seconds from motherboard POST to desktop</td>
+                    <td>Slow multi-stage boot + background startup services</td>
+                </tr>
+                <tr>
+                    <td><strong>RAM Efficiency</strong></td>
+                    <td class="col-kanso">Tiny AiLang core (KB-scale binaries, near-zero idle overhead)</td>
+                    <td>~3&ndash;4+ GB of RAM consumed before you even open a browser</td>
+                </tr>
+                <tr>
+                    <td><strong>Older Hardware</strong></td>
+                    <td class="col-kanso">Gives older PCs &amp; laptops a fast second life</td>
+                    <td>Artificial TPM / CPU lockouts and sluggish bloat</td>
+                </tr>
+                <tr>
+                    <td><strong>Privacy &amp; Telemetry</strong></td>
+                    <td class="col-kanso">Zero telemetry, zero spyware, zero forced cloud accounts</td>
+                    <td>Telemetry, ad IDs, Start-menu promos, and OneDrive/Edge nags</td>
+                </tr>
+                <tr>
+                    <td><strong>Updates &amp; Control</strong></td>
+                    <td class="col-kanso">Updates only when you say so&mdash;never hijacks your session</td>
+                    <td>Background updates and surprise reboots mid-work</td>
+                </tr>
+                <tr>
+                    <td><strong>Browsers &amp; Everyday Web</strong></td>
+                    <td class="col-kanso">Modern browsers (Firefox, HD YouTube, web apps) run smoothly</td>
+                    <td>Heavy background scans &amp; bloat competing for CPU/RAM</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Why Pick KansoOS Over Sticking With Windows?</h2>
+    <div class="win-grid">
+        <div class="win-card">
+            <h3 style="margin-top:0; color:#1c5ca8;">Second Life for Older Hardware</h3>
+            <p style="color:#363c44; font-size:0.94em; margin-bottom:0;">
+                You shouldn&rsquo;t have to throw away a perfectly good laptop because Microsoft moved a
+                TPM goalpost. KansoOS leaves almost all of your RAM and CPU for your actual apps&mdash;so
+                older machines feel snappy again and new machines feel instant.
+            </p>
+        </div>
+
+        <div class="win-card">
+            <h3 style="margin-top:0; color:#1c5ca8;">Modern Browsers &amp; HD Video</h3>
+            <p style="color:#363c44; font-size:0.94em; margin-bottom:0;">
+                Watch HD YouTube in Firefox, run modern web apps, and browse without background
+                telemetry daemons or forced updaters chewing through your battery and fan curve.
+            </p>
+        </div>
+
+        <div class="win-card">
+            <h3 style="margin-top:0; color:#1c5ca8;">No Spyware. No Nanny Walls.</h3>
+            <p style="color:#363c44; font-size:0.94em; margin-bottom:0;">
+                A tiny, auditable codebase with capability-enforced VFS boundaries means less attack
+                surface by design&mdash;and zero ads, zero telemetry, and zero surprise reboots.
+            </p>
+        </div>
+    </div>
+
+    <h2>Point, Click, and Run Software (Open to Commercial Apps Too)</h2>
+    <div class="card" style="border-top:4px solid #ffcb05;">
+        <p style="color:#363c44;">
+            People want a simple <strong>point, click, and run</strong> software ecosystem&mdash;not a
+            scavenger hunt through sketchy installer EXEs or a 20-step terminal puzzle. Our fast-growing
+            <strong>Kanso-Ports</strong> and <strong>KansoOS</strong> repositories deliver clean,
+            self-contained <code>.hpkg</code> packages with 1-click installs.
+        </p>
+        <p style="color:#363c44;">
+            <strong>Commercial software is welcome here.</strong> Unlike ecosystems that are hostile to
+            paid or proprietary software, KansoOS supports independent and commercial vendors cleanly
+            (with signed <code>.hpkg</code> packages actively on the roadmap).
+        </p>
+        <p style="color:#363c44; margin-bottom:0;">
+            <strong>Easy app bring-up &amp; GUI porting services:</strong> Because our underlying core is
+            stock Linux, bringing existing Linux/POSIX and commercial applications to KansoOS is
+            straightforward&mdash;and we are actively extending and modernizing the Haiku-derived UI
+            toolkit as the platform stabilizes. Need help porting a GUI app? Reach out in the
+            <a href="/forum">Forum</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}
