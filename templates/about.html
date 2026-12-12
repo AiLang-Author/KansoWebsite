@@ -10,12 +10,25 @@
             if you&rsquo;d like to &ldquo;sync your clipboard to the cloud&rdquo; and decide to build
             the desktop you actually wanted in the first place.
         </p>
-        <p style="color:#5d646d; margin-bottom:0;">
+        <p style="color:#5d646d; margin-bottom:10px;">
             We&rsquo;re shamelessly taking the best parts of <strong>BeOS</strong> (instant, responsive desktop feel),
             <strong>Haiku</strong> (clean, comprehensible packages and APIs), and <strong>Linux</strong>
             (drivers that don&rsquo;t need a prayer circle to boot on real hardware)&mdash;and leaving the
             telemetry, ad-tech, and bloated service managers on the curb.
         </p>
+        <div id="about-more" style="display:none; color:#363c44; border-top:1px solid #e6e6e0; padding-top:12px; margin-top:8px;">
+            <p>
+                Every layer of KansoOS is built to stay small enough that one engineer can actually read
+                and understand it. No mystery background services, no gigabytes of Electron wrappers pretending
+                to be system tools, and no surprise reboots while you&rsquo;re in the middle of real work.
+            </p>
+            <p style="margin-bottom:10px;">
+                Packages are built from reproducible recipes in <code>Kanso-Ports</code>, signed once with
+                an offline minisign key, and served straight from a single source of truth so what you see
+                on the site matches what the solver installs.
+            </p>
+        </div>
+        <button type="button" id="about-toggle-btn" class="btn" style="padding:5px 12px; font-size:0.85em;">Read more</button>
     </div>
 
     <h2>What We Refuse to Ship</h2>
@@ -68,4 +81,19 @@
         </p>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var btn = document.getElementById('about-toggle-btn');
+    var more = document.getElementById('about-more');
+    if (!btn || !more) return;
+    btn.addEventListener('click', function() {
+        var open = more.style.display !== 'none';
+        more.style.display = open ? 'none' : 'block';
+        btn.textContent = open ? 'Read more' : 'Read less';
+    });
+})();
+</script>
 {% endblock %}
