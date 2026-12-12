@@ -9,7 +9,7 @@
         border: 1px solid #cfcfc8;
         border-top: 4px solid #ffcb05;
         border-radius: 4px;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
         overflow: hidden;
     }
     #kanso-hero-canvas {
@@ -22,50 +22,108 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        padding: 14px 24px;
+        gap: 10px;
+        padding: 10px 16px;
         background: #fafaf7;
         border-top: 1px solid #e6e6e0;
     }
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .mission-box {
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* 3-card key performance strip */
+    .metrics-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .metric-card {
         background: #ffffff;
         border: 1px solid #cfcfc8;
-        border-left: 4px solid #1c5ca8;
         border-radius: 4px;
-        padding: 20px 24px;
-        margin-bottom: 24px;
+        padding: 16px 14px;
+        text-align: center;
     }
-    .mission-box h2 { margin-top: 0; margin-bottom: 10px; color: #16191d; }
-    .mission-box p { color: #363c44; margin-bottom: 10px; font-size: 1.02em; }
-    .mission-box p:last-child { margin-bottom: 0; }
+    .metric-val {
+        font-size: 1.65em;
+        font-weight: 800;
+        color: #1c5ca8;
+        line-height: 1.15;
+    }
+    .metric-lbl {
+        font-size: 0.85em;
+        color: #5d646d;
+        margin-top: 4px;
+    }
+
+    /* BeOS-style Window + Yellow Title Tab */
+    .beos-win {
+        margin-bottom: 18px;
+    }
+    .beos-tab {
+        display: inline-block;
+        background: #ffcb05;
+        color: #16191d;
+        border: 1px solid #d1a300;
+        border-bottom: none;
+        border-radius: 4px 4px 0 0;
+        padding: 4px 12px;
+        font-size: 0.88em;
+        font-weight: 700;
+        position: relative;
+        top: 1px;
+    }
+    .beos-body {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 0 4px 4px 4px;
+        padding: 16px 18px;
+    }
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
     .grid-3 {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 16px;
-        margin-bottom: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
     }
+    .win-list-item {
+        padding: 7px 0;
+        border-top: 1px solid #efefeb;
+        font-size: 0.92em;
+    }
+    .win-list-item:first-child { border-top: none; padding-top: 0; }
     .media-slot {
         background: #f7f7f3;
         border: 1px dashed #b8b8b0;
-        border-radius: 6px;
-        padding: 28px 16px;
+        border-radius: 4px;
+        padding: 22px 12px;
         text-align: center;
         color: #5d646d;
-        font-size: 0.9em;
+        font-size: 0.85em;
     }
     .pill {
         display: inline-block;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-size: 0.78em;
+        padding: 2px 7px;
+        border-radius: 3px;
+        font-size: 0.76em;
         font-weight: 600;
         background: #e6e6e0;
-        color: #2b3036;
+        color: #16191d;
     }
     .pill-ok { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
     .pill-warn { background: #fff4d6; color: #8a5a00; border: 1px solid #e2b93b; }
     .pill-err { background: #fdecea; color: #a61d24; border: 1px solid #e58983; }
+    .desktop-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.82em;
+        color: #5d646d;
+        padding: 8px 4px 0 4px;
+    }
 </style>
 {% endblock %}
 
@@ -76,121 +134,140 @@
         <div class="hero-bar">
             <div class="hero-actions">
                 <a href="/windows" class="btn btn-primary">Why You&rsquo;re Better Off With KansoOS Than Windows &rarr;</a>
-                <a href="/about" class="btn">Read the Architecture</a>
-                <a href="/forum" class="btn btn-gold">Join the Forum</a>
+                <a href="/about" class="btn">Explore the Architecture</a>
+                <a href="/forum" class="btn btn-gold">Community Forum</a>
                 <a href="/repos" class="btn">Browse Source</a>
                 {% if not user %}
                     <a href="/login" class="btn">Sign In</a>
                 {% endif %}
             </div>
-            <button type="button" id="replay-intro" class="btn" style="font-size:0.82em; padding:6px 12px;">Replay Intro</button>
+            <button type="button" id="replay-intro" class="btn" style="font-size:0.82em; padding:5px 10px;">Replay Intro</button>
         </div>
     </section>
 
-    <section class="mission-box">
-        <h2>Our Mission</h2>
-        <p>
-            Modern operating systems treat your computer like a rented billboard. You bought 32 gigs of RAM and
-            an NVMe drive just to watch a weather widget phone home to three data brokers while an unrequested
-            update reboots your machine mid-compile.
-        </p>
-        <p>
-            <strong>KansoOS is done with that nonsense.</strong> We&rsquo;re stealing the best parts of
-            <strong>BeOS</strong> (snappy, object-clean desktop ergonomics), <strong>Haiku</strong> (sane packages
-            and zero clutter), and <strong>Linux</strong> (battle-tested hardware &amp; kernel grit), and throwing
-            the rest in the woodchipper. No telemetry, no mystery daemons eating your battery, no Electron apps
-            cosplaying as system utilities&mdash;just a fast, sovereign OS with an attitude problem toward bloat.
-        </p>
+    <section class="metrics-strip">
+        <div class="metric-card">
+            <div class="metric-val">~10s</div>
+            <div class="metric-lbl">Measured boot</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val">0</div>
+            <div class="metric-lbl">Telemetry</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-val">Native</div>
+            <div class="metric-lbl">Core execution</div>
+        </div>
     </section>
 
-    <h2>Video Demos &amp; Screenshots</h2>
-    <div class="grid-3">
-        <div class="card">
-            <h3>Desktop &amp; Boot Demo</h3>
-            <div class="media-slot">
-                Video demo placeholder<br>
-                <span style="font-size:0.8em;">Drop <code>static/media/demo-boot.mp4</code> here later</span>
+    <section class="beos-win">
+        <div class="beos-tab">Welcome to KansoOS</div>
+        <div class="beos-body">
+            <p style="margin-bottom:10px;">
+                <strong>Your computer belongs to you.</strong> Modern operating systems treat your PC like a
+                rented billboard&mdash;burning gigabytes of RAM on telemetry, background daemons, and surprise
+                reboots. KansoOS combines <strong>BeOS</strong> desktop ergonomics, <strong>Haiku</strong>
+                package hygiene, and <strong>Linux</strong> hardware support with a lean AiLang core.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="/about" class="btn btn-primary">Explore the architecture</a>
+                <a href="/repos" class="btn">Browse source</a>
+                <a href="/compare" class="btn">KansoOS vs. Haiku &amp; Vitruvian</a>
             </div>
         </div>
-        <div class="card">
-            <h3>Package &amp; Ports Workflow</h3>
-            <div class="media-slot">
-                Screenshot placeholder<br>
-                <span style="font-size:0.8em;">Drop <code>static/media/screenshot-ports.png</code> here later</span>
+    </section>
+
+    <div class="grid-2">
+        <section class="beos-win" style="margin-bottom:0;">
+            <div class="beos-tab">Community</div>
+            <div class="beos-body">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <span style="font-size:0.84em; color:#5d646d;">Recent Forum Discussions</span>
+                    <a href="/forum" style="font-size:0.84em;">Open Forum &rarr;</a>
+                </div>
+                {% if recent_threads %}
+                    {% for t in recent_threads %}
+                    <div class="win-list-item">
+                        <a href="/forum/t/{{ t.thread_id }}"><strong>{{ t.title }}</strong></a>
+                        <div style="font-size:0.8em; color:#5d646d;">
+                            {{ t.category_name }} &middot; by {{ t.author_name }}
+                            {% if t.linked_issue_number %}
+                                &middot; <span class="pill">Ticket #{{ t.linked_issue_number }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="win-list-item"><a href="/forum?cat=development">Development &amp; Kernel</a></div>
+                    <div class="win-list-item"><a href="/forum?cat=ports">Ports &amp; Packages</a></div>
+                    <div class="win-list-item"><a href="/forum?cat=showcase">Demos &amp; Screenshots</a></div>
+                {% endif %}
             </div>
-        </div>
-        <div class="card">
-            <h3>Developer Toolchain</h3>
-            <div class="media-slot">
-                Screenshot placeholder<br>
-                <span style="font-size:0.8em;">Drop <code>static/media/screenshot-dev.png</code> here later</span>
+        </section>
+
+        <section class="beos-win" style="margin-bottom:0;">
+            <div class="beos-tab">Source &amp; Builds</div>
+            <div class="beos-body">
+                <div class="row-between" style="margin-bottom:10px;">
+                    <span style="font-size:0.84em; color:#5d646d;">Repositories &amp; Build Queue</span>
+                    <a href="/repos" style="font-size:0.84em;">All Repos &rarr;</a>
+                </div>
+                {% if public_repos %}
+                    {% for r in public_repos %}
+                    <div class="win-list-item">
+                        <a href="/repo/{{ r.name }}"><strong>{{ r.name }}</strong></a>
+                        <span style="font-size:0.82em; color:#5d646d;">&mdash; {{ r.description or "Repository" }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color:#5d646d; font-size:0.9em;">No public repositories yet.</p>
+                {% endif %}
+
+                {% if recent_builds %}
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px solid #e6e6e0;">
+                        <div class="row-between" style="margin-bottom:6px;">
+                            <span style="font-size:0.82em; color:#5d646d;">Recent Build Jobs</span>
+                            <a href="/builds" style="font-size:0.82em;">Queue &rarr;</a>
+                        </div>
+                        {% for b in recent_builds %}
+                        <div class="row-between" style="font-size:0.85em; padding:3px 0;">
+                            <a href="/builds/{{ b.job_id }}">#{{ b.job_id }} {{ b.repo_name }} ({{ b.job_type }})</a>
+                            <span class="pill {% if b.status == 'passed' %}pill-ok{% elif b.status == 'failed' %}pill-err{% else %}pill-warn{% endif %}">{{ b.status }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="margin-top:10px; padding-top:8px; border-top:1px solid #e6e6e0; font-size:0.82em; color:#5d646d;">
+                        <a href="/builds">Build Bot Queue</a> &mdash; Worker API ready at <code>/api/builds</code>.
+                    </div>
+                {% endif %}
             </div>
-        </div>
+        </section>
     </div>
 
-    <div class="grid-3">
-        <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
-                <h3 style="margin:0;">Recent Forum Threads</h3>
-                <a href="/forum" style="font-size:0.85em;">All threads &rarr;</a>
-            </div>
-            {% if recent_threads %}
-                {% for t in recent_threads %}
-                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
-                    <a href="/forum/t/{{ t.thread_id }}"><strong>{{ t.title }}</strong></a>
-                    <div style="font-size:0.8em; color:#5d646d;">
-                        {{ t.category_name }} &middot; by {{ t.author_name }}
-                        {% if t.linked_issue_number %}
-                            &middot; <span class="pill">Ticket #{{ t.linked_issue_number }}</span>
-                        {% endif %}
-                    </div>
+    <section class="beos-win">
+        <div class="beos-tab">Media &amp; Demonstrations</div>
+        <div class="beos-body">
+            <div class="grid-3">
+                <div class="media-slot">
+                    <strong>Desktop &amp; Boot Demo</strong><br>
+                    <span style="font-size:0.85em;">Drop <code>static/media/demo-boot.mp4</code></span>
                 </div>
-                {% endfor %}
-            {% else %}
-                <p style="color:#5d646d; font-size:0.9em;">No forum threads yet. <a href="/forum">Start the first discussion</a>.</p>
-            {% endif %}
+                <div class="media-slot">
+                    <strong>Package &amp; Ports Workflow</strong><br>
+                    <span style="font-size:0.85em;">Drop <code>static/media/screenshot-ports.png</code></span>
+                </div>
+                <div class="media-slot">
+                    <strong>Developer Toolchain</strong><br>
+                    <span style="font-size:0.85em;">Drop <code>static/media/screenshot-dev.png</code></span>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
-                <h3 style="margin:0;">Public Repositories</h3>
-                <a href="/repos" style="font-size:0.85em;">All repos &rarr;</a>
-            </div>
-            {% if public_repos %}
-                {% for r in public_repos %}
-                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
-                    <a href="/repo/{{ r.name }}"><strong>{{ r.name }}</strong></a>
-                    <div style="font-size:0.8em; color:#5d646d;">
-                        {{ r.description or "No description" }}
-                    </div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <p style="color:#5d646d; font-size:0.9em;">No public repositories yet.</p>
-            {% endif %}
-        </div>
-
-        <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
-                <h3 style="margin:0;">Build Bot Queue</h3>
-                <a href="/builds" style="font-size:0.85em;">All builds &rarr;</a>
-            </div>
-            {% if recent_builds %}
-                {% for b in recent_builds %}
-                <div style="padding:8px 0; border-top:1px solid #e6e6e0;">
-                    <div class="row-between">
-                        <a href="/builds/{{ b.job_id }}"><strong>#{{ b.job_id }} {{ b.repo_name }}</strong></a>
-                        <span class="pill {% if b.status == 'passed' %}pill-ok{% elif b.status == 'failed' %}pill-err{% else %}pill-warn{% endif %}">{{ b.status }}</span>
-                    </div>
-                    <div style="font-size:0.8em; color:#5d646d;">
-                        {{ b.job_type }} &middot; {{ b.ref_label }}
-                    </div>
-                </div>
-                {% endfor %}
-            {% else %}
-                <p style="color:#5d646d; font-size:0.9em;">No build jobs queued yet. Worker API ready at <code>/api/builds</code>.</p>
-            {% endif %}
-        </div>
+    <div class="desktop-status">
+        <span><span style="color:#166530;">&#9679;</span> Systems nominal</span>
+        <span>Aiming to misbehave.</span>
     </div>
 </div>
 {% endblock %}
