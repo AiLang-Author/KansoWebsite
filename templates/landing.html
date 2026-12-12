@@ -224,22 +224,33 @@
         halves = [];
         sparks = [];
         var cx = w * 0.5, cy = H * 0.5;
-        for (var i = 0; i < 10; i++) {
-            var side = i % 4;
-            var x, y;
-            if (side === 0) { x = -40 - i * 28; y = 45 + Math.random() * (H - 95); }
-            else if (side === 1) { x = w + 40 + i * 28; y = 45 + Math.random() * (H - 95); }
-            else if (side === 2) { x = 80 + Math.random() * (w - 160); y = -35 - i * 18; }
-            else { x = 80 + Math.random() * (w - 160); y = H + 35 + i * 18; }
+        // Staggered uneven spawn times so bubbles sneak in from distinct angles without overlapping
+        var schedule = [
+            { delay: 0.05, angle: 3.05, speed: 1.85, label: 'systemd' },
+            { delay: 0.45, angle: 0.15, speed: 1.75, label: 'snapd' },
+            { delay: 1.05, angle: 2.35, speed: 1.65, label: 'electron' },
+            { delay: 1.35, angle: 5.55, speed: 2.15, label: 'ads' },
+            { delay: 2.05, angle: 3.75, speed: 1.55, label: 'bloatware' },
+            { delay: 2.30, angle: 0.95, speed: 2.25, label: 'daemons' },
+            { delay: 2.95, angle: 4.55, speed: 1.60, label: 'tracker' },
+            { delay: 3.30, angle: 1.85, speed: 2.05, label: 'cloud sync' },
+            { delay: 3.85, angle: 3.35, speed: 1.45, label: 'telemetry' },
+            { delay: 4.15, angle: 5.95, speed: 2.35, label: 'forced reboot' }
+        ];
+        var distOut = Math.max(w * 0.54, 420);
+        for (var i = 0; i < schedule.length; i++) {
+            var item = schedule[i];
+            var x = cx + Math.cos(item.angle) * distOut;
+            var y = cy + Math.sin(item.angle) * (H * 0.62);
             var dx = cx - x, dy = cy - y;
             var dist = Math.hypot(dx, dy) || 1;
-            var speed = 2.6 + (i % 3) * 0.55;
             bubbles.push({
                 x: x, y: y,
-                vx: (dx / dist) * speed,
-                vy: (dy / dist) * speed,
-                r: 25 + (i % 3) * 4,
-                label: labels[i % labels.length],
+                vx: (dx / dist) * item.speed,
+                vy: (dy / dist) * item.speed,
+                r: 25 + (i % 3) * 3,
+                label: item.label,
+                spawnAt: item.delay,
                 sliced: false
             });
         }
@@ -334,16 +345,17 @@
         ctx.lineTo(w, H - 18);
         ctx.stroke();
 
-        // ACT 1 (0 - 3.2s): Bloat swarm chopped by KansoOS
-        if (t < 3.2) {
-            swordX = cx + Math.sin(t * 2.2) * 28;
-            swordY = cy + Math.cos(t * 1.8) * 10;
+        // ACT 1 (0 - 5.4s): Bloat swarm sneaks in unevenly and gets chopped by KansoOS
+        if (t < 5.4) {
+            swordX = cx + Math.sin(t * 1.4) * 24;
+            swordY = cy + Math.cos(t * 1.1) * 8;
             for (var i = bubbles.length - 1; i >= 0; i--) {
                 var b = bubbles[i];
+                if (t < b.spawnAt) continue;
                 b.x += b.vx;
                 b.y += b.vy;
                 var d = Math.hypot(b.x - swordX, b.y - swordY);
-                if (!b.sliced && d < 125) {
+                if (!b.sliced && d < 112) {
                     sliceBubble(b, Math.atan2(b.y - swordY, b.x - swordX));
                 }
                 if (b.sliced) {
@@ -366,8 +378,8 @@
                 ctx.restore();
             }
             if (swordSwing > 0) {
-                swordAngle += 0.22;
-                swordSwing = Math.max(0, swordSwing - 0.12);
+                swordAngle += 0.16;
+                swordSwing = Math.max(0, swordSwing - 0.08);
             }
             drawSamuraiWord(swordX, swordY, 0.95, true);
         }
@@ -377,13 +389,13 @@
             var p = halves[j];
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.28;
+            p.vy += 0.22;
             p.rot += p.vrot;
             if (p.y > H - 20) {
                 p.y = H - 20;
                 p.vy *= -0.25;
                 p.vx *= 0.7;
-                p.alpha -= 0.035;
+                p.alpha -= 0.03;
             }
             if (p.alpha <= 0) { halves.splice(j, 1); continue; }
             ctx.save();
@@ -403,26 +415,26 @@
         }
         for (var s = sparks.length - 1; s >= 0; s--) {
             var sp = sparks[s];
-            sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.08;
+            sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.06;
             if (sp.life <= 0) { sparks.splice(s, 1); continue; }
             ctx.fillStyle = 'rgba(255, 203, 5, ' + sp.life + ')';
             ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
         }
 
-        // ACT 2 & 3 (3.2s+): KansoOS centers, katana pierces through word, tagline drops in
-        if (t >= 3.2) {
-            var p2 = Math.min(1, (t - 3.2) / 0.55);
+        // ACT 2 & 3 (5.4s+): KansoOS glides to center, katana sweeps deliberately through word, tagline drops in
+        if (t >= 5.4) {
+            var p2 = Math.min(1, (t - 5.4) / 0.95);
             var ease = 1 - Math.pow(1 - p2, 3);
             var targetY = cy - 22;
             var wordX = swordX + (cx - swordX) * ease;
             var wordY = swordY + (targetY - swordY) * ease;
             var scale = 0.95 + 0.3 * ease;
 
-            // Katana flying horizontally through the word KansoOS
-            if (t >= 3.45) {
-                var pk = Math.min(1, (t - 3.45) / 0.35);
+            // Katana flying horizontally through the word KansoOS (slower, deliberate)
+            if (t >= 6.1) {
+                var pk = Math.min(1, (t - 6.1) / 0.95);
                 var ke = 1 - Math.pow(1 - pk, 3);
-                var kStart = -180;
+                var kStart = -220;
                 var kEnd = cx - 95;
                 var kx = kStart + (kEnd - kStart) * ke;
                 ctx.save();
@@ -450,8 +462,8 @@
             drawSamuraiWord(wordX, wordY, scale, false);
 
             // Tagline drops in underneath
-            if (t >= 3.85) {
-                var pt = Math.min(1, (t - 3.85) / 0.45);
+            if (t >= 7.0) {
+                var pt = Math.min(1, (t - 7.0) / 0.7);
                 var te = 1 - Math.pow(1 - pt, 3);
                 var tagY = (targetY + 58) - (1 - te) * 32;
                 ctx.save();
