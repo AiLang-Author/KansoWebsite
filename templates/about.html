@@ -105,8 +105,9 @@
         <button type="button" id="about-toggle-btn" class="btn" style="padding:5px 12px; font-size:0.85em;">Read more</button>
     </div>
 
-    <h2>What We Refuse to Ship</h2>
+    <h2>Our Ship / Don&rsquo;t Ship Model</h2>
     <div class="card">
+        <h3 style="margin-top:0; color:#a61d24;">What We Refuse to Ship</h3>
         <p style="color:#363c44;">
             <strong>No mystery daemons.</strong> If something is running on your machine, it&rsquo;s because you
             asked for it, not because a marketing team needed a heartbeat ping.
@@ -115,9 +116,48 @@
             <strong>No 400 MB &ldquo;lightweight&rdquo; calculators.</strong> A system utility shouldn&rsquo;t bundle
             an entire web browser just to render three buttons.
         </p>
-        <p style="color:#363c44; margin-bottom:0;">
+        <p style="color:#363c44;">
             <strong>No surprise reboots.</strong> It&rsquo;s your computer. It updates when you say so.
             (Topher-approved BeOS energy&mdash;minus the brain wipes. Still shiny, still aiming to misbehave.)
+        </p>
+        <p style="color:#363c44;">
+            <strong>No bloated codebases hiding backdoors.</strong> Massive, convoluted codebases give bad actors
+            plenty of places to bury a backdoor or slip in a subtle vulnerability. Keeping the system small,
+            direct, and readable makes unauthorized hooks stand out instead of disappearing into noise.
+        </p>
+        <p style="color:#363c44;">
+            <strong>No dead weight or unverified bloat.</strong> We aggressively strip out code that doesn&rsquo;t
+            earn its keep to shrink the attack surface as far as practical&mdash;code you don&rsquo;t ship
+            can&rsquo;t be exploited.
+        </p>
+        <p style="color:#363c44;">
+            <strong>No artificial lock-in or nanny walls.</strong> We don&rsquo;t lock down your hardware or
+            decide which software you&rsquo;re &ldquo;allowed&rdquo; to run on the machine you own.
+        </p>
+
+        <hr style="border:none; border-top:1px solid #e6e6e0; margin:18px 0;">
+
+        <h3 style="color:#166530;">What We Do Ship &amp; What We Allow</h3>
+        <p style="color:#363c44;">
+            <strong>A lean, auditable core stack.</strong> Only the foundational pieces needed to boot cleanly,
+            manage services, enforce VFS capabilities, and run a fast, responsive desktop&mdash;without
+            sprawling middleware or excess baggage.
+        </p>
+        <p style="color:#363c44;">
+            <strong>The <code>.hpkg</code> package format (with signed apps on the roadmap).</strong> We&rsquo;re
+            keeping the <code>.hpkg</code> format because it&rsquo;s clean, structured, and fits the Haiku/BeOS
+            heritage well, with signed applications actively on the work list so you have cryptographic
+            verification where you want it.
+        </p>
+        <p style="color:#363c44;">
+            <strong>Complete freedom to write, port, or source your own software.</strong> Want to install a
+            program on your machine? Write your own code, use a third-party repository, or pull from an
+            application supplier&mdash;it&rsquo;s your system and your call.
+        </p>
+        <p style="color:#363c44; margin-bottom:0;">
+            <strong>Real tooling and upstream package resources.</strong> We provide the compilers, build/ports
+            tooling, and upstream package resources you need to build, inspect, and package software on your
+            own terms, without standing in your way if you choose to bring in external packages or suppliers.
         </p>
     </div>
 
