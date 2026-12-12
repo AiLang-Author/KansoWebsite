@@ -63,10 +63,11 @@
 <div class="container-wide">
     <section class="compare-hero">
         <h1 style="margin:0 0 8px 0;">KansoOS vs. Haiku vs. Vitruvian</h1>
-        <p style="color:#363c44; margin:0; font-size:1.05em; max-width:820px;">
+        <p style="color:#363c44; margin:0; font-size:1.05em; max-width:860px;">
             All three projects share the same goal: preserving the fast, uncluttered desktop ergonomics
             and responsive multi-threaded feel of BeOS. Where they differ is how they solve modern hardware
-            support&mdash;and how much complexity sits between the desktop and the hardware.
+            support&mdash;and how aggressively they cut system bloat and ongoing maintenance cost between
+            the desktop and the silicon.
         </p>
     </section>
 
@@ -76,53 +77,53 @@
             <thead>
                 <tr>
                     <th style="width:18%;">Dimension</th>
+                    <th class="col-kanso" style="width:28%;">KansoOS</th>
                     <th style="width:26%;">Haiku</th>
                     <th style="width:28%;">Vitruvian (V\OS)</th>
-                    <th class="col-kanso" style="width:28%;">KansoOS</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td><strong>Kernel</strong></td>
+                    <td class="col-kanso">Upstream Linux kernel (via Buildroot, zero out-of-tree kernel modules)</td>
                     <td>NewOS-derived hybrid kernel</td>
                     <td>Linux kernel (<code>PREEMPT_RT</code> on amd64) + custom <code>nexus</code> kernel modules</td>
-                    <td class="col-kanso">Upstream Linux kernel (via Buildroot, no out-of-tree kernel modules required)</td>
                 </tr>
                 <tr>
                     <td><strong>Base Distribution</strong></td>
+                    <td class="col-kanso">Self-contained (no Debian/Ubuntu distro base, no <code>systemd</code>)</td>
                     <td>Self-contained (no external distro base)</td>
                     <td>Debian (trixie) base environment</td>
-                    <td class="col-kanso">Self-contained (no Debian/Ubuntu distro base)</td>
                 </tr>
                 <tr>
                     <td><strong>Userland &amp; Runtime</strong></td>
+                    <td class="col-kanso">Tiny AiLang core binaries (dozens of KB each, near-zero RAM) + direct Linux syscalls</td>
                     <td>Custom C/C++ userland &amp; <code>libroot</code></td>
                     <td>Haiku C/C++ userland bridged over Debian/glibc &amp; Nexus</td>
-                    <td class="col-kanso">Lean AiLang system core + direct Linux syscall bindings</td>
                 </tr>
                 <tr>
-                    <td><strong>Init &amp; Daemons</strong></td>
+                    <td><strong>Init &amp; Boot Time</strong></td>
+                    <td class="col-kanso">Native AiLang PID 1 (<code>Init.ailang</code>) &amp; <code>ServiceDaemon</code> (~10s boot from POST)</td>
                     <td>Haiku <code>launch_daemon</code></td>
                     <td>Debian init/service infrastructure + Haiku servers</td>
-                    <td class="col-kanso">Native AiLang PID 1 (<code>Init.ailang</code>) &amp; structured <code>ServiceDaemon</code></td>
                 </tr>
                 <tr>
                     <td><strong>VFS &amp; Primitives</strong></td>
+                    <td class="col-kanso">Capability-enforced VFS (<code>FileTree</code>) with structured state (<code>Schema</code>) over stock Linux syscalls</td>
                     <td>Native Haiku VFS, BFS attributes, ports &amp; node monitor</td>
                     <td>Linux VFS + Nexus DKMS kernel modules emulating BeOS ports, areas, vrefs &amp; node monitoring</td>
-                    <td class="col-kanso">Capability-enforced VFS (<code>FileTree</code>) with structured state (<code>Schema</code>) over standard Linux syscalls</td>
                 </tr>
                 <tr>
                     <td><strong>Audio &amp; Media</strong></td>
+                    <td class="col-kanso">Rebuilt <code>media_server</code> hooked into PipeWire with a direct ALSA path</td>
                     <td>Haiku <code>media_server</code> &amp; native audio drivers</td>
                     <td>Haiku <code>media_server</code> bridged to Linux audio</td>
-                    <td class="col-kanso">Rebuilt <code>media_server</code> hooked into PipeWire with a direct ALSA path</td>
                 </tr>
                 <tr>
                     <td><strong>Package Format</strong></td>
+                    <td class="col-kanso"><code>.hpkg</code> transactional packages (<code>Kanso-Ports</code>)</td>
                     <td><code>.hpkg</code> transactional packages</td>
                     <td><code>.deb</code> packages &amp; APT repositories (<code>vos-archive</code>)</td>
-                    <td class="col-kanso"><code>.hpkg</code> transactional packages (<code>Kanso-Ports</code>)</td>
                 </tr>
             </tbody>
         </table>
@@ -130,6 +131,32 @@
 
     <h2>Three Distinct Architectures</h2>
     <div class="arch-grid">
+        <div class="arch-card kanso">
+            <h3 style="margin-top:0; color:#8a5a00;">KansoOS: Zero-Bloat AiLang Core on Stock Linux</h3>
+            <p style="color:#363c44; font-size:0.95em;">
+                KansoOS uses the upstream Linux kernel strictly for what it already excels at&mdash;mature
+                hardware drivers, GPU acceleration, modern I/O scheduling, and power management&mdash;while
+                killing sprawling Linux distro bloat and long-term maintenance cost wherever possible.
+            </p>
+            <p style="color:#363c44; font-size:0.92em;">
+                <strong>Tiny Native Core (~10s Boot):</strong> PID 1 (<code>Init.ailang</code>),
+                <code>ServiceDaemon</code>, and the capability-enforced VFS (<code>FileTree</code>) compile down
+                to a few dozen kilobytes each, consume almost zero RAM, and start instantaneously&mdash;delivering
+                roughly <strong>10-second boot times straight from the motherboard POST screen</strong>.
+            </p>
+            <p style="color:#363c44; font-size:0.92em;">
+                <strong>No Shims, No DKMS, No Distro Baggage:</strong> Native kernel calls map directly to
+                stock Linux syscalls (no out-of-tree Nexus kernel modules to chase across kernel releases, no
+                Debian/Ubuntu userspace, no <code>systemd</code>). Audio runs through a rebuilt
+                <code>media_server</code> on PipeWire with a direct ALSA path.
+            </p>
+            <p style="color:#5d646d; font-size:0.92em; margin-bottom:0;">
+                <strong>Clean <code>.hpkg</code> Hygiene:</strong> Preserves BeOS desktop ergonomics and
+                self-contained <code>.hpkg</code> packaging via <code>Kanso-Ports</code> without inheriting
+                thousands of lines of legacy glue.
+            </p>
+        </div>
+
         <div class="arch-card haiku">
             <h3 style="margin-top:0; color:#166530;">Haiku: The Pure BeOS Continuation</h3>
             <p style="color:#363c44; font-size:0.95em;">
@@ -166,45 +193,22 @@
                 custom out-of-tree kernel modules (Nexus) across Linux kernel releases.
             </p>
         </div>
-
-        <div class="arch-card kanso">
-            <h3 style="margin-top:0; color:#8a5a00;">KansoOS: Stock Linux Hardware, AiLang Core</h3>
-            <p style="color:#363c44; font-size:0.95em;">
-                KansoOS uses the upstream Linux kernel strictly for what it already excels at&mdash;mature
-                hardware drivers, GPU acceleration, modern I/O scheduling, and power management&mdash;while
-                replacing traditional userland plumbing with a lean system core written in <strong>AiLang</strong>.
-            </p>
-            <p style="color:#363c44; font-size:0.92em;">
-                <strong>Direct Linux Syscalls:</strong> Native Haiku kernel calls are replaced directly with
-                standard Linux syscalls&mdash;no custom DKMS kernel modules (Nexus) to keep in sync with upstream Linux.
-            </p>
-            <p style="color:#363c44; font-size:0.92em;">
-                <strong>AiLang Core &amp; PipeWire/ALSA:</strong> PID 1 (<code>Init.ailang</code>),
-                <code>ServiceDaemon</code>, and the capability-enforced VFS (<code>FileTree</code>) use structured
-                state instead of scattered config soup, while <code>media_server</code> integrates directly with
-                PipeWire plus a direct ALSA path for low-latency audio.
-            </p>
-            <p style="color:#5d646d; font-size:0.92em; margin-bottom:0;">
-                <strong>Clean <code>.hpkg</code> Hygiene:</strong> Preserves BeOS desktop ergonomics and
-                self-contained <code>.hpkg</code> packaging without inheriting a sprawling Linux distro base.
-            </p>
-        </div>
     </div>
 
     <h2>Choosing the Right Fit</h2>
     <div class="card">
         <p style="color:#363c44;">
+            <strong>KansoOS</strong> is built for users who want stock Linux hardware support, ~10-second
+            POST-to-desktop boots, and PipeWire/ALSA audio paired with a tiny, capability-enforced AiLang
+            core, <code>.hpkg</code> hygiene, and zero Linux distro bloat.
+        </p>
+        <p style="color:#363c44;">
             <strong>Haiku</strong> is built for users who want the classic NewOS/BeOS kernel architecture preserved
             end-to-end on supported hardware.
         </p>
-        <p style="color:#363c44;">
+        <p style="color:#363c44; margin-bottom:0;">
             <strong>Vitruvian</strong> is built for users who want a Debian-backed system running Haiku&rsquo;s C++
             userland through custom Nexus kernel bridge modules.
-        </p>
-        <p style="color:#363c44; margin-bottom:0;">
-            <strong>KansoOS</strong> is built for users who want stock Linux hardware support and PipeWire/ALSA
-            audio paired with a stripped-down, capability-enforced AiLang core, <code>.hpkg</code> hygiene, and
-            zero distro bloat.
         </p>
     </div>
 </div>
