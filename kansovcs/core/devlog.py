@@ -14,8 +14,15 @@ import subprocess
 import tempfile
 from . import import_git
 
-DEFAULT_DATA_PATH = os.path.abspath(
+_REPO_DATA_PATH = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "data", "devlog_posts.json")
+)
+_OBJECTS_DATA_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "objects", "devlog_posts.json")
+)
+DEFAULT_DATA_PATH = os.environ.get(
+    "KANSOVCS_DEVLOG_PATH",
+    _OBJECTS_DATA_PATH if os.path.isdir(os.path.dirname(_OBJECTS_DATA_PATH)) else _REPO_DATA_PATH,
 )
 
 GITHUB_SOURCES = [
