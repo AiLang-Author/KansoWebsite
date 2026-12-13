@@ -245,10 +245,10 @@
     <section class="beos-win">
         <div class="beos-tab">Media &amp; Demonstrations</div>
         <div class="beos-body">
-            <div class="grid-3">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
                 <div class="media-slot" style="padding:10px; text-align:left;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>Desktop &amp; Boot Demo</strong>
+                        <strong>Boot Demo</strong>
                         <span style="font-size:0.8em; color:var(--ink-muted);">MP4</span>
                     </div>
                     <video controls preload="metadata" playsinline style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
@@ -256,13 +256,32 @@
                         Your browser does not support HTML5 video.
                     </video>
                 </div>
-                <div class="media-slot">
-                    <strong>Package &amp; Ports Workflow</strong><br>
-                    <span style="font-size:0.85em;">Drop <code>static/media/screenshot-ports.png</code></span>
+                <div class="media-slot" style="padding:10px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong>Boot Splash</strong>
+                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
+                    </div>
+                    <a href="/static/media/bootsplash.png" target="_blank" rel="noopener">
+                        <img src="/static/media/bootsplash.png" alt="KansoOS Boot Splash" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                    </a>
                 </div>
-                <div class="media-slot">
-                    <strong>Developer Toolchain</strong><br>
-                    <span style="font-size:0.85em;">Drop <code>static/media/screenshot-dev.png</code></span>
+                <div class="media-slot" style="padding:10px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong>Login Screen</strong>
+                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
+                    </div>
+                    <a href="/static/media/login.png" target="_blank" rel="noopener">
+                        <img src="/static/media/login.png" alt="KansoOS Login Screen" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                    </a>
+                </div>
+                <div class="media-slot" style="padding:10px; text-align:left;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong>KansoOS Desktop</strong>
+                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
+                    </div>
+                    <a href="/static/media/desktop.png" target="_blank" rel="noopener">
+                        <img src="/static/media/desktop.png" alt="KansoOS Desktop" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                    </a>
                 </div>
             </div>
         </div>
