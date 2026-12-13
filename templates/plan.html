@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Plan &amp; Status — KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .plan-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 24px 28px;
+        margin-bottom: 22px;
+    }
+    .plan-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+    .plan-stat {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 3px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 12px 14px;
+        text-align: center;
+    }
+    .plan-stat-val {
+        font-size: 1.35em;
+        font-weight: 800;
+        color: #1c5ca8;
+    }
+    .plan-stat-lbl {
+        font-size: 0.8em;
+        color: #5d646d;
+        margin-top: 2px;
+    }
+    .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .plan-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 18px 20px;
+    }
+    .plan-card.gold {
+        border-left-color: #d1a300;
+    }
+    .pill {
+        display: inline-block;
+        font-size: 0.72em;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        vertical-align: middle;
+        margin-left: 6px;
+    }
+    .pill-done { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
+    .pill-wip { background: #fff4d6; color: #8a5a00; border: 1px solid #e2b93b; }
+    .pill-later { background: #eef1f5; color: #4a5360; border: 1px solid #c5cbd3; }
+    .plan-list {
+        margin: 8px 0 0 0;
+        padding-left: 18px;
+        color: #363c44;
+        font-size: 0.92em;
+    }
+    .plan-list li {
+        margin-bottom: 6px;
+    }
+    .plan-table-wrap {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 4px;
+        padding: 16px;
+        overflow-x: auto;
+        margin-bottom: 22px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="plan-hero">
+        <h1 style="margin:0 0 8px 0;">Master Plan &amp; Current Status</h1>
+        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.03em; max-width:900px;">
+            KansoOS boots on real bare-metal <strong>x86_64</strong> hardware and runs a full desktop with
+            DRM/KMS graphics, PipeWire/ALSA audio, multi-user login sessions, Firefox with WebGL/HD YouTube,
+            and 46 ported applications. Below is where the system stands today and what is actively in flight.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:0.88em; color:#5d646d;">
+            <span><strong>Updated:</strong> 2026-12-12</span>
+            <span>&middot;</span>
+            <a href="https://github.com/AiLang-Author/Kanso-Operating-System/blob/main/docs/plan/MASTER_PLAN.md" target="_blank" rel="noopener">Full MASTER_PLAN.md on GitHub &rarr;</a>
+            <span>&middot;</span>
+            <a href="/repos">Browse KansoVCS</a>
+            <span>&middot;</span>
+            <a href="/forum">Discuss in Forum</a>
+        </div>
+    </section>
+
+    <div class="plan-stats">
+        <div class="plan-stat">
+            <div class="plan-stat-val">~10s</div>
+            <div class="plan-stat-lbl">Bare-metal boot (post-POST)</div>
+        </div>
+        <div class="plan-stat">
+            <div class="plan-stat-val">~250 MB</div>
+            <div class="plan-stat-lbl">Base OS + desktop RAM</div>
+        </div>
+        <div class="plan-stat">
+            <div class="plan-stat-val">15 / 8</div>
+            <div class="plan-stat-lbl">Kits &amp; system servers</div>
+        </div>
+        <div class="plan-stat">
+            <div class="plan-stat-val">46 + 19</div>
+            <div class="plan-stat-lbl">Ported apps &amp; pref panels</div>
+        </div>
+    </div>
+
+    <div class="plan-grid">
+        <div class="plan-card">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                What Works Today
+                <span class="pill pill-done">Live</span>
+            </h2>
+            <ul class="plan-list">
+                <li><strong>Boot &amp; Init:</strong> Native PID 1 init with BootSplash, LoginScreen, Sessions, AccountGate, DeviceBroker, and ServiceDaemon.</li>
+                <li><strong>Graphics &amp; Input:</strong> DRM/KMS scanout (fbdev fallback), <code>app_server</code> (~65 MB), and direct <code>evdev</code> via <code>input_server</code>.</li>
+                <li><strong>IPC &amp; Shared Memory:</strong> <code>eventfd</code> + <code>epoll</code> + shared rings and <code>memfd_create</code> + <code>mmap</code> in <code>libkanso</code>.</li>
+                <li><strong>Audio &amp; Browser:</strong> PipeWire + ALSA via <code>media_server</code>; Firefox/Iceweasel with WebGL and HD YouTube.</li>
+                <li><strong>Capability VFS:</strong> PostgreSQL-backed transactional metadata, attributes, indexes, capabilities, and file-tree exports.</li>
+            </ul>
+        </div>
+
+        <div class="plan-card gold">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                Active &amp; Upcoming Work
+                <span class="pill pill-wip">In Flight</span>
+            </h2>
+            <ul class="plan-list">
+                <li><strong>GUI &amp; Multi-User Polish:</strong> Multi-session switching and per-user session hardening on bare-metal hardware.</li>
+                <li><strong>Triple-Armor Encryption:</strong> Boot seed key + disk/filesystem + selective <code>pgcrypto</code> VFS (<a href="/security">target: Jan 1, 2027</a>).</li>
+                <li><strong>VFS Phase 2/3:</strong> Row-level security (RLS), file-tree exports, VFS package activation, and live <code>LISTEN/NOTIFY</code> queries.</li>
+                <li><strong>Live ISO &amp; Installer:</strong> Bootable ISO release (<a href="/downloads">/downloads</a>) and automated Linux disk/<code>ext4</code> installer utilities.</li>
+                <li><strong>Apps &amp; Networking:</strong> <code>MailHound</code>, <code>KansoPorts</code> pruning/recipes, and completing <code>libnetapi</code>.</li>
+            </ul>
+        </div>
+
+        <div class="plan-card">
+            <h2 style="margin-top:0; font-size:1.15em;">
+                Where Contributors Can Help
+                <span class="pill pill-done">Open</span>
+            </h2>
+            <ul class="plan-list">
+                <li><strong>Legacy Compat Cleanup:</strong> Converting ~1,000 remaining compat call sites across kits/servers to direct <code>libkanso</code> Linux primitives (each kit/server can be converted independently).</li>
+                <li><strong>Port Recipes:</strong> Adding, testing, and pruning recipes in <strong>Kanso-Ports</strong>.</li>
+                <li><strong>Bare-Metal Testing:</strong> Booting on diverse x86_64 GPUs/laptops and posting logs in <a href="/forum">Help &amp; Crash Logs</a>.</li>
+                <li><strong>Native Utilities:</strong> Lightweight desktop tools (e.g. native screen capture/clipper, preferences, app ports).</li>
+            </ul>
+            <p style="font-size:0.84em; color:#5d646d; margin:12px 0 0 0;">
+                <strong>Deferred to post-v1:</strong> ARM64 port <span class="pill pill-later">Post-v1</span>
+            </p>
+        </div>
+    </div>
+
+    <h2>Completed Milestones &amp; Remaining Compat Cleanup</h2>
+    <div class="plan-table-wrap">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Area</th>
+                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Status</th>
+                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M0 &ndash; M4:</strong> Bootstrap, <code>libkanso</code>, IPC Rings, Shared Memory</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-done">Done</span></td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">CMake + Buildroot rootfs, <code>libroot</code> replaced, <code>BLooper</code>/<code>BMessage</code>/<code>BBitmap</code> working.</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M6 &ndash; M9:</strong> DRM/KMS, Input, Desktop Shell, Native PID 1 Init</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-done">Done</span></td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">Tracker, Deskbar, Terminal, LoginScreen, Sessions, AccountGate, and BootSplash running.</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M5 / M10:</strong> Direct Port/Wait Cleanup, <code>libnetapi</code>, Live Queries</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-wip">In Progress</span></td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">Compat layer runs the desktop today; ~1,000 legacy calls (<code>_kern_*</code>, ports, sems, threads, areas) being retired incrementally.</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px;"><strong>VFS Phase 2/3 &amp; Triple-Armor Encryption</strong></td>
+                    <td style="padding:8px;"><span class="pill pill-wip">Active</span></td>
+                    <td style="padding:8px;">Capability VFS landed; RLS, package activation, and layered encryption targeting <strong>Jan 1, 2027</strong>.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

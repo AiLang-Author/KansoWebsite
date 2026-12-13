@@ -862,6 +862,12 @@ def security_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "security.html", {"user": user})
 
 
+@app.get("/plan", response_class=HTMLResponse)
+def plan_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    return templates.TemplateResponse(request, "plan.html", {"user": user})
+
+
 def _human_size(num_bytes: int) -> str:
     for unit in ("B", "KB", "MB", "GB"):
         if num_bytes < 1024.0 or unit == "GB":
