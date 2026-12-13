@@ -15,7 +15,7 @@ import subprocess
 from typing import Optional
 
 from fastapi import FastAPI, Request, HTTPException, Depends, Form, File, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import HTTPException as FastAPIHTTPException
 import asyncio
@@ -873,6 +873,38 @@ def security_page(request: Request, conn=Depends(get_db)):
 def plan_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
     return templates.TemplateResponse(request, "plan.html", {"user": user})
+
+
+@app.get("/google537c69a914eb0fe7.html", response_class=HTMLResponse)
+def google_site_verification():
+    return HTMLResponse("google-site-verification: google537c69a914eb0fe7.html")
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots_txt():
+    return PlainTextResponse(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /zeus\n"
+        "Disallow: /api/\n"
+        "Sitemap: https://kansoos.com/sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    paths = [
+        "/", "/downloads", "/about", "/security", "/windows",
+        "/compare", "/plan", "/blog", "/forum", "/repos",
+    ]
+    urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
 
 
 @app.get("/blog", response_class=HTMLResponse)
