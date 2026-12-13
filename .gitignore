@@ -40,3 +40,9 @@ olympuscodereview.md
 /patch *.0
 /patch sql *.sql
 /materialize.py
+
+# Large release artifacts (synced via deploy/push_to_vps.sh, not git)
+static/downloads/*.img
+static/downloads/*.img.*
+static/downloads/*.iso
+static/downloads/*.iso.*

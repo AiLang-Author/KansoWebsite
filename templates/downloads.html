@@ -94,7 +94,7 @@
                 {% endif %}
             </div>
             <div class="dl-actions">
-                <a href="{{ img.url }}" class="btn btn-primary" download>Download ISO &darr;</a>
+                <a href="{{ img.url }}" class="btn btn-primary" download>Download Image &darr;</a>
                 {% if img.torrent_url %}
                 <a href="{{ img.torrent_url }}" class="btn btn-gold" download>Download .torrent</a>
                 {% endif %}
@@ -152,15 +152,17 @@
                     <div class="dl-meta" style="margin-bottom:0;">qemu-system-x86_64 -enable-kvm -m 2048 -cdrom kansoos-live.iso -boot d</div>
                 </div>
                 <div>
-                    <h3 style="margin-top:0; font-size:1.02em;">Write to USB (Linux)</h3>
-                    <div class="dl-meta" style="margin-bottom:0;">sudo dd if=kansoos-live.iso of=/dev/sdX bs=4M status=progress oflag=sync</div>
+                    <h3 style="margin-top:0; font-size:1.02em;">Write USB Image (Linux)</h3>
+                    <div class="dl-meta" style="margin-bottom:0;">xzcat kanso-usb.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress</div>
                 </div>
             </div>
             <p style="color:#5d646d; font-size:0.88em; margin:14px 0 0 0;">
-                <strong>Note on disk installation:</strong> KansoOS uses resizable <code>ext4</code> images.
-                Automated disk partitioning and guided installer integration (using standard Linux disk
-                utilities) are currently in development; early builds focus on live ISO booting and manual
-                deployment.
+                <strong>First boot &amp; notes:</strong> Check your target device with <code>lsblk</code> before
+                running <code>dd</code> (do not overwrite your main OS disk). First boot starts from the
+                factory <code>admin</code> / <code>password</code> login and prompts you to set a new admin
+                password. Deskbar starts at the top (drag it down once if you prefer bottom placement).
+                Automated disk partitioning and guided installer integration (resizable <code>ext4</code>) are
+                currently in development.
             </p>
         </div>
     </div>
