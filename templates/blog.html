@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Week in Review — KansoOS Devlog{% endblock %}
+
+{% block extra_css %}
+<style>
+    .devlog-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 22px 26px;
+        margin-bottom: 20px;
+    }
+    .devlog-post {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    .devlog-meta {
+        font-size: 0.84em;
+        color: #5d646d;
+        margin-bottom: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .devlog-area {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #ecece6;
+    }
+    .devlog-area ul {
+        margin: 6px 0 0 0;
+        padding-left: 20px;
+        font-size: 0.91em;
+        color: #363c44;
+    }
+    .devlog-area li {
+        margin-bottom: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="devlog-hero">
+        <h1 style="margin:0 0 8px 0;">Week in Review &mdash; KansoOS Devlog</h1>
+        <p style="color:#363c44; margin:0; font-size:1.02em; max-width:860px;">
+            Automated weekly dispatches straight from the commit logs across <strong>KansoOS</strong>,
+            <strong>Kanso-Ports</strong>, and <strong>KansoVCS</strong>. Slightly irreverent, occasionally
+            self-deprecating, and backed by actual git history.
+        </p>
+    </section>
+
+    {% if posts %}
+        {% for post in posts %}
+        <article class="devlog-post">
+            <div class="beos-tab">{{ post.title }}</div>
+            <div class="beos-body">
+                <div class="devlog-meta">
+                    <span><strong>{{ post.date_range }}</strong></span>
+                    <span>&middot;</span>
+                    <span>{{ post.total_commits }} commits</span>
+                    {% if post.repo_counts %}
+                        <span>&middot;</span>
+                        <span>
+                            {% for rname, rcount in post.repo_counts.items() %}
+                                {{ rname }}: {{ rcount }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </span>
+                    {% endif %}
+                    <span>&middot;</span>
+                    <span>Updated {{ post.generated_at }}</span>
+                </div>
+
+                <p style="color:#16191d; margin:0 0 10px 0;">{{ post.intro }}</p>
+
+                {% for h in post.highlights %}
+                <div class="devlog-area">
+                    <strong>{{ h.area }}</strong>
+                    {% if h.count %}
+                        <span style="font-size:0.82em; color:#5d646d;">({{ h.count }} commit{{ '' if h.count == 1 else 's' }})</span>
+                    {% endif %}
+                    <ul>
+                        {% for item in h['items'] %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+
+                {% if post.closing %}
+                <p style="color:#5d646d; font-size:0.9em; margin:14px 0 0 0; padding-top:10px; border-top:1px solid #ecece6;">
+                    {{ post.closing }}
+                </p>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="beos-win">
+            <div class="beos-tab">No Dispatches Yet</div>
+            <div class="beos-body">
+                <p style="margin:0; color:#5d646d;">
+                    The first automated Week in Review dispatch hasn&rsquo;t been generated yet.
+                </p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

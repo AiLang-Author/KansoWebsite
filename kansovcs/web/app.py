@@ -820,6 +820,7 @@ def index(request: Request, conn=Depends(get_db)):
     """)
     recent_threads = []
     recent_builds = []
+    latest_devlog = None
     try:
         from ..core import forum as fm_core
         recent_threads = fm_core.list_threads(conn, limit=5)
@@ -830,11 +831,17 @@ def index(request: Request, conn=Depends(get_db)):
         recent_builds = bm_core.list_jobs(conn, user=user, limit=5)
     except Exception:
         pass
+    try:
+        from ..core import devlog as devlog_core
+        latest_devlog = devlog_core.latest_post()
+    except Exception:
+        pass
     return templates.TemplateResponse(request, "landing.html", {
         "user": user,
         "public_repos": public_repos,
         "recent_threads": recent_threads,
         "recent_builds": recent_builds,
+        "latest_devlog": latest_devlog,
     })
 
 
@@ -866,6 +873,15 @@ def security_page(request: Request, conn=Depends(get_db)):
 def plan_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
     return templates.TemplateResponse(request, "plan.html", {"user": user})
+
+
+@app.get("/blog", response_class=HTMLResponse)
+@app.get("/devlog", response_class=HTMLResponse)
+def blog_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    from ..core import devlog as devlog_core
+    posts = devlog_core.load_posts()
+    return templates.TemplateResponse(request, "blog.html", {"user": user, "posts": posts})
 
 
 def _human_size(num_bytes: int) -> str:

@@ -146,18 +146,38 @@
         </div>
     </section>
 
-    <section class="metrics-strip">
-        <div class="metric-card">
-            <div class="metric-val">~10s</div>
-            <div class="metric-lbl">Measured boot</div>
+    <section class="beos-win">
+        <div class="beos-tab">
+            {% if latest_devlog %}{{ latest_devlog.title }}{% else %}Week in Review{% endif %}
         </div>
-        <div class="metric-card">
-            <div class="metric-val">0</div>
-            <div class="metric-lbl">Telemetry</div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-val">Native</div>
-            <div class="metric-lbl">Core execution</div>
+        <div class="beos-body">
+            {% if latest_devlog %}
+                <div class="row-between" style="margin-bottom:8px;">
+                    <span style="font-size:0.84em; color:#5d646d;">
+                        <strong>{{ latest_devlog.date_range }}</strong> &middot; {{ latest_devlog.total_commits }} commits across
+                        {% for rname, rcount in latest_devlog.repo_counts.items() %}{{ rname }} ({{ rcount }}){% if not loop.last %}, {% endif %}{% endfor %}
+                    </span>
+                    <a href="/blog" style="font-size:0.84em;">Read all devlogs &rarr;</a>
+                </div>
+                <p style="margin:0 0 10px 0; color:#16191d;">{{ latest_devlog.intro }}</p>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+                    {% for h in latest_devlog.highlights[:3] %}
+                    <div style="background:#f8f8f5; border:1px solid #e2e2da; border-left:3px solid #1c5ca8; border-radius:3px; padding:8px 10px;">
+                        <div style="font-size:0.85em; font-weight:700; margin-bottom:4px;">{{ h.area }}</div>
+                        <ul style="margin:0; padding-left:16px; font-size:0.82em; color:#363c44;">
+                            {% for item in h['items'][:2] %}
+                                <li style="margin-bottom:2px;">{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="row-between">
+                    <span style="color:#5d646d;">Weekly devlog dispatches appear here after the next automated sync.</span>
+                    <a href="/blog" style="font-size:0.84em;">Open Devlog &rarr;</a>
+                </div>
+            {% endif %}
         </div>
     </section>
 

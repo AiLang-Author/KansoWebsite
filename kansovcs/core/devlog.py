@@ -1,0 +1,261 @@
+"""Automated weekly devlog ("Week in Review") generator for KansoOS.
+
+Collects real commit activity from the past 7 days across KansoOS, Kanso-Ports,
+and KansoVCS, groups changes by subsystem, and renders an irreverent,
+self-deprecating, informative weekly summary into data/devlog_posts.json.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from . import import_git
+
+DEFAULT_DATA_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data", "devlog_posts.json")
+)
+
+GITHUB_SOURCES = [
+    ("KansoOS", "https://github.com/AiLang-Author/Kanso-Operating-System.git", "main"),
+    ("Kanso-Ports", "https://github.com/AiLang-Author/Kanso-Ports.git", "master"),
+]
+
+_INTROS = [
+    (
+        "Another seven days of convincing an x86_64 CPU to run a BeOS-inspired desktop without "
+        "inviting systemd, Electron, or a telemetry circus to the party. Against all statistical odds, "
+        "{total} commits landed across {repos_active} repos and the boot time is somehow still ~10 seconds."
+    ),
+    (
+        "Weekly proof that one stubborn developer plus a few caffeinated bots can move {total} commits "
+        "in seven days without writing a single YAML pipeline the size of a phone book. "
+        "Some things got faster, a few bugs were politely shown the door, and nothing caught fire (permanently)."
+    ),
+    (
+        "Welcome back to the KansoOS weekly wrap-up: {total} commits shipped across {repos_active} "
+        "repositories while we continue pretending maintaining an entire OS is a normal weekend hobby."
+    ),
+]
+
+_TITLES = [
+    "Still Booting, Mostly on Purpose",
+    "Less Bloat, Slightly Fewer Bugs",
+    "Powered by Spite and Direct Syscalls",
+    "Zero Telemetry, Non-Zero Progress",
+]
+
+_BUCKET_RULES = [
+    ("Boot, Kernel & Init", ("boot", "splash", "init", "kernel", "drm", "kms", "fbdev", "evdev", "login", "session", "account")),
+    ("Desktop, UI & Apps", ("desktop", "app_server", "deskbar", "tracker", "firefox", "webgl", "youtube", "gui", "ui", "theme", "screenshot")),
+    ("VFS, Security & IPC", ("vfs", "capab", "encrypt", "pgcrypto", "port", "ipc", "epoll", "futex", "memfd", "sandbox", "passwd")),
+    ("Ports & Packages", ("port", "hpkg", "recipe", "package", "wget", "mailhound", "netapi")),
+    ("Website & KansoVCS", ("website", "kansovcs", "forum", "sync", "download", "plan", "blog", "devlog", "policy", "standard", "readme")),
+]
+
+
+def _classify(subject: str) -> str:
+    low = subject.lower()
+    for label, keywords in _BUCKET_RULES:
+        if any(k in low for k in keywords):
+            return label
+    return "Core Plumbing & Cleanup"
+
+
+def _fetch_recent_github_commits(url: str, branch: str, days: int = 7) -> list[dict]:
+    tmpdir = tempfile.mkdtemp(prefix="kansovcs-devlog-")
+    try:
+        subprocess.run(
+            [
+                import_git.GIT_BIN,
+                *import_git.GIT_SAFE_ARGS,
+                "clone",
+                "--depth=60",
+                "--single-branch",
+                "--branch",
+                branch,
+                "--quiet",
+                "--",
+                url,
+                tmpdir,
+            ],
+            check=True,
+            env=import_git.GIT_ENV,
+            timeout=120,
+            capture_output=True,
+        )
+        out = subprocess.check_output(
+            [
+                import_git.GIT_BIN,
+                *import_git.GIT_SAFE_ARGS,
+                "-C",
+                tmpdir,
+                "log",
+                f"--since={days} days ago",
+                "--no-merges",
+                "--pretty=format:%h\t%s",
+            ],
+            env=import_git.GIT_ENV,
+            timeout=30,
+            text=True,
+        )
+        items = []
+        for line in out.splitlines():
+            if "\t" not in line:
+                continue
+            sha, subj = line.split("\t", 1)
+            subj = subj.strip()
+            if subj:
+                items.append({"sha": sha.strip(), "subject": subj})
+        return items
+    except Exception:
+        return []
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+
+def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
+    if not os.path.isdir(os.path.join(repo_dir, ".git")):
+        return []
+    try:
+        out = subprocess.check_output(
+            [
+                import_git.GIT_BIN,
+                *import_git.GIT_SAFE_ARGS,
+                "-C",
+                repo_dir,
+                "log",
+                f"--since={days} days ago",
+                "--no-merges",
+                "--pretty=format:%h\t%s",
+            ],
+            env=import_git.GIT_ENV,
+            timeout=15,
+            text=True,
+        )
+        items = []
+        for line in out.splitlines():
+            if "\t" not in line:
+                continue
+            sha, subj = line.split("\t", 1)
+            subj = subj.strip()
+            if subj:
+                items.append({"sha": sha.strip(), "subject": subj})
+        return items
+    except Exception:
+        return []
+
+
+def load_posts(path: str = DEFAULT_DATA_PATH) -> list[dict]:
+    if not os.path.isfile(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def latest_post(path: str = DEFAULT_DATA_PATH) -> dict | None:
+    posts = load_posts(path)
+    return posts[0] if posts else None
+
+
+def generate_and_save(
+    conn=None,
+    *,
+    path: str = DEFAULT_DATA_PATH,
+    local_vcs_dir: str | None = None,
+    days: int = 7,
+) -> dict:
+    now = dt.datetime.now(dt.timezone.utc)
+    week_start = now - dt.timedelta(days=days)
+    iso_year, iso_week, _ = now.isocalendar()
+    week_key = f"{iso_year}-W{iso_week:02d}"
+    date_range = f"{week_start.strftime('%b %d')} – {now.strftime('%b %d, %Y')}"
+
+    by_repo: dict[str, list[dict]] = {}
+    for name, url, branch in GITHUB_SOURCES:
+        by_repo[name] = _fetch_recent_github_commits(url, branch, days=days)
+
+    vcs_dir = local_vcs_dir or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    vcs_commits = _fetch_local_git_commits(vcs_dir, days=days)
+    if vcs_commits:
+        by_repo["KansoVCS & Website"] = vcs_commits
+
+    total = sum(len(v) for v in by_repo.values())
+    repos_active = sum(1 for v in by_repo.values() if v)
+
+    buckets: dict[str, list[str]] = {}
+    for repo_name, commits in by_repo.items():
+        for c in commits:
+            bucket = _classify(c["subject"])
+            entry = f"[{repo_name}] {c['subject']} ({c['sha']})"
+            buckets.setdefault(bucket, []).append(entry)
+
+    highlights = []
+    for bucket, entries in buckets.items():
+        highlights.append({
+            "area": bucket,
+            "count": len(entries),
+            "items": entries[:5],
+        })
+
+    if not highlights:
+        highlights.append({
+            "area": "Quiet Week in the Engine Room",
+            "count": 0,
+            "items": [
+                "Either everyone touched grass, or we spent the week staring at a single pointer bug until it blinked first."
+            ],
+        })
+
+    idx = iso_week % len(_INTROS)
+    intro = _INTROS[idx].format(
+        total=total,
+        repos_active=max(repos_active, 1),
+    )
+
+    repo_counts = {k: len(v) for k, v in by_repo.items() if v}
+    forum_threads = 0
+    if conn is not None:
+        try:
+            row = conn.cursor()
+            row.execute("SELECT COUNT(*) FROM forum_threads WHERE created_at >= NOW() - INTERVAL '7 days'")
+            forum_threads = int(row.fetchone()[0])
+            row.close()
+        except Exception:
+            forum_threads = 0
+
+    title = f"Week {iso_week} in Review: {_TITLES[iso_week % len(_TITLES)]}"
+    closing = (
+        "Next up on the chalkboard: GUI polish, automated disk/ext4 installer plumbing, "
+        "the Triple-Armor encryption stack (targeting Jan 1, 2027), and shrinking the remaining "
+        "legacy compat call sites one stubborn file at a time."
+    )
+
+    post = {
+        "week_key": week_key,
+        "title": title,
+        "date_range": date_range,
+        "generated_at": now.strftime("%Y-%m-%d %H:%M UTC"),
+        "total_commits": total,
+        "repo_counts": repo_counts,
+        "forum_threads": forum_threads,
+        "intro": intro,
+        "highlights": highlights,
+        "closing": closing,
+    }
+
+    posts = [p for p in load_posts(path) if p.get("week_key") != week_key]
+    posts.insert(0, post)
+    posts = posts[:26]
+
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(posts, f, indent=2)
+
+    return post
