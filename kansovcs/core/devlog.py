@@ -175,7 +175,7 @@ def generate_and_save(
     week_start = now - dt.timedelta(days=days)
     iso_year, iso_week, _ = now.isocalendar()
     week_key = f"{iso_year}-W{iso_week:02d}"
-    date_range = f"{week_start.strftime('%b %d')} – {now.strftime('%b %d, %Y')}"
+    date_range = f"{week_start.strftime('%b %d')} - {now.strftime('%b %d, %Y')}"
 
     by_repo: dict[str, list[dict]] = {}
     for name, url, branch in GITHUB_SOURCES:
