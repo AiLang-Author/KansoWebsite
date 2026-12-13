@@ -87,5 +87,43 @@
             {% endif %}
         </div>
     {% endif %}
+
+    <section class="card" style="margin-top:24px; border-left:4px solid #1c5ca8;">
+        <div class="card-header" style="margin-bottom:8px;">
+            <span class="card-title">Code Hygiene Policy: Representation Stability</span>
+            <span class="badge" style="background:#fff4d6; color:#8a5a00; border:1px solid #e2b93b;">Engineering Standard</span>
+        </div>
+        <p style="color:#363c44; font-size:0.92em; margin:0 0 10px 0;">
+            <strong>Fundamental rule:</strong> Do not change a value&rsquo;s type, width, signedness, or numerical
+            representation without a demonstrable technical requirement. Select the representation for the complete
+            computational lifecycle of a value. <strong>Convert at boundaries. Compute in between.</strong>
+        </p>
+        <details>
+            <summary style="cursor:pointer; color:#1c5ca8; font-weight:600; font-size:0.9em;">Read full engineering requirements &amp; code review standard</summary>
+            <div style="margin-top:12px; font-size:0.9em; color:#363c44; border-top:1px solid #e6e6e0; padding-top:12px;">
+                <h3 style="margin:0 0 8px 0; font-size:1em;">Engineering Requirements</h3>
+                <ol style="margin:0 0 14px 0; padding-left:20px;">
+                    <li style="margin-bottom:6px;"><strong>Maintain consistent widths.</strong> Values representing the same logical quantity should retain the same width throughout a computational pipeline.</li>
+                    <li style="margin-bottom:6px;"><strong>Preserve signedness.</strong> Select signed or unsigned representations according to the semantics of the quantity, not incidental implementation conventions.</li>
+                    <li style="margin-bottom:6px;"><strong>Convert at boundaries.</strong> Narrowing and representation changes should occur at genuine architectural boundaries, including hardware registers, serialization formats, network protocols, and externally defined ABIs.</li>
+                    <li style="margin-bottom:6px;"><strong>Prefer native-width arithmetic.</strong> Where memory density is not a demonstrated requirement, favor representations appropriate to the target processor&rsquo;s native computational width.</li>
+                    <li style="margin-bottom:6px;"><strong>Avoid unnecessary floating-point conversion.</strong> Use integer or fixed-point arithmetic when the required range, resolution, and numerical behavior can be satisfied by those representations.</li>
+                    <li style="margin-bottom:6px;"><strong>Make information loss explicit.</strong> Every potentially lossy conversion must have defined overflow, truncation, saturation, or rounding behavior.</li>
+                    <li style="margin-bottom:6px;"><strong>Separate storage representation from computational representation.</strong> Compact storage does not require compact intermediate arithmetic. Decode once, compute consistently, and encode once.</li>
+                    <li style="margin-bottom:0;"><strong>Do not introduce casts merely to silence compiler diagnostics.</strong> Investigate and resolve the underlying representation mismatch.</li>
+                </ol>
+                <h3 style="margin:0 0 8px 0; font-size:1em;">Code Review Standard</h3>
+                <p style="margin:0 0 6px 0;">Every explicit representation change should answer three questions:</p>
+                <ul style="margin:0 0 12px 0; padding-left:20px;">
+                    <li>Why is this conversion necessary?</li>
+                    <li>Why must it occur here?</li>
+                    <li>What happens when the value exceeds the destination&rsquo;s representable range?</li>
+                </ul>
+                <p style="margin:0; color:#5d646d;">
+                    If these questions cannot be answered, the conversion should be removed or the surrounding representation reconsidered. Representation stability is a correctness, performance, and maintainability requirement.
+                </p>
+            </div>
+        </details>
+    </section>
 </div>
 {% endblock %}
