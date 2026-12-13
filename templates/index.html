@@ -125,5 +125,32 @@
             </div>
         </details>
     </section>
+
+    <section class="card" style="margin-top:16px; border-left:4px solid #d1a300;">
+        <div class="card-header" style="margin-bottom:8px;">
+            <span class="card-title">Kanso Engineering Standard: Code Style, Hygiene &amp; Computational Discipline</span>
+            <span class="badge" style="background:#e6f4ea; color:#166530; border:1px solid #74b887;">Core Policy</span>
+        </div>
+        <p style="color:#363c44; font-size:0.92em; margin:0 0 10px 0;">
+            <strong>Governing principle:</strong> Make the implementation as simple as the problem permits, without making the problem harder to understand.
+        </p>
+        <details>
+            <summary style="cursor:pointer; color:#1c5ca8; font-weight:600; font-size:0.9em;">Read all 12 engineering standard sections</summary>
+            <div style="margin-top:12px; font-size:0.9em; color:#363c44; border-top:1px solid #e6e6e0; padding-top:12px;">
+                <p><strong>1. Purpose:</strong> Code exists to solve problems and communicate solutions. It must be understandable, maintainable, auditable, and computationally efficient. The objective is maximum comprehension, not minimum character count.</p>
+                <p><strong>2. Formatting:</strong> Tabs vs. spaces is not an engineering concern. Keep formatting consistent within each file, use whitespace for comprehension, use explicit delimiters, avoid unrelated formatting churn in functional patches, and never sacrifice readability for arbitrary line-length limits.</p>
+                <p><strong>3. Control Flow:</strong> Flatten code wherever reasonably possible. Prefer early returns and guard clauses, avoid unnecessary <code>else</code> after unconditional returns, avoid deep nesting, separate independent operations, and keep termination conditions explicit.</p>
+                <p><strong>4. Functional Boundaries:</strong> Functions shall have clearly identifiable responsibilities, inputs, outputs, and side effects. Make dependencies explicit, avoid hidden global communication, avoid trivial wrapper/forwarding layers, prefer direct calls over needless indirect dispatch, and document ownership/lifetime.</p>
+                <p><strong>5. Top-Level Code &amp; State:</strong> Minimize or eliminate top-level executable code and mutable globals. Initialize and clean up subsystems explicitly, keep shared interfaces in headers, and avoid executable logic in headers unless required.</p>
+                <p><strong>6. Mathematics &amp; Numerical Expressions:</strong> Document mathematical operations, units, scaling factors, ranges, precision, and rounding/overflow behavior. Explicitly parenthesize expressions rather than relying on memorized precedence tables.</p>
+                <p><strong>7. Representation Stability:</strong> Do not change a value&rsquo;s type, width, signedness, or representation without a demonstrable technical requirement. <em>Convert at boundaries. Compute in between.</em></p>
+                <p><strong>8. No Code Golf:</strong> Use meaningful identifiers, avoid nested ternaries, chained assignments, or obscure constructs/macros. A longer, immediately understandable implementation beats a shorter puzzle.</p>
+                <p><strong>9. Abstraction Discipline:</strong> Every abstraction must solve an identifiable problem and remove more complexity than it introduces. Avoid speculative generalization, wrapper bloat, and unnecessary dependencies.</p>
+                <p><strong>10. Comments &amp; Documentation:</strong> Document what code cannot immediately show: math, architectural decisions, hardware behavior, invariants, ownership/lifetime, concurrency, and exceptions. Do not narrate obvious lines.</p>
+                <p><strong>11. Computational Discipline:</strong> Avoid unnecessary allocations, copies, conversions, redundant computation, polling where event-driven works, and permanent background services for occasional tasks.</p>
+                <p style="margin-bottom:0;"><strong>12. Code Review:</strong> Prioritize correctness, comprehension, clear functional boundaries, representation stability, resource ownership/safety, computational efficiency, maintainability, and architectural necessity.</p>
+            </div>
+        </details>
+    </section>
 </div>
 {% endblock %}
