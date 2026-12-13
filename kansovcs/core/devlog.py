@@ -155,6 +155,68 @@ def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
         return []
 
 
+ESSAYS = [
+    {
+        "slug": "reduction-is-an-engineering-achievement",
+        "title": "Reduction Is an Engineering Achievement (Why Working Isn't Finished)",
+        "date": "Dec 13, 2026",
+        "tag": "Engineering Philosophy",
+        "subtitle": "On reversing the burden of proof, surviving step two, and Kanso's Zero-Parts Rule.",
+        "sections": [
+            {
+                "heading": "Complexity Is Sometimes Necessary During Discovery",
+                "paragraphs": [
+                    "Building a complicated prototype isn't bad engineering. When you're exploring an unfamiliar problem, you often need extra scaffolding just to discover the real constraints and watch how the mechanisms interact.",
+                    "The mistake is treating that exploratory implementation as the finished solution. Most software stops at Step 2 and calls it production-ready—then repeats Step 2 for twenty years:",
+                ],
+                "bullets": [
+                    "01 Explore — Discover the problem, constraints, and possible mechanisms.",
+                    "02 Implement — Establish a working solution, even if initially complicated.",
+                    "03 Understand — Determine which components actually contribute to the result.",
+                    "04 Reduce — Remove parts, consolidate mechanisms, and eliminate incidental complexity.",
+                    "05 Validate — Prove that the simpler implementation preserves the required capabilities.",
+                ],
+            },
+            {
+                "heading": "Reverse the Burden of Proof",
+                "paragraphs": [
+                    "Instead of demanding that someone justify removing a component, demand that the component justify being retained. That turns into six explicit Kanso engineering rules:",
+                ],
+                "bullets": [
+                    "Assume every component is a potential candidate for elimination.",
+                    "Assume historical implementation decisions are revisable.",
+                    "Require complexity to demonstrate a measurable or functional benefit.",
+                    "Prefer eliminating a problem over implementing a mechanism to manage it.",
+                    "Never mistake development effort already spent for a reason to preserve something.",
+                    "Subject your own implementations to the exact same scrutiny as inherited code.",
+                ],
+            },
+            {
+                "heading": "The Space Pen, Not Minimalism for Show",
+                "paragraphs": [
+                    "The classic NASA pen vs. Soviet pencil story is actually better when you know the real history: pencils shed conductive graphite debris in zero gravity, so the privately developed pressurized pen really was the simplest complete solution once you evaluated the whole problem.",
+                    "That's what Kanso's Zero-Parts Rule is about. It isn't minimalism for aesthetic bragging rights—it's a presumption against unnecessary machinery:",
+                    "Complexity is permitted, but never presumed necessary. Every component must justify its continued existence. Exploration may introduce complexity; engineering must reduce it. A solution is not finished merely because it works.",
+                ],
+                "bullets": [],
+            },
+            {
+                "heading": "A Grounded Take From Inside the Codebase",
+                "paragraphs": [
+                    "Looking at the KansoOS and KansoVCS trees up close, the pattern isn't just a slogan—it's literally how the system got built. KansoOS didn't start pure: it used compat wrappers in libkanso so the desktop could boot and run first (Explore → Implement), then systematically audited and deleted Jam, libroot, launch_daemon, kernel add-ons, and hundreds of legacy wrappers once eventfd, memfd_create, futex, pidfd, xattr, and inotify proved they could carry the load (Understand → Reduce → Validate).",
+                    "Even on this website, our first GitHub sync script tried to mirror 31,605 commits of Kanso-Ports history onto a 2 GB VPS and promptly got OOM-killed. Replacing all that mirror machinery with a plain git ls-remote check plus a --depth=1 tip sync took it from 'killed at 3m30s' to '0.3s when up to date.' Throwing code away is underrated.",
+                ],
+                "bullets": [],
+            },
+        ],
+    },
+]
+
+
+def load_essays() -> list[dict]:
+    return list(ESSAYS)
+
+
 def load_posts(path: str = DEFAULT_DATA_PATH) -> list[dict]:
     if not os.path.isfile(path):
         return []

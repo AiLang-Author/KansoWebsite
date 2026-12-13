@@ -54,6 +54,38 @@
         </p>
     </section>
 
+    {% if essays %}
+        {% for essay in essays %}
+        <article class="devlog-post" id="{{ essay.slug }}" style="border-left:4px solid #1c5ca8;">
+            <div class="beos-tab">{{ essay.title }}</div>
+            <div class="beos-body">
+                <div class="devlog-meta">
+                    <span><strong>{{ essay.date }}</strong></span>
+                    <span>&middot;</span>
+                    <span style="color:#1c5ca8; font-weight:700;">{{ essay.tag }}</span>
+                    <span>&middot;</span>
+                    <span>{{ essay.subtitle }}</span>
+                </div>
+                {% for sec in essay.sections %}
+                <div class="devlog-area" {% if loop.first %}style="margin-top:4px; padding-top:0; border-top:none;"{% endif %}>
+                    <h3 style="margin:0 0 6px 0; font-size:1.03em; color:#16191d;">{{ sec.heading }}</h3>
+                    {% for p in sec.paragraphs %}
+                        <p style="color:#363c44; margin:0 0 8px 0;">{{ p }}</p>
+                    {% endfor %}
+                    {% if sec.bullets %}
+                    <ul>
+                        {% for b in sec.bullets %}
+                            <li>{{ b }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </article>
+        {% endfor %}
+    {% endif %}
+
     {% if posts %}
         {% for post in posts %}
         <article class="devlog-post">

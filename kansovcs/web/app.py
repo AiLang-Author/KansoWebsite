@@ -881,7 +881,8 @@ def blog_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
     from ..core import devlog as devlog_core
     posts = devlog_core.load_posts()
-    return templates.TemplateResponse(request, "blog.html", {"user": user, "posts": posts})
+    essays = devlog_core.load_essays()
+    return templates.TemplateResponse(request, "blog.html", {"user": user, "posts": posts, "essays": essays})
 
 
 def _human_size(num_bytes: int) -> str:
