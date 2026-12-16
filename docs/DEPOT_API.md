@@ -2,7 +2,7 @@
 
 Base URL: `https://kansoos.com`
 
-A lightweight, stateless JSON API for `.hpkg` package discovery, OS version compatibility checking, and direct binary downloads. Designed so the server can stay simple Python/FastAPI now and be rewritten in C later without changing client code.
+A lightweight, stateless JSON API for `.kpac` package discovery, OS version compatibility checking, and direct binary downloads. Designed so the server can stay simple Python/FastAPI now and be rewritten in C later without changing client code.
 
 ---
 
@@ -71,12 +71,12 @@ When `category` and `q` are omitted, sending `If-None-Match: <catalog_etag>` ret
       "category": "Network",
       "summary": "GNU command-line file retriever",
       "description": "",
-      "filename": "wget-1.24.5-1-x86_64.hpkg",
+      "filename": "wget-1.24.5-1-x86_64.kpac",
       "size_bytes": 542100,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "depends": ["glibc", "openssl"],
       "signature": "",
-      "download_url": "/depot/files/1.0.0/x86_64/wget-1.24.5-1-x86_64.hpkg",
+      "download_url": "/depot/files/1.0.0/x86_64/wget-1.24.5-1-x86_64.kpac",
       "updated_at": "2026-12-15T19:45:00+00:00"
     }
   ]
@@ -101,14 +101,14 @@ GET /api/depot/v1/packages/{name}?os_version=1.0.0&arch=x86_64
 GET /depot/files/{os_version}/{arch}/{filename}
 ```
 
-- Streams the raw `.hpkg` file with `application/octet-stream` and `Accept-Ranges: bytes`.
+- Streams the raw `.kpac` file with `application/octet-stream` and `Accept-Ranges: bytes`.
 - Clients should always verify `sha256` after downloading.
 
 ---
 
 ## 5. Publishing Packages on the Server
 
-1. Place `.hpkg` files (and optional `<file>.hpkg.json` sidecar metadata) in:
+1. Place `.kpac` files (and optional `<file>.kpac.json` sidecar metadata) in:
    `static/depot/<os_version>/<arch>/`
 2. Sync to VPS: `bash deploy/push_to_vps.sh root@66.29.130.162`
 3. Index into PostgreSQL:

@@ -1,4 +1,4 @@
-"""Index .hpkg packages in static/depot/<os_version>/<arch>/ into PostgreSQL."""
+"""Index .kpac packages in static/depot/<os_version>/<arch>/ into PostgreSQL."""
 from __future__ import annotations
 
 import argparse
@@ -8,14 +8,14 @@ import os
 import re
 from kansovcs.core import db, depot
 
-_HPKG_NAME_RE = re.compile(r"^(.+?)-([0-9][A-Za-z0-9.+~_-]*?)(?:-(x86_64|x86|any|source))?\.hpkg$")
+_KPAC_NAME_RE = re.compile(r"^(.+?)-([0-9][A-Za-z0-9.+~_-]*?)(?:-(x86_64|x86|any|source))?\.kpac$")
 
 
 def _parse_filename(fname: str) -> tuple[str, str]:
-    m = _HPKG_NAME_RE.match(fname)
+    m = _KPAC_NAME_RE.match(fname)
     if m:
         return m.group(1), m.group(2)
-    stem = fname[:-5] if fname.endswith(".hpkg") else fname
+    stem = fname[:-5] if fname.endswith(".kpac") else fname
     return stem, "0.0.0"
 
 
@@ -33,7 +33,7 @@ def _sha256_file(path: str) -> tuple[str, int]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Scan .hpkg files into Kanso Depot DB.")
+    ap = argparse.ArgumentParser(description="Scan .kpac files into Kanso Depot DB.")
     ap.add_argument("--os-version", default="1.0.0")
     ap.add_argument("--arch", default="x86_64")
     ap.add_argument("--dir", default="", help="Override package directory")
@@ -55,7 +55,7 @@ def main() -> int:
             (args.os_version,),
         )
         for fname in sorted(os.listdir(pkg_dir)):
-            if not fname.endswith(".hpkg"):
+            if not fname.endswith(".kpac"):
                 continue
             full_path = os.path.join(pkg_dir, fname)
             if not os.path.isfile(full_path):

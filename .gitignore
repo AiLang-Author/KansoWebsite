@@ -48,3 +48,5 @@ static/downloads/*.iso
 static/downloads/*.iso.*
 static/depot/*.hpkg
 static/depot/**/*.hpkg
+static/depot/*.kpac
+static/depot/**/*.kpac
