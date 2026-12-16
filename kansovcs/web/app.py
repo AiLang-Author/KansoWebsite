@@ -15,7 +15,7 @@ import subprocess
 from typing import Optional
 
 from fastapi import FastAPI, Request, HTTPException, Depends, Form, File, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import HTTPException as FastAPIHTTPException
 import asyncio
@@ -894,7 +894,7 @@ def robots_txt():
 @app.get("/sitemap.xml")
 def sitemap_xml():
     paths = [
-        "/", "/downloads", "/about", "/security", "/windows",
+        "/", "/downloads", "/depot", "/about", "/security", "/windows",
         "/compare", "/plan", "/blog", "/forum", "/repos",
     ]
     urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
@@ -905,6 +905,95 @@ def sitemap_xml():
         "</urlset>\n"
     )
     return Response(content=xml, media_type="application/xml")
+
+
+# ---------------------------------------------------------------------------
+# Kanso Depot (App Store UI + JSON REST API v1)
+# ---------------------------------------------------------------------------
+
+@app.get("/depot", response_class=HTMLResponse)
+def depot_page(
+    request: Request,
+    os_version: str = "1.0.0",
+    arch: str = "x86_64",
+    category: str = "",
+    q: str = "",
+    conn=Depends(get_db),
+):
+    user = get_current_user(request, conn)
+    from ..core import depot as depot_core
+    os_info = depot_core.check_os(conn, os_version=os_version, arch=arch)
+    releases = depot_core.list_releases(conn)
+    categories = depot_core.list_categories(conn, os_version=os_version, arch=arch)
+    packages = depot_core.list_packages(conn, os_version=os_version, arch=arch, category=category, q=q)
+    return templates.TemplateResponse(request, "depot.html", {
+        "user": user,
+        "os_info": os_info,
+        "releases": releases,
+        "categories": categories,
+        "packages": packages,
+        "active_cat": category,
+        "q": q,
+    })
+
+
+@app.get("/api/depot/v1/check")
+def depot_api_check(os_version: str = "1.0.0", arch: str = "x86_64", conn=Depends(get_db)):
+    from ..core import depot as depot_core
+    return JSONResponse(depot_core.check_os(conn, os_version=os_version, arch=arch))
+
+
+@app.get("/api/depot/v1/packages")
+def depot_api_packages(
+    request: Request,
+    os_version: str = "1.0.0",
+    arch: str = "x86_64",
+    category: str = "",
+    q: str = "",
+    conn=Depends(get_db),
+):
+    from ..core import depot as depot_core
+    info = depot_core.check_os(conn, os_version=os_version, arch=arch)
+    etag = info.get("catalog_etag", "")
+    if not category and not q and etag and request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    pkgs = depot_core.list_packages(conn, os_version=os_version, arch=arch, category=category, q=q)
+    headers = {"ETag": etag} if etag else {}
+    return JSONResponse(
+        {
+            "os_version": os_version,
+            "arch": arch,
+            "count": len(pkgs),
+            "catalog_etag": etag,
+            "packages": pkgs,
+        },
+        headers=headers,
+    )
+
+
+@app.get("/api/depot/v1/packages/{name}")
+def depot_api_package_detail(
+    name: str,
+    os_version: str = "1.0.0",
+    arch: str = "x86_64",
+    conn=Depends(get_db),
+):
+    from ..core import depot as depot_core
+    pkg = depot_core.get_package(conn, name=name, os_version=os_version, arch=arch)
+    if not pkg:
+        raise HTTPException(status_code=404, detail="Package not found")
+    return JSONResponse(pkg)
+
+
+@app.get("/depot/files/{os_version}/{arch}/{filename}")
+def depot_file_download(os_version: str, arch: str, filename: str):
+    if any(part in ("..", "/", "\\") or not part for part in (os_version, arch, filename)):
+        raise HTTPException(status_code=400, detail="Invalid path")
+    base = os.path.abspath(os.path.join(STATIC_DIR, "depot"))
+    target = os.path.abspath(os.path.join(base, os_version, arch, filename))
+    if not target.startswith(base + os.sep) or not os.path.isfile(target):
+        raise HTTPException(status_code=404, detail="Package file not found")
+    return FileResponse(target, media_type="application/octet-stream", filename=filename)
 
 
 @app.get("/blog", response_class=HTMLResponse)

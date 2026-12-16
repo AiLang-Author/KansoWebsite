@@ -46,3 +46,5 @@ static/downloads/*.img
 static/downloads/*.img.*
 static/downloads/*.iso
 static/downloads/*.iso.*
+static/depot/*.hpkg
+static/depot/**/*.hpkg

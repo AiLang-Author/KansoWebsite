@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Kanso Depot — App Store &amp; Packages{% endblock %}
+
+{% block extra_css %}
+<style>
+    .depot-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+    }
+    .depot-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+    }
+    .depot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+    .pkg-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .pkg-meta {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.78em;
+        color: #5d646d;
+        margin-top: 8px;
+        word-break: break-all;
+    }
+    .cat-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+    .cat-pill {
+        padding: 4px 10px;
+        border-radius: 3px;
+        border: 1px solid #cfcfc8;
+        background: #ffffff;
+        font-size: 0.85em;
+        color: #16191d;
+    }
+    .cat-pill.active {
+        background: #fff8db;
+        border-color: #d1a300;
+        color: #1c5ca8;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="depot-hero">
+        <div class="row-between">
+            <div>
+                <h1 style="margin:0 0 6px 0;">Kanso Depot</h1>
+                <p style="color:#363c44; margin:0; max-width:820px;">
+                    Native <code>.hpkg</code> software repository for <strong>KansoOS {{ os_info.os_version }}</strong>
+                    (<code>{{ os_info.arch }}</code>) &mdash;
+                    <strong>{{ os_info.package_count }}</strong> package{{ '' if os_info.package_count == 1 else 's' }} indexed.
+                </p>
+            </div>
+            <div style="font-size:0.84em; color:#5d646d;">
+                API: <a href="/api/depot/v1/check?os_version={{ os_info.os_version }}&arch={{ os_info.arch }}"><code>/api/depot/v1/check</code></a>
+            </div>
+        </div>
+
+        <form method="get" action="/depot" class="depot-controls">
+            <select name="os_version" style="padding:6px 10px;">
+                {% for rel in releases %}
+                    <option value="{{ rel.os_version }}" {% if rel.os_version == os_info.os_version %}selected{% endif %}>
+                        KansoOS {{ rel.os_version }} ({{ rel.status }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if active_cat %}<input type="hidden" name="category" value="{{ active_cat }}">{% endif %}
+            <input type="text" name="q" value="{{ q }}" placeholder="Search packages..." style="width:240px;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if q or active_cat %}
+                <a href="/depot?os_version={{ os_info.os_version }}" class="btn">Reset</a>
+            {% endif %}
+        </form>
+    </section>
+
+    {% if categories %}
+    <div class="cat-bar">
+        <a href="/depot?os_version={{ os_info.os_version }}{% if q %}&q={{ q }}{% endif %}" class="cat-pill {% if not active_cat %}active{% endif %}">All</a>
+        {% for c in categories %}
+            <a href="/depot?os_version={{ os_info.os_version }}&category={{ c.category }}{% if q %}&q={{ q }}{% endif %}" class="cat-pill {% if active_cat == c.category %}active{% endif %}">
+                {{ c.category }} ({{ c.count }})
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if packages %}
+    <div class="depot-grid">
+        {% for p in packages %}
+        <div class="pkg-card">
+            <div>
+                <div class="row-between" style="margin-bottom:6px;">
+                    <strong>{{ p.name }}</strong>
+                    <span style="font-size:0.8em; color:#1c5ca8; font-weight:700;">{{ p.version }}</span>
+                </div>
+                <p style="color:#363c44; font-size:0.9em; margin:0 0 8px 0;">{{ p.summary }}</p>
+                <div style="font-size:0.78em; color:#5d646d;">
+                    Category: {{ p.category }} &middot; {{ (p.size_bytes / 1024)|round(1) }} KB
+                </div>
+                <div class="pkg-meta">SHA-256: {{ p.sha256[:16] }}&hellip;</div>
+            </div>
+            <div style="margin-top:12px;">
+                <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.85em;">Download .hpkg &darr;</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="beos-win">
+        <div class="beos-tab">Repository Ready</div>
+        <div class="beos-body">
+            <p style="margin:0 0 8px 0; color:#363c44;">
+                No <code>.hpkg</code> packages have been indexed into <strong>KansoOS {{ os_info.os_version }}</strong> yet.
+            </p>
+            <p style="margin:0; font-size:0.9em; color:#5d646d;">
+                Drop packages into <code>static/depot/{{ os_info.os_version }}/x86_64/</code> and run
+                <code>deploy/depot_scan.py</code> to populate the store and REST API automatically.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

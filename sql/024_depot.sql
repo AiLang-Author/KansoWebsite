@@ -1,0 +1,38 @@
+-- 024_depot.sql
+-- Kanso Depot package repository & OS version compatibility registry.
+-- Safe to re-run (idempotent).
+
+CREATE TABLE IF NOT EXISTS depot_releases (
+    os_version  VARCHAR(32) PRIMARY KEY,
+    abi_tag     VARCHAR(32) NOT NULL DEFAULT 'kanso-1',
+    status      VARCHAR(24) NOT NULL DEFAULT 'active',
+    latest_os   VARCHAR(32) NOT NULL DEFAULT '1.0.0',
+    notes       TEXT NOT NULL DEFAULT '',
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT depot_release_status_chk CHECK (status IN ('active', 'update_available', 'eol'))
+);
+
+INSERT INTO depot_releases (os_version, abi_tag, status, latest_os, notes)
+VALUES ('1.0.0', 'kanso-1', 'active', '1.0.0', 'Initial KansoOS 1.0.0 x86_64 package channel.')
+ON CONFLICT (os_version) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS depot_packages (
+    pkg_id       SERIAL PRIMARY KEY,
+    name         VARCHAR(128) NOT NULL,
+    version      VARCHAR(64) NOT NULL,
+    os_version   VARCHAR(32) NOT NULL REFERENCES depot_releases(os_version) ON DELETE CASCADE,
+    arch         VARCHAR(32) NOT NULL DEFAULT 'x86_64',
+    category     VARCHAR(64) NOT NULL DEFAULT 'Applications',
+    summary      VARCHAR(300) NOT NULL DEFAULT '',
+    description  TEXT NOT NULL DEFAULT '',
+    filename     VARCHAR(255) NOT NULL,
+    size_bytes   BIGINT NOT NULL DEFAULT 0,
+    sha256       CHAR(64) NOT NULL,
+    depends      JSONB NOT NULL DEFAULT '[]'::jsonb,
+    signature    TEXT NOT NULL DEFAULT '',
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT depot_pkg_unique UNIQUE (name, os_version, arch)
+);
+
+CREATE INDEX IF NOT EXISTS idx_depot_pkg_channel
+    ON depot_packages (os_version, arch, category, name);
