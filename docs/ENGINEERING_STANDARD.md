@@ -9,6 +9,8 @@ Coding standards shall concern themselves with engineering quality rather than s
 
 The objective is maximum comprehension, not minimum character count.
 
+**Do not import code libraries with massive overhead just to avoid writing a few dozen to a hundred lines of code.** Pulling in heavy external dependencies for trivial problems creates an ongoing maintenance, security, and build burden far worse than writing the direct implementation yourself.
+
 ### 2. Formatting
 
 - Tabs versus spaces is not an engineering concern.
