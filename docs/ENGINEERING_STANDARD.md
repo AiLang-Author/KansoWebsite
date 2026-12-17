@@ -179,6 +179,16 @@ Subjective formatting preferences shall not obstruct otherwise correct and maint
 
 Every reviewer and implementing agent should consider whether the proposed solution introduces complexity that the problem itself does not require.
 
+### 13. Feature and Resource Lifecycle
+
+Every persistent service, feature, cache, dependency and background task must have a defined purpose, resource budget and lifecycle. Features that no longer justify their complexity or resource consumption should be simplified or removed.
+
+### 14. Performance Evidence
+
+Optimization decisions shall be supported by representative measurements, architectural analysis or demonstrable computational savings. Evaluate execution time, memory consumption, allocation frequency, startup latency and idle resource usage where applicable. Do not introduce speculative complexity solely to improve synthetic benchmark results.
+
+Floating-point arithmetic, narrow storage representations and indirect dispatch all have legitimate applications. The requirement is justification, not prohibition.
+
 ### Governing Principle
 
 **Make the implementation as simple as the problem permits, without making the problem harder to understand.**

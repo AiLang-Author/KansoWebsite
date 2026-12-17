@@ -136,7 +136,7 @@
             <strong>Do not import code libraries with massive overhead to avoid writing a few dozen to a hundred lines of code</strong>&mdash;that trades a small, readable implementation for a permanent maintenance burden.
         </p>
         <details>
-            <summary style="cursor:pointer; color:#1c5ca8; font-weight:600; font-size:0.9em;">Read all 12 engineering standard sections</summary>
+            <summary style="cursor:pointer; color:#1c5ca8; font-weight:600; font-size:0.9em;">Read all 14 engineering standard sections</summary>
             <div style="margin-top:12px; font-size:0.9em; color:#363c44; border-top:1px solid #e6e6e0; padding-top:12px;">
                 <p><strong>1. Purpose:</strong> Code exists to solve problems and communicate solutions. It must be understandable, maintainable, auditable, and computationally efficient. The objective is maximum comprehension, not minimum character count. Do not pull in heavy external libraries to avoid writing a few dozen to a hundred lines of direct code.</p>
                 <p><strong>2. Formatting:</strong> Tabs vs. spaces is not an engineering concern. Keep formatting consistent within each file, use whitespace for comprehension, use explicit delimiters, avoid unrelated formatting churn in functional patches, and never sacrifice readability for arbitrary line-length limits.</p>
@@ -149,7 +149,9 @@
                 <p><strong>9. Abstraction Discipline:</strong> Every abstraction must solve an identifiable problem and remove more complexity than it introduces. Avoid speculative generalization, wrapper bloat, and unnecessary dependencies.</p>
                 <p><strong>10. Comments &amp; Documentation:</strong> Document what code cannot immediately show: math, architectural decisions, hardware behavior, invariants, ownership/lifetime, concurrency, and exceptions. Do not narrate obvious lines.</p>
                 <p><strong>11. Computational Discipline:</strong> Avoid unnecessary allocations, copies, conversions, redundant computation, polling where event-driven works, and permanent background services for occasional tasks.</p>
-                <p style="margin-bottom:0;"><strong>12. Code Review:</strong> Prioritize correctness, comprehension, clear functional boundaries, representation stability, resource ownership/safety, computational efficiency, maintainability, and architectural necessity.</p>
+                <p><strong>12. Code Review:</strong> Prioritize correctness, comprehension, clear functional boundaries, representation stability, resource ownership/safety, computational efficiency, maintainability, and architectural necessity.</p>
+                <p><strong>13. Feature &amp; Resource Lifecycle:</strong> Every persistent service, feature, cache, dependency, and background task must have a defined purpose, resource budget, and lifecycle. Features that no longer justify their complexity or resource consumption should be simplified or removed.</p>
+                <p style="margin-bottom:0;"><strong>14. Performance Evidence:</strong> Optimization decisions shall be supported by representative measurements, architectural analysis, or demonstrable savings (execution time, memory, allocations, startup latency, idle usage). Do not add speculative complexity for synthetic benchmarks. Floating-point arithmetic, narrow storage representations, and indirect dispatch all have legitimate uses&mdash;the requirement is justification, not prohibition.</p>
             </div>
         </details>
     </section>
