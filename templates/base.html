@@ -280,6 +280,57 @@
         .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
         .row-end { display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
         .row-between { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+        .nav-dd {
+            position: relative;
+            display: inline-block;
+        }
+        .nav-dd-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            color: var(--ink);
+            font-size: 0.92em;
+            font-weight: 500;
+            border-radius: var(--radius);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-dd-btn:hover, .nav-dd:focus-within .nav-dd-btn {
+            background: #efefeb;
+            text-decoration: none;
+        }
+        .nav-dd-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 210px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--beos-gold);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(22, 25, 29, 0.1);
+            padding: 6px 0;
+            z-index: 200;
+        }
+        .nav-dd:hover .nav-dd-menu,
+        .nav-dd:focus-within .nav-dd-menu {
+            display: block;
+        }
+        .nav-dd-menu a {
+            display: block;
+            padding: 7px 14px;
+            color: var(--ink);
+            font-size: 0.9em;
+            text-decoration: none;
+        }
+        .nav-dd-menu a:hover {
+            background: #fff8db;
+            color: var(--kanso-blue);
+            text-decoration: none;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -287,18 +338,27 @@
     <nav>
         <a href="/" class="logo"><span>Kanso</span>OS <span style="font-size:0.75em; opacity:0.72; font-weight:600;">&#x7C21;&#x7D20;</span></a>
         <div class="nav-links">
-            <a href="/">Home</a>
-            <a href="/downloads">Downloads</a>
+            <div class="nav-dd">
+                <a href="/about" class="nav-dd-btn">About &#9662;</a>
+                <div class="nav-dd-menu">
+                    <a href="/about">Architecture</a>
+                    <a href="/security">Multiuser Done Right</a>
+                    <a href="/windows">vs. Windows</a>
+                    <a href="/compare">Compare Operating Systems</a>
+                </div>
+            </div>
             <a href="/depot">Depot</a>
-            <a href="/about">About</a>
-            <a href="/security">Multiuser Done Right</a>
-            <a href="/windows">vs. Windows</a>
-            <a href="/compare">Compare</a>
-            <a href="/plan">Plan</a>
-            <a href="/blog">Devlog</a>
+            <div class="nav-dd">
+                <a href="/repos" class="nav-dd-btn">Development &#9662;</a>
+                <div class="nav-dd-menu">
+                    <a href="/plan">Roadmap</a>
+                    <a href="/blog">Devlog</a>
+                    <a href="/repos">Source Repositories</a>
+                    <a href="/builds">Build Queue</a>
+                </div>
+            </div>
             <a href="/forum">Forum</a>
-            <a href="/repos">Code</a>
-            <a href="/builds">Builds</a>
+            <a href="/downloads" class="btn btn-primary" style="color:#ffffff; padding:5px 12px;">Download</a>
             {% if user %}
                 <a href="/tracker">My work</a>
                 {% if user.role in ('zeus', 'olympian') %}
