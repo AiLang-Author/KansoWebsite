@@ -6,14 +6,14 @@ CREATE TABLE IF NOT EXISTS depot_releases (
     os_version  VARCHAR(32) PRIMARY KEY,
     abi_tag     VARCHAR(32) NOT NULL DEFAULT 'kanso-1',
     status      VARCHAR(24) NOT NULL DEFAULT 'active',
-    latest_os   VARCHAR(32) NOT NULL DEFAULT '1.0.0',
+    latest_os   VARCHAR(32) NOT NULL DEFAULT '2026.4',
     notes       TEXT NOT NULL DEFAULT '',
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT depot_release_status_chk CHECK (status IN ('active', 'update_available', 'eol'))
 );
 
 INSERT INTO depot_releases (os_version, abi_tag, status, latest_os, notes)
-VALUES ('1.0.0', 'kanso-1', 'active', '1.0.0', 'Initial KansoOS 1.0.0 x86_64 package channel.')
+VALUES ('2026.4', 'kanso-1', 'active', '2026.4', 'KansoOS 2026.4 x86_64 signed .kpac package channel.')
 ON CONFLICT (os_version) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS depot_packages (

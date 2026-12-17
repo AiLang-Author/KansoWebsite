@@ -44,7 +44,7 @@ def list_releases(conn) -> list[dict]:
     )
 
 
-def check_os(conn, os_version: str = "1.0.0", arch: str = "x86_64") -> dict:
+def check_os(conn, os_version: str = "2026.4", arch: str = "x86_64") -> dict:
     rel = db.query_one(
         conn,
         "SELECT os_version, abi_tag, status, latest_os, notes FROM depot_releases WHERE os_version = %s",
@@ -60,7 +60,7 @@ def check_os(conn, os_version: str = "1.0.0", arch: str = "x86_64") -> dict:
             "os_version": os_version,
             "arch": arch,
             "status": "unsupported",
-            "latest_os": latest["os_version"] if latest else "1.0.0",
+            "latest_os": latest["os_version"] if latest else "2026.4",
             "abi_tag": "",
             "package_count": 0,
             "catalog_etag": "",
@@ -94,7 +94,7 @@ def check_os(conn, os_version: str = "1.0.0", arch: str = "x86_64") -> dict:
     }
 
 
-def list_categories(conn, os_version: str = "1.0.0", arch: str = "x86_64") -> list[dict]:
+def list_categories(conn, os_version: str = "2026.4", arch: str = "x86_64") -> list[dict]:
     return db.query(
         conn,
         """
@@ -110,7 +110,7 @@ def list_categories(conn, os_version: str = "1.0.0", arch: str = "x86_64") -> li
 
 def list_packages(
     conn,
-    os_version: str = "1.0.0",
+    os_version: str = "2026.4",
     arch: str = "x86_64",
     category: str = "",
     q: str = "",
@@ -135,7 +135,7 @@ def list_packages(
     return [_format_pkg(r) for r in db.query(conn, sql, tuple(params))]
 
 
-def get_package(conn, name: str, os_version: str = "1.0.0", arch: str = "x86_64") -> Optional[dict]:
+def get_package(conn, name: str, os_version: str = "2026.4", arch: str = "x86_64") -> Optional[dict]:
     row = db.query_one(
         conn,
         """

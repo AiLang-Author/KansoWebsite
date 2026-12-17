@@ -22,6 +22,7 @@ rsync -avz --delete \
     --exclude='objects' \
     --exclude='mirrors' \
     --exclude='gateways' \
+    --exclude='static/depot' \
     "$SRC_DIR/" "$TARGET:/opt/kansovcs/"
 
 echo "Synced to $TARGET:/opt/kansovcs/"

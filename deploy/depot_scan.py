@@ -1,43 +1,105 @@
-"""Index .kpac packages in static/depot/<os_version>/<arch>/ into PostgreSQL."""
+"""Index signed .kpac packages in static/depot/<os_version>/<arch>/ into PostgreSQL.
+
+Reads name, version, architecture, summary, dependencies, and the KSIG Ed25519
+signature directly from inside each .kpac binary. Refuses unsigned packages or
+packages whose Ed25519 signature fails verification against the trusted public key.
+"""
 from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
-import re
+import struct
+import sys
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from kansovcs.core import db, depot
 
-_KPAC_NAME_RE = re.compile(r"^(.+?)-([0-9][A-Za-z0-9.+~_-]*?)(?:-(x86_64|x86|any|source))?\.kpac$")
+DEFAULT_PUBKEY_HEX = "c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1"
+_KPAC_HEADER_SIZE = 176
+_KPAC_FLAG_SIG = 0x1
 
 
-def _parse_filename(fname: str) -> tuple[str, str]:
-    m = _KPAC_NAME_RE.match(fname)
-    if m:
-        return m.group(1), m.group(2)
-    stem = fname[:-5] if fname.endswith(".kpac") else fname
-    return stem, "0.0.0"
-
-
-def _sha256_file(path: str) -> tuple[str, int]:
-    h = hashlib.sha256()
-    total = 0
+def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str) -> dict:
     with open(path, "rb") as f:
-        while True:
-            chunk = f.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-            total += len(chunk)
-    return h.hexdigest(), total
+        data = f.read()
+
+    if len(data) < _KPAC_HEADER_SIZE:
+        raise ValueError("file smaller than 176-byte KPAC header")
+
+    magic, ver, hdr_size, flags = struct.unpack_from("<4sHHI", data, 0)
+    if magic != b"KPAC" or ver != 1 or hdr_size != _KPAC_HEADER_SIZE:
+        raise ValueError("invalid KPAC header")
+    if (flags & _KPAC_FLAG_SIG) == 0:
+        raise ValueError("unsigned package (signature flag clear)")
+
+    res_count, _app_count, res_off, res_bytes = struct.unpack_from("<IIQQ", data, 32)
+    id_off, id_bytes, sig_off = struct.unpack_from("<QQQ", data, 72)
+
+    if sig_off > len(data) or len(data) - sig_off < 12:
+        raise ValueError("missing or truncated KSIG trailer")
+    sig_magic, sig_ver, sig_alg, key_len, sig_len = struct.unpack_from("<4sHHHH", data, sig_off)
+    if sig_magic != b"KSIG" or sig_ver != 1 or sig_alg != 1 or key_len > 32 or sig_len != 64:
+        raise ValueError("malformed KSIG trailer")
+    if sig_off + 12 + key_len + sig_len != len(data):
+        raise ValueError("KSIG length mismatch")
+
+    key_id = data[sig_off + 12 : sig_off + 12 + key_len]
+    signature = data[sig_off + 12 + key_len :]
+    try:
+        pubkey.verify(signature, data[:sig_off])
+    except InvalidSignature as exc:
+        raise ValueError("Ed25519 signature verification failed") from exc
+
+    if id_off != _KPAC_HEADER_SIZE or id_off + id_bytes > len(data):
+        raise ValueError("invalid identity span")
+    name_len, ver_len, arch_len, sum_len = struct.unpack_from("<HHHH", data, id_off)
+    pos = id_off + 8
+    if pos + name_len + ver_len + arch_len + sum_len != id_off + id_bytes:
+        raise ValueError("identity length mismatch")
+    name = data[pos : pos + name_len].decode("utf-8", errors="strict")
+    pos += name_len
+    version = data[pos : pos + ver_len].decode("utf-8", errors="strict")
+    pos += ver_len
+    arch = data[pos : pos + arch_len].decode("utf-8", errors="strict")
+    pos += arch_len
+    summary = data[pos : pos + sum_len].decode("utf-8", errors="strict")
+
+    depends: list[str] = []
+    if res_count > 0:
+        if res_off + res_bytes > len(data):
+            raise ValueError("invalid resolvables span")
+        rpos = res_off
+        for _ in range(res_count):
+            kind, _op, rn_len, rv_len, _reserved = struct.unpack_from("<BBHHH", data, rpos)
+            rpos += 8
+            rname = data[rpos : rpos + rn_len].decode("utf-8", errors="strict")
+            rpos += rn_len + rv_len
+            if kind == 2:  # requires
+                depends.append(rname)
+
+    return {
+        "name": name,
+        "version": version,
+        "arch": arch,
+        "summary": summary,
+        "depends": depends,
+        "key_id": key_id.hex() if key_id else pubkey_hex[:16],
+        "size_bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Scan .kpac files into Kanso Depot DB.")
-    ap.add_argument("--os-version", default="1.0.0")
+    ap = argparse.ArgumentParser(description="Scan signed .kpac files into Kanso Depot DB.")
+    ap.add_argument("--os-version", default="2026.4")
     ap.add_argument("--arch", default="x86_64")
     ap.add_argument("--dir", default="", help="Override package directory")
+    ap.add_argument("--pubkey", default=os.environ.get("KANSO_DEPOT_PUBKEY", DEFAULT_PUBKEY_HEX))
     args = ap.parse_args()
+
+    pubkey_hex = args.pubkey.strip().lower()
+    pubkey = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pubkey_hex))
 
     pkg_dir = args.dir or os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "static", "depot", args.os_version, args.arch)
@@ -47,12 +109,13 @@ def main() -> int:
         return 0
 
     conn = db.connect()
-    count = 0
+    indexed = 0
+    rejected = 0
     try:
         db.execute(
             conn,
-            "INSERT INTO depot_releases (os_version) VALUES (%s) ON CONFLICT (os_version) DO NOTHING",
-            (args.os_version,),
+            "INSERT INTO depot_releases (os_version, latest_os) VALUES (%s, %s) ON CONFLICT (os_version) DO NOTHING",
+            (args.os_version, args.os_version),
         )
         for fname in sorted(os.listdir(pkg_dir)):
             if not fname.endswith(".kpac"):
@@ -61,34 +124,33 @@ def main() -> int:
             if not os.path.isfile(full_path):
                 continue
 
-            name, version = _parse_filename(fname)
-            meta = {}
-            sidecar = full_path + ".json"
-            if os.path.isfile(sidecar):
-                with open(sidecar, "r", encoding="utf-8") as f:
-                    meta = json.load(f)
+            try:
+                info = _parse_and_verify_kpac(full_path, pubkey, pubkey_hex)
+            except Exception as exc:
+                rejected += 1
+                print(f"[depot] REJECTED {fname}: {exc}", file=sys.stderr)
+                continue
 
-            sha256, size_bytes = _sha256_file(full_path)
             depot.upsert_package(
                 conn,
-                name=meta.get("name", name),
-                version=meta.get("version", version),
+                name=info["name"],
+                version=info["version"],
                 os_version=args.os_version,
-                arch=args.arch,
-                category=meta.get("category", "Applications"),
-                summary=meta.get("summary", f"{name} package for KansoOS {args.os_version}"),
-                description=meta.get("description", ""),
+                arch=info["arch"],
+                category="Applications",
+                summary=info["summary"],
+                description="",
                 filename=fname,
-                size_bytes=size_bytes,
-                sha256=sha256,
-                depends=meta.get("depends", []),
-                signature=meta.get("signature", ""),
+                size_bytes=info["size_bytes"],
+                sha256=info["sha256"],
+                depends=info["depends"],
+                signature=info["key_id"],
             )
-            count += 1
-        print(f"[depot] Indexed {count} package(s) for {args.os_version}/{args.arch}")
+            indexed += 1
+        print(f"[depot] Indexed {indexed} signed package(s), rejected {rejected} for {args.os_version}/{args.arch}")
     finally:
         conn.close()
-    return 0
+    return 1 if rejected else 0
 
 
 if __name__ == "__main__":

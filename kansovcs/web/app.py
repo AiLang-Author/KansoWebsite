@@ -914,7 +914,7 @@ def sitemap_xml():
 @app.get("/depot", response_class=HTMLResponse)
 def depot_page(
     request: Request,
-    os_version: str = "1.0.0",
+    os_version: str = "2026.4",
     arch: str = "x86_64",
     category: str = "",
     q: str = "",
@@ -938,7 +938,7 @@ def depot_page(
 
 
 @app.get("/api/depot/v1/check")
-def depot_api_check(os_version: str = "1.0.0", arch: str = "x86_64", conn=Depends(get_db)):
+def depot_api_check(os_version: str = "2026.4", arch: str = "x86_64", conn=Depends(get_db)):
     from ..core import depot as depot_core
     return JSONResponse(depot_core.check_os(conn, os_version=os_version, arch=arch))
 
@@ -946,7 +946,7 @@ def depot_api_check(os_version: str = "1.0.0", arch: str = "x86_64", conn=Depend
 @app.get("/api/depot/v1/packages")
 def depot_api_packages(
     request: Request,
-    os_version: str = "1.0.0",
+    os_version: str = "2026.4",
     arch: str = "x86_64",
     category: str = "",
     q: str = "",
@@ -974,7 +974,7 @@ def depot_api_packages(
 @app.get("/api/depot/v1/packages/{name}")
 def depot_api_package_detail(
     name: str,
-    os_version: str = "1.0.0",
+    os_version: str = "2026.4",
     arch: str = "x86_64",
     conn=Depends(get_db),
 ):

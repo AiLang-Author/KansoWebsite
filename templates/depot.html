@@ -71,7 +71,7 @@
             <div>
                 <h1 style="margin:0 0 6px 0;">Kanso Depot</h1>
                 <p style="color:#363c44; margin:0; max-width:820px;">
-                    Native <code>.kpac</code> software repository for <strong>KansoOS {{ os_info.os_version }}</strong>
+                    Signed <code>.kpac</code> software repository for <strong>KansoOS {{ os_info.os_version }}</strong>
                     (<code>{{ os_info.arch }}</code>) &mdash;
                     <strong>{{ os_info.package_count }}</strong> package{{ '' if os_info.package_count == 1 else 's' }} indexed.
                 </p>
@@ -79,6 +79,10 @@
             <div style="font-size:0.84em; color:#5d646d;">
                 API: <a href="/api/depot/v1/check?os_version={{ os_info.os_version }}&arch={{ os_info.arch }}"><code>/api/depot/v1/check</code></a>
             </div>
+        </div>
+        <div style="margin-top:10px; padding:8px 12px; background:#f5f5f1; border:1px solid #deded6; border-radius:3px; font-size:0.82em; color:#363c44; word-break:break-all;">
+            <strong>Ed25519 Signing Key Fingerprint:</strong>
+            <code>c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1</code>
         </div>
 
         <form method="get" action="/depot" class="depot-controls">
