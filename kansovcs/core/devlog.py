@@ -157,6 +157,65 @@ def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
 
 ESSAYS = [
     {
+        "slug": "paying-down-32-bit-beos-debt",
+        "title": "Paying Down 32-Bit BeOS Debt: Signed Counts vs. Unsigned Sizes",
+        "date": "Dec 18, 2026",
+        "tag": "Systems Engineering",
+        "subtitle": "On eliminating silent integer truncation, avoiding size_t underflow loops, and narrowing strictly at wire boundaries.",
+        "sections": [
+            {
+                "heading": "Why 32-Bit Temporaries Bite 64-Bit Ports",
+                "paragraphs": [
+                    "When you inherit a codebase with roots in 1990s 32-bit BeOS, one of the quietest sources of bugs isn't exotic concurrency—it's int32 len = strlen(...) scattered across thirty years of userland kits, translators, and servers.",
+                    "On a 64-bit x86_64 system, stuffing size_t lengths, ptrdiff_t pointer spans, and off_t file offsets into 32-bit temporaries does two bad things: it silently truncates large values mid-operation, and it introduces subtle sign-flip traps whenever a loop counts backward or checks for negative sentinel values.",
+                    "In our latest cleanup sweep across kits/, servers/, apps/, and add-ons/, we enforced a simple rule across the tree: keep internal math wide, keep countdowns signed, and narrow visibly only at true 32-bit ABI or wire boundaries.",
+                ],
+                "bullets": [],
+            },
+            {
+                "heading": "1. Signed Counts vs. Unsigned Sizes",
+                "paragraphs": [
+                    "A common knee-jerk mistake when modernizing legacy C++ is blindly replacing every int32 with size_t. That trades truncation bugs for unsigned underflow bugs. In KansoOS, sizes of in-memory buffers and arrays use size_t, while any countdown, delta, or sentinel value that can legitimately step past zero stays explicitly signed (ssize_t):",
+                ],
+                "bullets": [
+                    "Backward compression loops: In PSDWriter::_PackBits, the loop walks backward and treats a negative remainder as 'past the end.' Keeping ssize_t count prevents an unsigned wrap-around that would keep the encoder running into unmapped memory.",
+                    "Path walks and list trimming: Walking parent directories (BPath::GetParent), scanning empty names (FSUtils), and trimming recent-item lists (RecentApps, RecentEntries via fAppList.size() - kMaxRecentApps) remain signed subtractions so an empty or under-capacity list never wraps around.",
+                    "Negative sentinel conventions: In setmime, vector icon byte counts are passed as negative numbers to distinguish them from bitmap dimensions. Switching _SetIcon from int32 to ssize_t preserves the sentinel behavior across 64-bit builds without routing negative values through size_t.",
+                ],
+            },
+            {
+                "heading": "2. Widening Internal Math & Hardening Parsers",
+                "paragraphs": [
+                    "Across BMessage, KMessage, ResourceFile, and ParameterWeb, intermediate offsets and spans were widened to size_t, ssize_t, ptrdiff_t, and off_t—and paired with explicit overflow and ordering checks before touching memory:",
+                ],
+                "bullets": [
+                    "IPC & Message Framing (KMessage & BMessage): Added int32_span() to verify pointer ordering and bounds before computing field offsets, and guarded BMessage::_ResizeData and AddData against UINT32_MAX overflows before updating packed header fields.",
+                    "Resource & Media Serialization (ResourceFile & ParameterWeb): Migrated resource offsets to 64-bit off_t (static_assert(sizeof(off_t) == sizeof(int64))), added overflow checks on PEF section headers and index table entries, and introduced skip_counted() so malformed negative sizes in flattened parameter buffers fail cleanly instead of triggering massive unsigned pointer jumps.",
+                    "UTF-8 & Text Rendering (WidthBuffer, Painter, ServerFont): Widened string length parameters across utf8_functions.h and the app_server text rendering pipeline (DrawString, StringWidth, LayoutGlyphs) to size_t and ssize_t.",
+                ],
+            },
+            {
+                "heading": "3. Narrowing Only at True 32-Bit Boundaries",
+                "paragraphs": [
+                    "We didn't break binary or wire compatibility where 32-bit widths are part of the contract. Instead, casts to int32, uint32, or uint16 now happen visibly at the boundary rather than inside intermediate temporaries copied across callers:",
+                ],
+                "bullets": [
+                    "Public Be API signatures: BString internal storage, BFont escapement calls, BView::DrawString, BTextView offsets, and BTextParameter::fMaxBytes.",
+                    "Wire & on-disk protocols: LinkSender string prefixes (int32), PictureDataWriter opcodes (uint32), BMessage field name lengths (uint16), and on-disk PSD headers (uint16 / uint32 / uint64).",
+                    "Kernel & API status codes: status_t error returns from read_port, ReadAt, and ReadAttr pass through explicit status_from_ssize() helpers rather than implicit 64-to-32-bit conversions.",
+                ],
+            },
+            {
+                "heading": "Locking It In With Tests",
+                "paragraphs": [
+                    "Rules only hold if the test suite enforces them. We expanded types_test.cpp to verify our checked narrowing helpers (BPrivate::Int32FromSize, Uint32FromSize, Int32FromInt64, Int16FromInt32, Uint16FromSize)—confirming that out-of-range values like 0x100000001ULL or INT32_MAX + 1 are rejected cleanly without clobbering the destination variable.",
+                    "Values within the 32-bit range behave identically to classic BeOS, while larger values no longer silently wrap or flip sign mid-flight across strings, paths, messages, or drawing calls.",
+                ],
+                "bullets": [],
+            },
+        ],
+    },
+    {
         "slug": "reduction-is-an-engineering-achievement",
         "title": "Reduction Is an Engineering Achievement (Why Working Isn't Finished)",
         "date": "Dec 13, 2026",
