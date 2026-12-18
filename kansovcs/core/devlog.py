@@ -106,7 +106,8 @@ def _fetch_recent_github_commits(url: str, branch: str, days: int = 7) -> list[d
             ],
             env=import_git.GIT_ENV,
             timeout=30,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         items = []
         for line in out.splitlines():
@@ -140,7 +141,8 @@ def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
             ],
             env=import_git.GIT_ENV,
             timeout=15,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         items = []
         for line in out.splitlines():
@@ -272,8 +274,32 @@ ESSAYS = [
 ]
 
 
+def _fix_mojibake(text: str) -> str:
+    if not text:
+        return text
+    try:
+        fixed = text.encode("latin-1").decode("utf-8")
+        return fixed
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text.replace("\u00e2\u0086\u0092", "→").replace("â†'", "→").replace("â†’", "→")
+
+
 def load_essays() -> list[dict]:
-    return list(ESSAYS)
+    prepared = []
+    for raw in ESSAYS:
+        item = dict(raw)
+        sections = [dict(s) for s in raw.get("sections", [])]
+        summary = raw.get("summary", "").strip()
+        if not summary and sections and sections[0].get("paragraphs"):
+            first_paras = list(sections[0]["paragraphs"])
+            summary = first_paras.pop(0)
+            sections[0]["paragraphs"] = first_paras
+            if not first_paras and not sections[0].get("bullets"):
+                sections = sections[1:]
+        item["summary"] = summary
+        item["body_sections"] = sections
+        prepared.append(item)
+    return prepared
 
 
 def load_posts(path: str = DEFAULT_DATA_PATH) -> list[dict]:
@@ -282,7 +308,17 @@ def load_posts(path: str = DEFAULT_DATA_PATH) -> list[dict]:
     try:
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
+        if not isinstance(data, list):
+            return []
+        for post in data:
+            for field in ("title", "intro", "closing", "date_range"):
+                if isinstance(post.get(field), str):
+                    post[field] = _fix_mojibake(post[field])
+            for h in post.get("highlights", []):
+                if isinstance(h.get("area"), str):
+                    h["area"] = _fix_mojibake(h["area"])
+                h["items"] = [_fix_mojibake(x) for x in h.get("items", [])]
+        return data
     except Exception:
         return []
 

@@ -11,25 +11,115 @@
         padding: 22px 26px;
         margin-bottom: 20px;
     }
-    .devlog-post {
+    .devlog-columns {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        align-items: start;
+    }
+    @media (max-width: 900px) {
+        .devlog-columns { grid-template-columns: 1fr; }
+    }
+    .devlog-col-head {
+        font-size: 0.82em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #5d646d;
+        border-bottom: 2px solid #cfcfc8;
+        padding-bottom: 6px;
+        margin: 0 0 14px 0;
+    }
+    .devlog-card {
         background: #ffffff;
         border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
         border-radius: 4px;
-        margin-bottom: 20px;
-        overflow: hidden;
+        padding: 18px 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(22, 25, 29, 0.04);
+    }
+    .devlog-card.dispatch {
+        border-left-color: #d1a300;
+    }
+    .devlog-card-head {
+        margin-bottom: 10px;
+    }
+    .devlog-badge {
+        display: inline-block;
+        font-size: 0.74em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 2px 8px;
+        border-radius: 3px;
+        background: #eef4fc;
+        color: #1c5ca8;
+        border: 1px solid #bfd3ee;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    .devlog-card.dispatch .devlog-badge {
+        background: #fff8db;
+        color: #8a5a00;
+        border-color: #e2b93b;
+    }
+    .devlog-title {
+        margin: 6px 0 4px 0;
+        font-size: 1.25em;
+        color: #16191d;
     }
     .devlog-meta {
         font-size: 0.84em;
         color: #5d646d;
-        margin-bottom: 12px;
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+    }
+    .devlog-summary {
+        color: #363c44;
+        margin: 0 0 12px 0;
+        line-height: 1.55;
+    }
+    .devlog-expand summary {
+        list-style: none;
+        display: inline-block;
+        cursor: pointer;
+        padding: 5px 12px;
+        border-radius: 4px;
+        border: 1px solid #b8b8b0;
+        background: #f5f5f2;
+        color: #1c5ca8;
+        font-size: 0.86em;
+        font-weight: 600;
+        user-select: none;
+    }
+    .devlog-expand summary::-webkit-details-marker {
+        display: none;
+    }
+    .devlog-expand summary:hover {
+        background: #fff8db;
+        border-color: #d1a300;
+    }
+    .devlog-expand .lbl-open {
+        display: none;
+    }
+    .devlog-expand[open] > summary .lbl-closed {
+        display: none;
+    }
+    .devlog-expand[open] > summary .lbl-open {
+        display: inline;
+    }
+    .devlog-body {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #e6e6e0;
     }
     .devlog-area {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px solid #ecece6;
+        margin-bottom: 14px;
+    }
+    .devlog-area:last-child {
+        margin-bottom: 0;
     }
     .devlog-area ul {
         margin: 6px 0 0 0;
@@ -40,6 +130,28 @@
     .devlog-area li {
         margin-bottom: 4px;
     }
+    .commit-group {
+        border: 1px solid #e6e6e0;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        background: #fafaf7;
+    }
+    .commit-group summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.92em;
+        color: #16191d;
+    }
+    .commit-group ul {
+        margin: 8px 0 2px 0;
+        padding-left: 20px;
+        font-size: 0.88em;
+        color: #363c44;
+    }
+    .commit-group li {
+        margin-bottom: 3px;
+    }
 </style>
 {% endblock %}
 
@@ -48,89 +160,129 @@
     <section class="devlog-hero">
         <h1 style="margin:0 0 8px 0;">Week in Review &mdash; KansoOS Devlog</h1>
         <p style="color:#363c44; margin:0; font-size:1.02em; max-width:860px;">
-            Automated weekly dispatches straight from the commit logs across <strong>KansoOS</strong>,
-            <strong>Kanso-Ports</strong>, and <strong>KansoVCS</strong>. Slightly irreverent, occasionally
-            self-deprecating, and backed by actual git history.
+            Engineering essays and automated weekly dispatches straight from the commit logs across
+            <strong>KansoOS</strong>, <strong>Kanso-Ports</strong>, and <strong>KansoVCS</strong>.
         </p>
     </section>
 
-    {% if essays %}
-        {% for essay in essays %}
-        <article class="devlog-post" id="{{ essay.slug }}" style="border-left:4px solid #1c5ca8;">
-            <div class="beos-tab">{{ essay.title }}</div>
-            <div class="beos-body">
-                <div class="devlog-meta">
-                    <span><strong>{{ essay.date }}</strong></span>
-                    <span>&middot;</span>
-                    <span style="color:#1c5ca8; font-weight:700;">{{ essay.tag }}</span>
-                    <span>&middot;</span>
-                    <span>{{ essay.subtitle }}</span>
-                </div>
-                {% for sec in essay.sections %}
-                <div class="devlog-area" {% if loop.first %}style="margin-top:4px; padding-top:0; border-top:none;"{% endif %}>
-                    <h3 style="margin:0 0 6px 0; font-size:1.03em; color:#16191d;">{{ sec.heading }}</h3>
-                    {% for p in sec.paragraphs %}
-                        <p style="color:#363c44; margin:0 0 8px 0;">{{ p }}</p>
-                    {% endfor %}
-                    {% if sec.bullets %}
-                    <ul>
-                        {% for b in sec.bullets %}
-                            <li>{{ b }}</li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-        </article>
-        {% endfor %}
-    {% endif %}
+    {% if essays or posts %}
+    <div class="devlog-columns">
+        <div>
+            <h2 class="devlog-col-head">Engineering Essays</h2>
+            {% if essays %}
+                {% for essay in essays %}
+                <article class="devlog-card" id="{{ essay.slug }}">
+                    <div class="devlog-card-head">
+                        <span class="devlog-badge">{{ essay.tag }}</span>
+                        <span style="font-size:0.84em; color:#5d646d;">{{ essay.date }}</span>
+                        <h3 class="devlog-title">{{ essay.title }}</h3>
+                        <div class="devlog-meta">
+                            <span>{{ essay.subtitle }}</span>
+                        </div>
+                    </div>
 
-    {% if posts %}
-        {% for post in posts %}
-        <article class="devlog-post">
-            <div class="beos-tab">{{ post.title }}</div>
-            <div class="beos-body">
-                <div class="devlog-meta">
-                    <span><strong>{{ post.date_range }}</strong></span>
-                    <span>&middot;</span>
-                    <span>{{ post.total_commits }} commits</span>
-                    {% if post.repo_counts %}
-                        <span>&middot;</span>
-                        <span>
-                            {% for rname, rcount in post.repo_counts.items() %}
-                                {{ rname }}: {{ rcount }}{% if not loop.last %}, {% endif %}
+                    {% if essay.summary %}
+                        <p class="devlog-summary">{{ essay.summary }}</p>
+                    {% endif %}
+
+                    {% if essay.body_sections %}
+                    <details class="devlog-expand">
+                        <summary>
+                            <span class="lbl-closed">Read full post &#9662;</span>
+                            <span class="lbl-open">Collapse &#9652;</span>
+                        </summary>
+                        <div class="devlog-body">
+                            {% for sec in essay.body_sections %}
+                            <div class="devlog-area">
+                                <h4 style="margin:0 0 6px 0; font-size:1.02em; color:#16191d;">{{ sec.heading }}</h4>
+                                {% for p in sec.paragraphs %}
+                                    <p style="color:#363c44; margin:0 0 8px 0;">{{ p }}</p>
+                                {% endfor %}
+                                {% if sec.bullets %}
+                                <ul>
+                                    {% for b in sec.bullets %}
+                                        <li>{{ b }}</li>
+                                    {% endfor %}
+                                </ul>
+                                {% endif %}
+                            </div>
                             {% endfor %}
-                        </span>
+                        </div>
+                    </details>
                     {% endif %}
-                    <span>&middot;</span>
-                    <span>Updated {{ post.generated_at }}</span>
-                </div>
-
-                <p style="color:#16191d; margin:0 0 10px 0;">{{ post.intro }}</p>
-
-                {% for h in post.highlights %}
-                <div class="devlog-area">
-                    <strong>{{ h.area }}</strong>
-                    {% if h.count %}
-                        <span style="font-size:0.82em; color:#5d646d;">({{ h.count }} commit{{ '' if h.count == 1 else 's' }})</span>
-                    {% endif %}
-                    <ul>
-                        {% for item in h['items'] %}
-                            <li>{{ item }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
+                </article>
                 {% endfor %}
+            {% else %}
+                <div class="devlog-card">
+                    <p style="margin:0; color:#5d646d;">No essays published yet.</p>
+                </div>
+            {% endif %}
+        </div>
 
-                {% if post.closing %}
-                <p style="color:#5d646d; font-size:0.9em; margin:14px 0 0 0; padding-top:10px; border-top:1px solid #ecece6;">
-                    {{ post.closing }}
-                </p>
-                {% endif %}
-            </div>
-        </article>
-        {% endfor %}
+        <div>
+            <h2 class="devlog-col-head">Weekly Dispatches &amp; Commit Logs</h2>
+            {% if posts %}
+                {% for post in posts %}
+                <article class="devlog-card dispatch" id="{{ post.week_key }}">
+                    <div class="devlog-card-head">
+                        <span class="devlog-badge">Weekly Dispatch</span>
+                        <span style="font-size:0.84em; color:#5d646d;">{{ post.date_range }}</span>
+                        <h3 class="devlog-title">{{ post.title }}</h3>
+                        <div class="devlog-meta">
+                            <span><strong>{{ post.total_commits }} commits</strong></span>
+                            {% if post.repo_counts %}
+                                <span>&middot;</span>
+                                <span>
+                                    {% for rname, rcount in post.repo_counts.items() %}
+                                        {{ rname }}: {{ rcount }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                </span>
+                            {% endif %}
+                            <span>&middot;</span>
+                            <span>Updated {{ post.generated_at }}</span>
+                        </div>
+                    </div>
+
+                    <p class="devlog-summary">{{ post.intro }}</p>
+
+                    <details class="devlog-expand">
+                        <summary>
+                            <span class="lbl-closed">View {{ post.total_commits }} commits &#9662;</span>
+                            <span class="lbl-open">Collapse &#9652;</span>
+                        </summary>
+                        <div class="devlog-body">
+                            {% for h in post.highlights %}
+                            <details class="commit-group" {% if loop.index <= 2 %}open{% endif %}>
+                                <summary>
+                                    {{ h.area }}
+                                    {% if h.count %}
+                                        <span style="font-weight:500; color:#5d646d;">({{ h.count }} commit{{ '' if h.count == 1 else 's' }})</span>
+                                    {% endif %}
+                                </summary>
+                                <ul>
+                                    {% for item in h['items'] %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                            {% endfor %}
+
+                            {% if post.closing %}
+                            <p style="color:#5d646d; font-size:0.9em; margin:12px 0 0 0; padding-top:10px; border-top:1px solid #ecece6;">
+                                {{ post.closing }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </details>
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="devlog-card dispatch">
+                    <p style="margin:0; color:#5d646d;">Weekly dispatches appear after the next automated sync.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
     {% else %}
         <div class="beos-win">
             <div class="beos-tab">No Dispatches Yet</div>
