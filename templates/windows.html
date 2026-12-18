@@ -91,7 +91,7 @@
                 </tr>
                 <tr>
                     <td><strong>RAM Efficiency</strong></td>
-                    <td class="col-kanso">Lightweight native core (KB-scale binaries, near-zero idle overhead)</td>
+                    <td class="col-kanso">~250 MB RAM for the full base OS + desktop (lightweight native core)</td>
                     <td>~3&ndash;4+ GB of RAM consumed before you even open a browser</td>
                 </tr>
                 <tr>
@@ -111,7 +111,7 @@
                 </tr>
                 <tr>
                     <td><strong>Browsers &amp; Everyday Web</strong></td>
-                    <td class="col-kanso">Modern browsers (Firefox, HD YouTube, web apps) run smoothly</td>
+                    <td class="col-kanso">Modern browsers (Firefox, HD YouTube, web apps) isolated inside <strong>App Jail</strong></td>
                     <td>Heavy background scans &amp; bloat competing for CPU/RAM</td>
                 </tr>
             </tbody>
@@ -133,7 +133,9 @@
             <h3 style="margin-top:0; color:#1c5ca8;">Modern Browsers &amp; HD Video</h3>
             <p style="color:#363c44; font-size:0.94em; margin-bottom:0;">
                 Watch HD YouTube in Firefox, run modern web apps, and browse without background
-                telemetry daemons or forced updaters chewing through your battery and fan curve.
+                telemetry daemons or forced updaters chewing through your battery and fan curve&mdash;with
+                Firefox isolated inside <strong>App Jail</strong> so web browsing can&rsquo;t touch your
+                personal files or credentials.
             </p>
         </div>
 
@@ -152,12 +154,12 @@
             People want a simple <strong>point, click, and run</strong> software ecosystem&mdash;not a
             scavenger hunt through sketchy installer EXEs or a 20-step terminal puzzle. Our fast-growing
             <strong>Kanso-Ports</strong> and <strong>KansoOS</strong> repositories deliver clean,
-            self-contained <code>.hpkg</code> packages with 1-click installs.
+            self-contained <code>.kpac</code> packages with 1-click installs.
         </p>
         <p style="color:#363c44;">
             <strong>Commercial software is welcome here.</strong> Unlike ecosystems that are hostile to
             paid or proprietary software, KansoOS supports independent and commercial vendors cleanly
-            (with signed <code>.hpkg</code> packages actively on the roadmap).
+            with Ed25519-signed <code>.kpac</code> packages.
         </p>
         <p style="color:#363c44; margin-bottom:0;">
             <strong>Easy app bring-up &amp; GUI porting services:</strong> Because our underlying core is
