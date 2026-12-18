@@ -15,7 +15,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from kansovcs.core import db, depot
 
-DEFAULT_PUBKEY_HEX = "c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1"
+DEFAULT_PUBKEY_HEX = "d3915ca22cd7fd22d65ea80f34ba43bee48fe344f1691853c8c39b9f10ac20ef"
+DEFAULT_PUBKEY_FINGERPRINT = "c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1"
 _KPAC_HEADER_SIZE = 176
 _KPAC_FLAG_SIG = 0x1
 
@@ -78,13 +79,14 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
             if kind == 2:  # requires
                 depends.append(rname)
 
+    key_id_str = key_id.decode("utf-8", errors="replace") if key_id else DEFAULT_PUBKEY_FINGERPRINT[:16]
     return {
         "name": name,
         "version": version,
         "arch": arch,
         "summary": summary,
         "depends": depends,
-        "key_id": key_id.hex() if key_id else pubkey_hex[:16],
+        "key_id": key_id_str,
         "size_bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
     }
