@@ -159,7 +159,7 @@
                 </tr>
                 <tr>
                     <td><strong>Init &amp; Boot Overhead</strong></td>
-                    <td class="col-kanso">Native <code>Init</code> &amp; <code>ServiceDaemon</code> (dozens of KB each, near-zero RAM, ~10s boot from POST)</td>
+                    <td class="col-kanso">Native <code>Init</code> &amp; core daemons (sub-1 MB each: <code>init</code> ~688 KB, <code>kanso-jaild</code> ~62 KB; ~10s boot from POST)</td>
                     <td>Haiku <code>launch_daemon</code>, low RAM</td>
                     <td>Debian <code>systemd</code>/<code>udev</code>/<code>dbus</code> (~35&ndash;55 units, ~250&ndash;400 MB idle desktop RAM, ~3&ndash;5+ GB disk)</td>
                 </tr>

@@ -185,7 +185,8 @@
         <div class="arch-detail" id="arch-detail">
             <h3 id="arch-detail-title">Lightweight Native Core</h3>
             <p id="arch-detail-body">
-                Tiny native binaries (dozens of KB each, near-zero RAM) handling PID 1 init, structured
+                Compact native binaries (sub-1 MB each, e.g. PID 1 <code>init</code> ~688 KB,
+                <code>kanso-jaild</code> ~62 KB, <code>kanso-login</code> ~334 KB) handling PID 1 init, structured
                 service supervision, and capability-enforced VFS boundaries directly over Linux syscalls&mdash;giving
                 ~10-second POST-to-desktop boot times without systemd or Debian bloat.
             </p>
@@ -364,7 +365,7 @@
         },
         core: {
             title: 'Lightweight Native Core — Init, ServiceDaemon & Capability VFS',
-            body: 'Tiny native binaries (dozens of KB each, near-zero RAM) handling PID 1 init, structured service supervision, and capability-enforced VFS boundaries directly over Linux syscalls—giving ~10-second POST-to-desktop boot times without systemd or Debian bloat.'
+            body: 'Compact native binaries (sub-1 MB each—PID 1 init ~688 KB, kanso-jaild ~62 KB, kanso-login ~334 KB) handling PID 1 init, structured service supervision, App Jail isolation, and capability-enforced VFS boundaries directly over Linux syscalls—giving ~10-second POST-to-desktop boot times without systemd or Debian bloat.'
         },
         kernel: {
             title: 'Upstream Linux Kernel — Stock Hardware & Power Management',
