@@ -86,8 +86,8 @@
 
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-bottom:22px;">
         <div class="sec-card" style="border-left:none; border-top:3px solid #1c5ca8; padding:12px 16px;">
-            <div style="font-size:1.3em; font-weight:800; color:#1c5ca8;">~0.1x / Full Disk</div>
-            <div style="font-size:0.82em; color:#5d646d;">VFS metadata overhead &amp; full disk speed on large files</div>
+            <div style="font-size:1.3em; font-weight:800; color:#1c5ca8;">~0.1s / Full Disk</div>
+            <div style="font-size:0.82em; color:#5d646d;">List 5,000 files or read 200 files in ~0.1s; full disk speed on large files</div>
         </div>
         <div class="sec-card" style="border-left:none; border-top:3px solid #1c5ca8; padding:12px 16px;">
             <div style="font-size:1.3em; font-weight:800; color:#1c5ca8;">App Jail</div>
@@ -140,9 +140,11 @@
                 atomic transactions and instant SQL auditability.
             </p>
             <p style="color:#363c44; font-size:0.93em;">
-                <strong>Closed the performance gap:</strong> After eliminating leaks and tuning the VFS hot path,
-                small metadata operations run with ~0.1x overhead while large-file I/O streams at full native
-                disk speed.
+                <strong>Measured VFS speed:</strong> Checking a file takes <strong>0&ndash;1 queries</strong>
+                (6&ndash;19 syscalls, down from ~380), listing 5,000 files or reading 200 small files takes
+                <strong>~0.1 s</strong> (down from ~11 s / ~2.0 s), reading 5,000 files takes <strong>~1.9 s</strong>,
+                and large-file I/O streams at full native disk speed. Small-file creation is currently 8 queries
+                (~91 syscalls, down from ~790) and remains under active benchmarking and optimization.
             </p>
             <p style="color:#363c44; font-size:0.93em; margin-bottom:0;">
                 <strong>Massive reduction in attack surface:</strong> Centralizing state in PostgreSQL alongside
