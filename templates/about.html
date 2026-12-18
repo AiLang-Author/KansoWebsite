@@ -163,7 +163,7 @@
         <div class="arch-stack" id="arch-stack">
             <button type="button" class="arch-layer" data-layer="apps">
                 <strong>Applications</strong>
-                <span>Native <code>.hpkg</code> &amp; commercial software</span>
+                <span>Native <code>.kpac</code> &amp; commercial software</span>
             </button>
             <button type="button" class="arch-layer" data-layer="desktop">
                 <strong>Desktop &amp; Userland</strong>
@@ -231,10 +231,8 @@
             sprawling middleware or excess baggage.
         </p>
         <p style="color:#363c44;">
-            <strong>The <code>.hpkg</code> package format (with signed apps on the roadmap).</strong> We&rsquo;re
-            keeping the <code>.hpkg</code> format because it&rsquo;s clean, structured, and fits the Haiku/BeOS
-            heritage well, with signed applications actively on the work list so you have cryptographic
-            verification where you want it.
+            <strong>Ed25519-signed <code>.kpac</code> package format.</strong> Built for clean,
+            self-contained packaging and cryptographic verification out of the box.
         </p>
         <p style="color:#363c44;">
             <strong>Complete freedom to write, port, or source your own software.</strong> Want to install a
@@ -357,8 +355,8 @@
 
     var layers = {
         apps: {
-            title: 'Applications — Native .hpkg & Commercial Software',
-            body: 'Point, click, and run software packaged cleanly as transactional .hpkg bundles via Kanso-Ports. Modern browsers (Firefox, HD video), developer tools, and commercial/proprietary apps are all welcome—with signed .hpkg packages on the roadmap.'
+            title: 'Applications — Native .kpac & Commercial Software',
+            body: 'Point, click, and run software packaged cleanly as Ed25519-signed .kpac bundles via Kanso-Ports and Kanso Depot. Modern browsers (Firefox in App Jail, HD video), developer tools, and commercial/proprietary apps are all welcome.'
         },
         desktop: {
             title: 'Desktop & Userland — BeOS / Haiku Heritage',

@@ -69,14 +69,57 @@
 {% block content %}
 <div class="container-wide">
     <section class="compare-hero">
-        <h1 style="margin:0 0 8px 0;">KansoOS vs. Haiku vs. Vitruvian</h1>
-        <p style="color:#363c44; margin:0; font-size:1.05em; max-width:880px;">
-            All three projects share the same goal: preserving the fast, uncluttered desktop ergonomics
-            and responsive multi-threaded feel of BeOS. Where they differ is how they solve modern hardware
-            support&mdash;and how ruthlessly they cut system bloat, runtime overhead, and long-term kernel
-            maintenance cost.
+        <h1 style="margin:0 0 8px 0;">KansoOS vs. Haiku vs. Linux Compatibility Layers</h1>
+        <p style="color:#363c44; margin:0; font-size:1.05em; max-width:900px;">
+            Several projects share a love for BeOS&rsquo;s speed, clean APIs, and clutter-free desktop.
+            Where they differ is what each project optimizes for at the kernel, graphics, and userland layers:
+            <strong>bespoke kernel purity</strong> (Haiku), <strong>Linux/Wayland compatibility shims</strong>
+            (Vitruvian &amp; hosted Haiku layers), or a <strong>direct Linux-core desktop OS</strong>
+            (KansoOS).
         </p>
     </section>
+
+    <h2>Three Approaches to a Modern BeOS-Inspired Desktop</h2>
+    <div class="arch-grid" style="margin-bottom:24px;">
+        <div class="arch-card kanso">
+            <h3 style="margin-top:0; color:#8a5a00;">1. Direct Linux-Core Desktop OS (KansoOS)</h3>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Optimizes for:</strong> A cohesive, standalone desktop OS running directly on the upstream
+                Linux kernel&mdash;replacing <code>systemd</code>/Wayland/POSIX sprawl with a lightweight native
+                core, Haiku-derived UI, PostgreSQL Capability VFS (<code>~0.1s</code> for 5,000-file listings),
+                default <strong>App Jail</strong> isolation, and Ed25519-signed <code>.kpac</code> packages.
+            </p>
+            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
+                <strong>The result:</strong> ~10-second POST-to-desktop boots, ~250 MB base OS + desktop RAM,
+                full Linux hardware &amp; S0ix sleep support, and zero DKMS or distro maintenance debt.
+            </p>
+        </div>
+
+        <div class="arch-card haiku">
+            <h3 style="margin-top:0; color:#166530;">2. Bespoke Kernel &amp; Stack (Haiku)</h3>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Optimizes for:</strong> Preserving a pure, single-team OS from its NewOS-derived kernel
+                up through <code>libbe</code>, <code>libroot</code>, and <code>.hpkg</code> packages.
+            </p>
+            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
+                <strong>The trade-off:</strong> Maintaining custom GPU, Wi-Fi 6/7, USB4, and S0ix power drivers
+                from scratch takes decades, and the traditional single-user model lacks modern capability isolation.
+            </p>
+        </div>
+
+        <div class="arch-card vitruvian">
+            <h3 style="margin-top:0; color:#1c5ca8;">3. Linux Runtime &amp; Compatibility Layers (Vitruvian &amp; Hosted Layers)</h3>
+            <p style="color:#363c44; font-size:0.93em;">
+                <strong>Optimizes for:</strong> Running unmodified Haiku/BeOS applications on top of a standard
+                Linux distribution (e.g. Debian + <code>nexus-dkms</code>, or Wayland/X11 translation layers).
+            </p>
+            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
+                <strong>The trade-off:</strong> Layering a BeOS runtime over conventional distro userland
+                (<code>systemd</code>/<code>udev</code>/<code>dbus</code>), translation shims, or out-of-tree
+                DKMS modules trades away directness, boot simplicity, and native capability boundaries.
+            </p>
+        </div>
+    </div>
 
     <h2>Architectural Comparison</h2>
     <div class="compare-table-wrap">
@@ -134,7 +177,7 @@
                 </tr>
                 <tr>
                     <td><strong>Package Format</strong></td>
-                    <td class="col-kanso">Self-contained <code>.hpkg</code> transactional packages (<code>Kanso-Ports</code>), no <code>systemd</code>/<code>apt</code></td>
+                    <td class="col-kanso">Ed25519-signed <code>.kpac</code> packages (<code>Kanso-Ports</code>), no <code>systemd</code>/<code>apt</code></td>
                     <td>Self-contained <code>.hpkg</code> transactional packages</td>
                     <td>Debian <code>.deb</code> packages &amp; APT repositories (<code>vos-archive</code>)</td>
                 </tr>
@@ -186,50 +229,7 @@
             <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
                 <strong>KansoOS lets Linux do what Linux already won:</strong> we inherit full hardware, GPU, and
                 laptop power management upstream, and spend our engineering budget on the desktop, capability VFS,
-                and clean <code>.hpkg</code> tooling.
-            </p>
-        </div>
-    </div>
-
-    <h2>Three Distinct Architectures</h2>
-    <div class="arch-grid">
-        <div class="arch-card kanso">
-            <h3 style="margin-top:0; color:#8a5a00;">KansoOS: Stock Linux Hardware, Lightweight Core</h3>
-            <p style="color:#363c44; font-size:0.93em;">
-                Pairs an upstream Linux kernel (Buildroot) with a lightweight native core (<code>Init</code>,
-                <code>ServiceDaemon</code>, capability-enforced <code>FileTree</code> VFS, structured
-                <code>Schema</code> state), Haiku&rsquo;s UI and desktop userland (<code>libkanso</code> over glibc),
-                and a rebuilt <code>media_server</code> (PipeWire + direct ALSA).
-            </p>
-            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
-                <strong>The win:</strong> Full modern hardware and S0ix support, ~10-second POST-to-desktop boots,
-                tiny KB-scale system binaries, <code>.hpkg</code> hygiene, and zero DKMS or Debian maintenance debt.
-            </p>
-        </div>
-
-        <div class="arch-card haiku">
-            <h3 style="margin-top:0; color:#166530;">Haiku: The Pure BeOS Continuation</h3>
-            <p style="color:#363c44; font-size:0.93em;">
-                Maintains the original BeOS architecture from its NewOS-derived kernel up through <code>libbe</code>,
-                <code>libroot</code>, and <code>.hpkg</code> transactional packages.
-            </p>
-            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
-                <strong>The trade-off:</strong> End-to-end purity comes at a steep driver cost&mdash;maintaining
-                FreeBSD/Linux compatibility shims for modern GPUs, Wi-Fi 6/7, USB4, and S0ix sleep is an ongoing
-                bottleneck for a small team.
-            </p>
-        </div>
-
-        <div class="arch-card vitruvian">
-            <h3 style="margin-top:0; color:#1c5ca8;">Vitruvian (V\OS): Haiku Userland on Debian + Nexus</h3>
-            <p style="color:#363c44; font-size:0.93em;">
-                Hosts Haiku&rsquo;s C++ userland and <code>app_server</code> (without X11/Wayland) on top of
-                Debian 13 (trixie) and <code>nexus-dkms</code> kernel modules.
-            </p>
-            <p style="color:#5d646d; font-size:0.91em; margin-bottom:0;">
-                <strong>The trade-off:</strong> Gains Linux drivers, but inherits Debian&rsquo;s <code>apt</code>/<code>.deb</code>
-                and <code>systemd</code>/<code>udev</code>/<code>dbus</code> footprint (~250&ndash;400 MB idle RAM,
-                ~3&ndash;5+ GB disk) plus out-of-tree DKMS kernel module maintenance.
+                App Jail, and signed <code>.kpac</code> tooling.
             </p>
         </div>
     </div>
@@ -238,16 +238,17 @@
     <div class="card">
         <p style="color:#363c44;">
             <strong>KansoOS</strong> is built for users who want stock Linux hardware support, ~10-second
-            POST-to-desktop boots, and PipeWire/ALSA audio paired with a tiny, capability-enforced lightweight
-            core, <code>.hpkg</code> hygiene, and zero distro or DKMS bloat.
+            POST-to-desktop boots, ~250 MB base RAM, and PipeWire/ALSA audio paired with a lightweight native
+            core, Capability VFS + App Jail, signed <code>.kpac</code> packages, and zero distro or DKMS debt.
         </p>
         <p style="color:#363c44;">
             <strong>Haiku</strong> is built for users who want the classic NewOS/BeOS kernel architecture preserved
             end-to-end on supported hardware.
         </p>
         <p style="color:#363c44; margin-bottom:0;">
-            <strong>Vitruvian</strong> is built for users who want a Debian-backed system running Haiku&rsquo;s C++
-            userland through custom Nexus kernel bridge modules.
+            <strong>Vitruvian &amp; hosted compatibility layers</strong> are built for users who want to run
+            unmodified Haiku binaries on top of a conventional Linux distribution and kernel bridge or display
+            translation layer.
         </p>
     </div>
 </div>
