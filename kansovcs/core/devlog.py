@@ -159,6 +159,69 @@ def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
 
 ESSAYS = [
     {
+        "slug": "why-kansoos-core-is-written-in-ailang",
+        "title": "Why KansoOS's Core Is Written in AILang",
+        "date": "Dec 18, 2026",
+        "tag": "Architecture & Tooling",
+        "subtitle": "How a custom, self-hosting bare-metal systems language powers KansoOS's sub-megabyte core daemons and ~10-second boot.",
+        "sections": [
+            {
+                "heading": "What Is Actually Inside rootfs.ext2",
+                "paragraphs": [
+                    "People looking at KansoOS's rootfs.ext2 image often ask how the core system daemons stay so small—and how one developer using AI tooling ships 80 to 240 commits a week across an entire operating system without drowning in build times or boilerplate.",
+                    "This is what debugfs reports for the compiled core binaries inside KansoOS's root filesystem:",
+                ],
+                "bullets": [
+                    "/sbin/init: 704,595 bytes (~688 KB)",
+                    "/usr/lib/kanso/kanso-screen: 500,476 bytes (~489 KB)",
+                    "/usr/lib/kanso/kanso-accounts: 445,918 bytes (~435 KB)",
+                    "/usr/lib/kanso/kanso-login: 341,532 bytes (~334 KB)",
+                    "/usr/lib/kanso/kanso-bootsplash: 269,326 bytes (~263 KB)",
+                    "/usr/lib/kanso/kanso-jaild: 63,512 bytes (~62 KB)",
+                    "/usr/lib/kanso/kanso-coldplug: 22,536 bytes (~22 KB)",
+                ],
+            },
+            {
+                "heading": "1. Why Build a Systems Language for an OS?",
+                "paragraphs": [
+                    "Together, that native init, sandboxing, coldplug, login, and display bring-up stack weighs roughly 2.3 MB on disk—and the core service/sandbox layer (init, kanso-jaild, kanso-coldplug) is under 800 KB. Those numbers aren't hand-rolled assembly; they come from AILang, a statically typed, self-hosting bare-metal systems language.",
+                    "KansoOS pairs a C++ Haiku-derived desktop toolkit (libkanso, app_server, Tracker) with a native OS core on top of the upstream Linux kernel. For that core—PID 1 init, kanso-jaild, the Capability VFS, and core utilities—traditional languages forced an awkward trade-off: C gives small binaries and direct syscalls but pushes bounds and string discipline onto manual checks, while modern C++ and Rust often pull in template/monomorphization bloat, slow compile loops, and dense syntax.",
+                    "AILang sits in between: a constrained, regular syntax paired with low-level systems primitives (io_uring, futex, pidfd, memfd, direct memory/SIMD primitives) that compiles straight to native machine code and compiles itself (ailang.x).",
+                ],
+                "bullets": [],
+            },
+            {
+                "heading": "2. Designed for Human-AI Pair Programming (and grep)",
+                "paragraphs": [
+                    "Most programming languages were designed before AI-assisted engineering existed—full of implicit rules, overlapping syntactic sugar, and context-dependent overloading that trip up both tired humans and LLMs. AILang enforces consistency over syntax variety:",
+                ],
+                "bullets": [
+                    "Primitives, arguments, functions, and subroutines follow uniform shapes across the entire language.",
+                    "Every construct is straightforward to locate with plain grep, audit in a diff, and verify without chasing macro expansions or header cascades.",
+                    "Because the surface grammar is predictable, human-AI pair programming produces clean systems code on the first pass instead of fighting borrow-checker puzzles or C++ template errors.",
+                ],
+            },
+            {
+                "heading": "3. Native Code Without Runtime Bloat",
+                "paragraphs": [
+                    "Because AILang compiles directly to native machine code with explicit control over memory layout and kernel syscalls, small binaries do not mean slow code. In AiLang_CoreUtils benchmarks against GNU grep 3.11 across 14 workloads:",
+                ],
+                "bullets": [
+                    "AILang grep beat GNU grep in 13 out of 14 tests—up to 2.77x faster on word matches (-w) and 1.65x faster on rare-pattern scans while producing identical output.",
+                    "14x smaller binary: 118 KB for AILang grep, compared to 1.7 MB for GNU grep.",
+                ],
+            },
+            {
+                "heading": "Inspect the Code",
+                "paragraphs": [
+                    "That same architecture—zero runtime bloat, direct Linux syscalls, and predictable native codegen—is why kanso-jaild fits in 62 KB, kanso-coldplug fits in 22 KB, and KansoOS boots from POST to desktop in ~10 seconds inside ~250 MB of RAM.",
+                    "AILang is self-hosting today and progressing toward v1.0.0 on December 31, 2026, complete with its own LSP (ailang_lsp), coreutils, and systems libraries. The compiler and benchmarks are open to inspect directly in the AILang self-hosting repository.",
+                ],
+                "bullets": [],
+            },
+        ],
+    },
+    {
         "slug": "paying-down-32-bit-beos-debt",
         "title": "Paying Down 32-Bit BeOS Debt: Signed Counts vs. Unsigned Sizes",
         "date": "Dec 18, 2026",
