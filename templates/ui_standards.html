@@ -167,36 +167,88 @@
         </p>
     </div>
 
-    <h2 class="ui-section-title" style="border-left-color:#a61d24;">Zero-Tolerance Rejection Criteria (App Store Gates)</h2>
+    <h2 class="ui-section-title" style="border-left-color:#d1a300;">App Store UI Integration Tiers (Honest Ratings Over Gatekeeping)</h2>
+    <div class="ui-callout-card" style="margin-bottom:16px;">
+        <p style="color:#363c44; margin:0; font-size:0.95em; line-height:1.6;">
+            KansoOS welcomes ported applications&mdash;useful tools should not be locked out just because they
+            started on another OS. However, we refuse to pretend a quick port offers the same experience as
+            native software. Instead of silent rejections, every <code>.kpac</code> listing on the
+            <a href="/depot">Kanso App Store</a> displays a transparent <strong>UI Integration Tier</strong>:
+        </p>
+    </div>
+    <div class="ui-grid" style="margin-bottom:22px;">
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">Tier 1</span>Kanso Native (Gold / Verified)</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Built directly on <code>app_server</code> (<code>BWindow</code>, <code>BView</code>,
+                <code>BLayoutBuilder</code>). Follows full HIG discoverability, uses system <code>ui_color</code>
+                metrics, integrates with <code>BFilePanel</code> / <strong>App Jail</strong>, and requires zero
+                terminal setup. Earns featured placement and priority search ranking.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">Tier 2</span>Well-Integrated Port (Silver)</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Uses a cross-platform toolkit (such as Qt or SDL) or compatibility layer, but the maintainer did
+                the integration work: native window tabs, system theme colors, <code>BFilePanel</code> dialogs,
+                MIME registration, and GUI-accessible settings.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">Tier 3</span>Low Integration (Flagged)</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Unadapted ports carrying custom client-side borders, hardcoded themes, non-native file pickers,
+                or terminal-only setup. Allowed in the store, but visibly marked
+                <strong>&ldquo;Foreign UI / Low Integration&rdquo;</strong> with a breakdown of what fails.
+            </p>
+        </div>
+    </div>
+
+    <h2 class="ui-section-title" style="border-left-color:#a61d24;">Ported Apps &amp; Audit Rules (What Drops a Rating)</h2>
     <div class="ui-grid">
         <div class="ui-card red">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>The Terminal Litmus Test</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>No Foreign Window Chrome</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                If any feature requires editing a dotfile, setting an environment variable, or passing a CLI
-                flag to configure, it fails. Provide a <code>BCheckBox</code>, <code>BMenuField</code>, or
-                <code>BTextControl</code>.
+                Drawing custom GTK/Electron titlebars and close buttons instead of letting
+                <code>app_server</code> manage window tabs immediately drops an app to
+                <strong>Low Integration</strong>.
             </p>
         </div>
         <div class="ui-card red">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>The &ldquo;Mystery Meat&rdquo; Audit</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Replace Toolkit File Pickers</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Foreign file dialogs that ignore <strong>App Jail</strong> capability handles and expose raw
+                UNIX paths instead of native <code>BFilePanel</code> dialogs will be flagged.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Wrap CLI-Only Flags in a Native Launcher</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                If porting a tool that relies on CLI flags or dotfiles, ship a lightweight native
+                <code>BWindow</code> wrapper (<code>BCheckBox</code>, <code>BMenuField</code>,
+                <code>BTextControl</code>) rather than telling users to open Terminal.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Honor System Fonts &amp; Colors</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Hardcoded pixel sizes and foreign CSS/Qt themes that ignore KansoOS <code>ui_color</code> and
+                font settings lower the app&rsquo;s UI rating.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">05</span>No &ldquo;Mystery Meat&rdquo; Controls</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
                 Icon-only toolbars without tooltips (<code>SetToolTip</code>), flat borderless buttons that
-                look like static labels, and hidden hover-only controls are automatic rejections.
+                look like static labels, and hidden hover-only controls fail discoverability audits.
             </p>
         </div>
         <div class="ui-card red">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>The 16ms Main-Thread Freeze Rule</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">06</span>16ms Freeze &amp; Bloat Ceilings</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Any UI action that blocks the <code>BWindow</code> looper for more than 16ms violates
-                responsiveness standards. File I/O, network calls, and archive extraction must run in a
-                background <code>BLooper</code> or <code>BHandler</code>.
-            </p>
-        </div>
-        <div class="ui-card red">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>The RAM &amp; Binary Bloat Ceiling</h3>
-            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Bundled Chromium/Electron/CEF runtimes or redundant static libraries are rejected when native
-                <code>BView</code>, <code>BTextView</code>, or system kits exist.
+                Never block the <code>BWindow</code> looper &gt;16ms (offload I/O to a background
+                <code>BLooper</code>/<code>BHandler</code>), and do not bundle Chromium/Electron when native
+                system kits exist.
             </p>
         </div>
     </div>

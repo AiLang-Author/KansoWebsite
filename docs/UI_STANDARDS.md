@@ -10,12 +10,22 @@ Classic desktop pioneers—from early Apple Human Interface research to BeOS and
 4. **Desktop Ergonomics First, Clean Touch Isolation:** Never cripple desktop PCs by forcing tablet/phone ergonomics onto mouse-and-keyboard workflows. Keep UI layout and input handling cleanly isolated so dedicated touchscreen controls can be added later without distorting the desktop.
 5. **BeOS & Haiku Heritage:** BeOS and Haiku were designed around these principles from day one—responsive per-window threads, single-purpose preference panels, natural drag-and-drop, and unmistakable controls.
 
-## 2. Zero-Tolerance Rejection Criteria (App Store Gates)
+## 2. App Store UI Integration Tiers (Honest Ratings Over Gatekeeping)
 
-1. **The Terminal Litmus Test:** Any feature requiring a dotfile edit, environment variable, or CLI flag fails. Provide a `BCheckBox`, `BMenuField`, or `BTextControl`.
-2. **The "Mystery Meat" Audit:** Icon-only toolbars without `SetToolTip`, flat borderless buttons looking like static labels, and hover-only controls are automatic rejections.
-3. **The 16ms Main-Thread Freeze Rule:** Blocking the `BWindow` looper for >16ms violates responsiveness. File I/O, network calls, and archive extraction must run in a background `BLooper` or `BHandler`.
-4. **The RAM & Binary Bloat Ceiling:** Bundled Chromium/Electron/CEF runtimes or redundant static libraries are rejected when native `BView`, `BTextView`, or system kits exist.
+KansoOS welcomes ported applications, but uses a transparent UI Integration Tier on every `.kpac` listing instead of pretending quick ports match native software:
+
+- **Tier 1 — Kanso Native (Gold / Verified):** Built directly on `app_server` (`BWindow`, `BView`, `BLayoutBuilder`), uses `ui_color`, integrates with `BFilePanel` / App Jail, and requires zero terminal setup.
+- **Tier 2 — Well-Integrated Port (Silver):** Cross-platform toolkit (Qt, SDL, etc.) adapted cleanly with native window tabs, system theme colors, `BFilePanel`, MIME registration, and GUI settings.
+- **Tier 3 — Low Integration (Flagged):** Unadapted ports with custom CSD borders, hardcoded themes, non-native file pickers, or terminal-only setup. Downloadable, but visibly labeled `"Foreign UI / Low Integration"`.
+
+### What Drops a Rating (Ported Apps & Audit Rules)
+
+1. **No Foreign Window Chrome:** Drawing custom GTK/Electron titlebars instead of letting `app_server` manage window tabs drops an app to Low Integration.
+2. **Replace Toolkit File Pickers:** Foreign file dialogs that ignore App Jail capability handles instead of using `BFilePanel` are flagged.
+3. **Wrap CLI-Only Flags in a Native Launcher:** Ship a lightweight `BWindow` wrapper (`BCheckBox`, `BMenuField`, `BTextControl`) around CLI-only or dotfile-configured tools.
+4. **Honor System Fonts & Colors:** Hardcoded pixel sizes and foreign themes ignoring `ui_color` reduce the UI rating.
+5. **No "Mystery Meat" Controls:** Icon-only toolbars need `SetToolTip`; buttons must have visible borders/bevels.
+6. **16ms Freeze & Bloat Ceilings:** Never block the `BWindow` looper >16ms; do not bundle Chromium/Electron when native system kits exist.
 
 ## 3. UI Engineering Standard & API Mandates
 
