@@ -204,7 +204,7 @@ def add_post(conn, user: dict, thread_id: int, body: str) -> int:
         INSERT INTO forum_posts (thread_id, author_id, body)
         VALUES (%s, %s, %s)
         RETURNING post_id
-    """, (thread_id, user["user_id"], clean_body), commit=False)
+    """, (thread_id, user["user_id"], clean_body))
     db.execute(conn, """
         UPDATE forum_threads
            SET reply_count = reply_count + 1,
