@@ -97,12 +97,40 @@ _CATEGORY_EXACT = {
 }
 
 
-def _classify_package(name: str, summary: str, kind: str) -> str:
+_PORTS_DIR_MAP = {
+    "net-": "Internet & Networking",
+    "www-": "Internet & Networking",
+    "mail-": "Internet & Networking",
+    "media-gfx": "Graphics & Design",
+    "media-": "Multimedia & Audio",
+    "app-office": "Productivity & Office",
+    "app-text": "Productivity & Office",
+    "app-editors": "Productivity & Office",
+    "dev-": "Development & Engineering",
+    "sci-": "Development & Engineering",
+    "games-": "Games",
+    "app-arch": "System & Utilities",
+    "app-admin": "System & Utilities",
+    "sys-": "System & Utilities",
+}
+
+
+def _category_from_ports_path(path: str) -> str:
+    top = path.split("/", 1)[0].lower()
+    for prefix, cat in _PORTS_DIR_MAP.items():
+        if top.startswith(prefix):
+            return cat
+    return ""
+
+
+def _classify_package(name: str, summary: str, kind: str, repo_category: str = "") -> str:
     if kind == "cli":
         return "Command-line Tools"
     low_name = name.lower()
     if low_name in _CATEGORY_EXACT:
         return _CATEGORY_EXACT[low_name]
+    if repo_category:
+        return repo_category
     low_sum = summary.lower()
     if any(k in low_sum for k in ("browser", "mail", "http", "web ", "irc", "ftp", "ssh")):
         return "Internet & Networking"
@@ -119,9 +147,10 @@ def _classify_package(name: str, summary: str, kind: str) -> str:
     return "System & Utilities"
 
 
-def _build_origin_index(conn, objects_dir: str) -> dict[str, str]:
-    """Build {lowercase_pkg_name: origin_url} from Kanso-Ports recipes and KansoOS apps."""
+def _build_origin_index(conn, objects_dir: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Build ({pkg: origin_url}, {pkg: category}) from Kanso-Ports recipes and KansoOS."""
     origins: dict[str, str] = {}
+    categories: dict[str, str] = {}
 
     kanso_repo = repo_mod.get_repo(conn, "KansoOS")
     if kanso_repo:
@@ -131,6 +160,8 @@ def _build_origin_index(conn, objects_dir: str) -> dict[str, str]:
             if len(parts) >= 4 and parts[0] == "src" and parts[1] == "kanso" and parts[2] in ("apps", "preferences"):
                 app_key = parts[3].lower()
                 origins.setdefault(app_key, "/repo/KansoOS")
+                if parts[2] == "preferences":
+                    categories.setdefault(app_key, "System & Utilities")
 
     ports_repo = repo_mod.get_repo(conn, "Kanso-Ports")
     if ports_repo and os.path.isdir(objects_dir):
@@ -152,8 +183,12 @@ def _build_origin_index(conn, objects_dir: str) -> dict[str, str]:
                 pass
             origins.setdefault(pkg_key, url)
             origins.setdefault(folder_key, url)
+            cat = _category_from_ports_path(path)
+            if cat:
+                categories.setdefault(pkg_key, cat)
+                categories.setdefault(folder_key, cat)
 
-    return origins
+    return origins, categories
 
 
 def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str) -> dict:
@@ -265,7 +300,7 @@ def main() -> int:
         os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "objects")),
     )
     try:
-        origins = _build_origin_index(conn, objects_dir)
+        origins, repo_categories = _build_origin_index(conn, objects_dir)
         db.execute(
             conn,
             "INSERT INTO depot_releases (os_version, latest_os) VALUES (%s, %s) ON CONFLICT (os_version) DO NOTHING",
@@ -286,7 +321,12 @@ def main() -> int:
                 continue
 
             origin_url = origins.get(info["name"].lower(), "")
-            category = _classify_package(info["name"], info["summary"], info.get("kind", "app"))
+            category = _classify_package(
+                info["name"],
+                info["summary"],
+                info.get("kind", "app"),
+                repo_categories.get(info["name"].lower(), ""),
+            )
             depot.upsert_package(
                 conn,
                 name=info["name"],
