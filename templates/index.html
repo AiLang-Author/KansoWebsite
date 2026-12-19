@@ -291,6 +291,34 @@
                 </div>
             </details>
         </article>
+
+        <article class="policy-card" style="border-left-color:#166530;">
+            <div class="card-header" style="margin-bottom:6px;">
+                <span class="card-title">Additional Reading: The Power of 10 (NASA / JPL)</span>
+                <span class="badge" style="background:#e6f4ea; color:#166530; border:1px solid #74b887;">Recommended Reading</span>
+            </div>
+            <div class="policy-callout" style="background:rgba(22, 101, 48, 0.06); border-color:rgba(22, 101, 48, 0.24);">
+                <strong>Attribution:</strong> Created in 2006 by <strong>Gerard J. Holzmann</strong> of <strong>NASA&rsquo;s Jet Propulsion Laboratory (JPL)</strong> (<em>&ldquo;The Power of 10: Rules for Developing Safety-Critical Code&rdquo;</em>) to make safety-critical C code reliable, readable, and verifiable by static analysis tools.
+                <a href="https://spinroot.com/gerard/pdf/P10.pdf" target="_blank" rel="noopener" style="margin-left:6px;">Read the original Power of Ten PDF &rarr;</a>
+            </div>
+            <details class="policy-toggle">
+                <summary>Read all 10 Power of 10 rules &#9662;</summary>
+                <div class="policy-body">
+                    <div class="rule-grid" style="margin-bottom:0;">
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">01</span><strong>Restrict control flow.</strong> Avoid complex flow constructs like <code>goto</code>, <code>setjmp</code>, <code>longjmp</code>, and direct or indirect recursion so code execution paths remain predictable and easy to analyze.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">02</span><strong>Give all loops a fixed upper bound.</strong> Every loop must have a statically provable upper limit on iterations to prevent runaway code or infinite loops.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">03</span><strong>Avoid dynamic memory allocation after initialization.</strong> Do not use heap allocation (such as <code>malloc</code> or <code>free</code>) once system startup finishes, eliminating memory leaks, fragmentation, and mid-mission out-of-memory errors.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">04</span><strong>Limit functions to a single printed page.</strong> Keep functions short&mdash;roughly 60 lines maximum&mdash;so each routine remains a single, easily understood logical unit.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">05</span><strong>Use a minimum of two assertions per function.</strong> Add side-effect-free runtime assertions to verify anomalous conditions, parameter boundaries, and return assumptions.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">06</span><strong>Declare data objects at the smallest possible scope.</strong> Keep variables strictly localized to hide data and prevent unintended state changes across unrelated functions.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">07</span><strong>Check all return values and parameters.</strong> Every calling function must validate non-void return values (or explicitly cast them to <code>(void)</code> when intentionally ignored), and every function must check the validity of its input parameters.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">08</span><strong>Limit preprocessor usage.</strong> Restrict the preprocessor to header file inclusion (<code>#include</code>) and simple constant macros, avoiding token pasting, variable argument lists, recursive macros, and excessive conditional compilation (<code>#ifdef</code>).</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">09</span><strong>Restrict pointer usage.</strong> Allow no more than one level of pointer dereferencing (<code>*ptr</code> is permitted, <code>**ptr</code> is not), do not hide dereferences inside macros or <code>typedef</code>s, and ban function pointers completely.</div>
+                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">10</span><strong>Compile with all warnings enabled and zero static analyzer issues.</strong> Build code from day one at the compiler&rsquo;s most pedantic warning level and run daily static analysis checks until both produce zero warnings.</div>
+                    </div>
+                </div>
+            </details>
+        </article>
     </section>
 </div>
 {% endblock %}
