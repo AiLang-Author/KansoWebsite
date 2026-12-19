@@ -196,9 +196,9 @@
 
     {% if categories %}
     <div class="cat-bar">
-        <a href="/depot?os_version={{ os_info.os_version }}{% if q %}&q={{ q }}{% endif %}" class="cat-pill {% if not active_cat %}active{% endif %}">All</a>
+        <a href="/depot?os_version={{ os_info.os_version | urlencode }}{% if q %}&q={{ q | urlencode }}{% endif %}" class="cat-pill {% if not active_cat %}active{% endif %}">All</a>
         {% for c in categories %}
-            <a href="/depot?os_version={{ os_info.os_version }}&category={{ c.category }}{% if q %}&q={{ q }}{% endif %}" class="cat-pill {% if active_cat == c.category %}active{% endif %}">
+            <a href="/depot?os_version={{ os_info.os_version | urlencode }}&category={{ c.category | urlencode }}{% if q %}&q={{ q | urlencode }}{% endif %}" class="cat-pill {% if active_cat == c.category %}active{% endif %}">
                 {{ c.category }} ({{ c.count }})
             </a>
         {% endfor %}
