@@ -8,49 +8,75 @@
         border: 1px solid #cfcfc8;
         border-top: 5px solid #ffcb05;
         border-radius: 4px;
-        padding: 20px 24px;
-        margin-bottom: 16px;
+        padding: 18px 22px;
+        margin-bottom: 14px;
     }
-    .depot-controls {
+    .depot-toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
         margin-top: 12px;
     }
-    .cat-bar {
+    .depot-toolbar input[type="text"] {
+        flex: 1 1 220px;
+        min-width: 180px;
+    }
+    .depot-toolbar select {
+        width: auto;
+        padding: 6px 10px;
+        font-size: 0.9em;
+    }
+    .trust-drawer {
+        margin-top: 10px;
+        background: #f8f8f5;
+        border: 1px solid #deded6;
+        border-radius: 4px;
+        font-size: 0.82em;
+        color: #363c44;
+    }
+    .trust-drawer summary {
+        cursor: pointer;
+        padding: 7px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        user-select: none;
+        color: #363c44;
+    }
+    .trust-drawer summary:hover {
+        background: #fff8db;
+        color: #1c5ca8;
+    }
+    .trust-drawer[open] summary {
+        border-bottom: 1px solid #deded6;
+    }
+    .trust-body {
+        padding: 10px 12px;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 14px;
-    }
-    .cat-pill {
-        padding: 4px 10px;
-        border-radius: 3px;
-        border: 1px solid #cfcfc8;
-        background: #ffffff;
-        font-size: 0.85em;
-        color: #16191d;
-    }
-    .cat-pill.active {
-        background: #fff8db;
-        border-color: #d1a300;
-        color: #1c5ca8;
-        font-weight: 700;
+        gap: 12px 24px;
+        align-items: center;
+        word-break: break-all;
     }
     .depot-group {
         background: #ffffff;
         border: 1px solid #cfcfc8;
         border-left: 4px solid #1c5ca8;
         border-radius: 4px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
         overflow: hidden;
+    }
+    .depot-group.featured {
+        border-left-color: #d1a300;
     }
     .depot-group summary {
         cursor: pointer;
-        padding: 12px 16px;
+        padding: 11px 16px;
         font-weight: 700;
-        font-size: 1.02em;
+        font-size: 1em;
         color: #16191d;
         background: #fafaf7;
         display: flex;
@@ -75,16 +101,18 @@
         border: none;
         border-radius: 0;
     }
-    .pkg-row {
-        display: grid;
-        grid-template-columns: 36px minmax(150px, 1.1fr) minmax(180px, 1.7fr) auto auto;
-        gap: 12px;
-        align-items: center;
-        padding: 10px 14px;
+    .pkg-item {
         border-bottom: 1px solid #ecece6;
     }
-    .pkg-row:last-child {
+    .pkg-item:last-child {
         border-bottom: none;
+    }
+    .pkg-row {
+        display: grid;
+        grid-template-columns: 32px minmax(170px, 1.15fr) minmax(200px, 1.8fr) auto auto;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 14px;
     }
     .pkg-row:hover {
         background: #f8f8f5;
@@ -111,44 +139,19 @@
         color: #16191d;
     }
     .pkg-ver {
-        font-size: 0.82em;
+        font-size: 0.8em;
         color: #1c5ca8;
         font-weight: 700;
-        margin-left: 6px;
+        margin-left: 5px;
     }
     .pkg-cat {
-        font-size: 0.8em;
+        font-size: 0.78em;
         color: #5d646d;
-    }
-    .tier-bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        align-items: center;
-        margin-bottom: 14px;
-    }
-    .tier-pill {
-        padding: 3px 10px;
-        border-radius: 999px;
-        border: 1px solid #cfcfc8;
-        background: #fafaf7;
-        font-size: 0.8em;
-        color: #363c44;
-        text-decoration: none;
-    }
-    .tier-pill:hover {
-        border-color: #1c5ca8;
-        color: #1c5ca8;
-    }
-    .tier-pill.active {
-        background: #eef4fc;
-        border-color: #1c5ca8;
-        color: #1c5ca8;
-        font-weight: 700;
+        margin-top: 2px;
     }
     .tier-badge {
         display: inline-block;
-        font-size: 0.72em;
+        font-size: 0.7em;
         font-weight: 700;
         padding: 1px 7px;
         border-radius: 999px;
@@ -178,23 +181,67 @@
     }
     .pkg-sum {
         color: #363c44;
-        font-size: 0.9em;
+        font-size: 0.89em;
+        line-height: 1.4;
     }
-    .pkg-stats {
+    .pkg-size {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.8em;
         color: #5d646d;
         text-align: right;
         white-space: nowrap;
     }
+    .pkg-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        white-space: nowrap;
+    }
+    .btn-detail {
+        background: #f5f5f1;
+        border: 1px solid #cfcfc8;
+        border-radius: 3px;
+        padding: 4px 8px;
+        font-size: 0.8em;
+        color: #363c44;
+        cursor: pointer;
+    }
+    .btn-detail:hover {
+        border-color: #1c5ca8;
+        color: #1c5ca8;
+        background: #eef4fc;
+    }
+    .pkg-drawer {
+        display: none;
+        padding: 8px 14px 10px 58px;
+        background: #fafaf7;
+        border-top: 1px dashed #e2e2da;
+        font-size: 0.82em;
+        color: #363c44;
+        gap: 10px 20px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .pkg-item.expanded .pkg-drawer {
+        display: flex;
+    }
+    .pkg-sha {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.92em;
+        color: #5d646d;
+        word-break: break-all;
+    }
     @media (max-width: 820px) {
         .pkg-row {
             grid-template-columns: 32px 1fr;
             gap: 6px 10px;
         }
-        .pkg-sum, .pkg-stats, .pkg-dl {
+        .pkg-sum, .pkg-size, .pkg-actions {
             grid-column: 2;
             text-align: left;
+        }
+        .pkg-drawer {
+            padding-left: 14px;
         }
     }
 </style>
@@ -215,132 +262,136 @@
 
 <div class="container-wide">
     <section class="depot-hero">
-        <div class="row-between" style="align-items:flex-start; gap:14px; flex-wrap:wrap;">
-            <div>
-                <h1 style="margin:0 0 6px 0;">
-                    Kanso App Store
-                    <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee; vertical-align:middle; margin-left:6px;">
-                        Channel: {{ os_info.os_version }}
-                    </span>
-                </h1>
-                <p style="color:#363c44; margin:0; max-width:820px;">
-                    Signed <code>.kpac</code> software repository for <strong>KansoOS {{ os_info.os_version }}</strong>
-                    (<code>{{ os_info.arch }}</code>) &mdash;
-                    <strong id="pkg-visible-count">{{ packages | length }}</strong> of <strong>{{ os_info.package_count }}</strong> package{{ '' if os_info.package_count == 1 else 's' }} shown.
-                </p>
-            </div>
-            <div style="font-size:0.84em; color:#5d646d; text-align:right;">
-                <div>API: <a href="/api/depot/v1/check?os_version={{ os_info.os_version }}&arch={{ os_info.arch }}"><code>/api/depot/v1/check</code></a></div>
-                <div style="margin-top:3px;" title="Double-click a downloaded .kpac in Tracker to open Installer, or install from Terminal.">
-                    Install: Double-click <code>.kpac</code> in Tracker or run <code>kpac install &lt;pkg&gt;</code>
-                </div>
-            </div>
-        </div>
-        <div style="margin-top:10px; padding:8px 12px; background:#f5f5f1; border:1px solid #deded6; border-radius:3px; font-size:0.82em; color:#363c44; word-break:break-all;">
-            <strong>Ed25519 Signing Key Fingerprint:</strong>
-            <code>c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1</code>
+        <div class="row-between" style="align-items:baseline; gap:12px; flex-wrap:wrap;">
+            <h1 style="margin:0;">
+                Kanso App Store
+                <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee; vertical-align:middle; margin-left:6px;">
+                    Channel: {{ os_info.os_version }}
+                </span>
+            </h1>
+            <span style="color:#5d646d; font-size:0.9em;">
+                <strong id="pkg-visible-count">{{ packages | length }}</strong> of <strong>{{ os_info.package_count }}</strong> signed <code>.kpac</code> packages (<code>{{ os_info.arch }}</code>)
+            </span>
         </div>
 
-        <form method="get" action="/depot" class="depot-controls">
-            <label for="os-channel-select" style="font-size:0.86em; font-weight:700; color:#363c44;">Channel:</label>
-            <select id="os-channel-select" name="os_version" style="padding:6px 10px; width:auto;" onchange="this.form.submit()">
+        <form method="get" action="/depot" class="depot-toolbar">
+            <input id="pkg-search" type="text" name="q" value="{{ q }}" placeholder="Filter by package name or description..." autocomplete="off">
+            <select id="cat-select" name="category" aria-label="Filter by category">
+                <option value="">All Categories ({{ os_info.package_count }})</option>
+                {% for c in categories %}
+                    <option value="{{ c.category }}" {% if active_cat == c.category %}selected{% endif %}>
+                        {{ c.category }} ({{ c.count }})
+                    </option>
+                {% endfor %}
+            </select>
+            <select id="tier-select" name="tier" aria-label="Filter by UI Integration Tier">
+                <option value="">All UI Tiers ({{ tier_counts.all }})</option>
+                <option value="native" {% if active_tier == 'native' %}selected{% endif %}>Kanso Native ({{ tier_counts.native }})</option>
+                <option value="port" {% if active_tier == 'port' %}selected{% endif %}>Integrated Ports ({{ tier_counts.port }})</option>
+                <option value="cli" {% if active_tier == 'cli' %}selected{% endif %}>CLI Tools ({{ tier_counts.cli }})</option>
+                <option value="flagged" {% if active_tier == 'flagged' %}selected{% endif %}>Flagged ({{ tier_counts.flagged }})</option>
+            </select>
+            <select id="os-channel-select" name="os_version" aria-label="Select OS channel" onchange="this.form.submit()">
                 {% for rel in releases %}
                     <option value="{{ rel.os_version }}" {% if rel.os_version == os_info.os_version %}selected{% endif %}>
                         KansoOS {{ rel.os_version }} &mdash; {{ 'Current' if rel.os_version == '2026.4' else ('Legacy' if rel.os_version == '1.0.0' else rel.status) }}{% if rel.os_version == os_info.os_version %} (selected){% endif %}
                     </option>
                 {% endfor %}
             </select>
-            {% if active_cat %}<input type="hidden" name="category" value="{{ active_cat }}">{% endif %}
-            {% if active_tier %}<input type="hidden" name="tier" value="{{ active_tier }}">{% endif %}
-            <input id="pkg-search" type="text" name="q" value="{{ q }}" placeholder="Filter by package name or description..." style="width:280px;" autocomplete="off">
             <button type="submit" class="btn btn-primary">Filter</button>
             {% if q or active_cat or active_tier %}
                 <a href="/depot?os_version={{ os_info.os_version }}" class="btn">Reset</a>
             {% endif %}
         </form>
+
+        <details class="trust-drawer">
+            <summary>
+                <span><strong>Repository Trust, Signing Key &amp; CLI Info</strong> &mdash; Ed25519 <code>c59825f5&hellip;424f5c1</code> &middot; <code>kpac install &lt;pkg&gt;</code></span>
+                <span style="color:#1c5ca8; font-weight:600;">Details &#9662;</span>
+            </summary>
+            <div class="trust-body">
+                <div><strong>Ed25519 Fingerprint:</strong> <code>c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1</code></div>
+                <div><strong>Install:</strong> Double-click a downloaded <code>.kpac</code> in Tracker or run <code>kpac install &lt;pkg&gt;</code></div>
+                <div><strong>API:</strong> <a href="/api/depot/v1/check?os_version={{ os_info.os_version }}&arch={{ os_info.arch }}"><code>/api/depot/v1/check</code></a> &middot; <a href="/ui-standards#integration-tiers">UI Tier Criteria &rarr;</a></div>
+            </div>
+        </details>
     </section>
 
-    {% if categories %}
-    <div class="cat-bar">
-        <a href="/depot?os_version={{ os_info.os_version | urlencode }}{% if active_tier %}&tier={{ active_tier | urlencode }}{% endif %}{% if q %}&q={{ q | urlencode }}{% endif %}" class="cat-pill {% if not active_cat %}active{% endif %}">All</a>
-        {% for c in categories %}
-            <a href="/depot?os_version={{ os_info.os_version | urlencode }}&category={{ c.category | urlencode }}{% if active_tier %}&tier={{ active_tier | urlencode }}{% endif %}{% if q %}&q={{ q | urlencode }}{% endif %}" class="cat-pill {% if active_cat == c.category %}active{% endif %}">
-                {{ c.category }} ({{ c.count }})
-            </a>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    <div class="tier-bar" id="tier-bar">
-        <span style="font-size:0.8em; font-weight:700; color:#5d646d; margin-right:4px;">
-            <a href="/ui-standards#integration-tiers" style="color:#5d646d;">UI Tier:</a>
-        </span>
-        {% set tier_defs = [
-            ('', 'All Tiers', tier_counts.all),
-            ('native', 'Kanso Native', tier_counts.native),
-            ('port', 'Integrated Ports', tier_counts.port),
-            ('cli', 'CLI Tools', tier_counts.cli),
-            ('flagged', 'Flagged', tier_counts.flagged),
-        ] %}
-        {% for t_key, t_label, t_cnt in tier_defs %}
-            <a href="/depot?os_version={{ os_info.os_version | urlencode }}{% if active_cat %}&category={{ active_cat | urlencode }}{% endif %}{% if t_key %}&tier={{ t_key }}{% endif %}{% if q %}&q={{ q | urlencode }}{% endif %}"
-               class="tier-pill {% if active_tier == t_key %}active{% endif %}"
-               data-tier="{{ t_key }}">
-                {{ t_label }} ({{ t_cnt }})
-            </a>
-        {% endfor %}
-    </div>
-
-    {% macro render_pkg_row(p) %}
-    <div class="pkg-row" data-name="{{ p.name | lower }}" data-summary="{{ p.summary | lower }}" data-cat="{{ p.category | lower }}" data-tier="{{ p.ui_tier }}">
-        <div class="pkg-icon {% if p.ui_tier == 'cli' %}cli{% endif %}" title="{{ p.category }}">
-            <svg width="16" height="16">
-                <use href="#{% if p.ui_tier == 'cli' %}pkg-ico-cli{% else %}pkg-ico-app{% endif %}"/>
-            </svg>
-        </div>
-        <div>
-            <div>
-                <span class="pkg-name">{{ p.name }}</span>
-                <span class="pkg-ver">{{ p.version }}</span>
-                <span class="tier-badge {{ p.ui_tier }}" title="UI Integration Tier (see /ui-standards)">{{ p.ui_tier_label }}</span>
+    {% macro render_pkg_row(p, show_cat=False) %}
+    <div class="pkg-item" data-name="{{ p.name | lower }}" data-summary="{{ p.summary | lower }}" data-cat="{{ p.category }}" data-tier="{{ p.ui_tier }}">
+        <div class="pkg-row">
+            <div class="pkg-icon {% if p.ui_tier == 'cli' %}cli{% endif %}" title="{{ p.category }}">
+                <svg width="16" height="16">
+                    <use href="#{% if p.ui_tier == 'cli' %}pkg-ico-cli{% else %}pkg-ico-app{% endif %}"/>
+                </svg>
             </div>
-            <div class="pkg-cat">{{ p.category }}</div>
+            <div>
+                <div>
+                    <span class="pkg-name">{{ p.name }}</span>
+                    <span class="pkg-ver">{{ p.version }}</span>
+                    <span class="tier-badge {{ p.ui_tier }}" title="UI Integration Tier (see /ui-standards)">{{ p.ui_tier_label }}</span>
+                </div>
+                {% if show_cat %}<div class="pkg-cat">{{ p.category }}</div>{% endif %}
+            </div>
+            <div class="pkg-sum">{{ p.summary }}</div>
+            <div class="pkg-size">{{ (p.size_bytes / 1024)|round(1) }} KB</div>
+            <div class="pkg-actions">
+                <button type="button" class="btn-detail" aria-expanded="false">Details &#9662;</button>
+                <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.84em;">Download .kpac &darr;</a>
+            </div>
         </div>
-        <div class="pkg-sum">
-            {{ p.summary }}
+        <div class="pkg-drawer">
+            <span><strong>Category:</strong> {{ p.category }}</span>
+            <span><strong>CLI:</strong> <code>kpac install {{ p.name }}</code></span>
             {% if p.origin_url %}
-                <a href="{{ p.origin_url }}" target="_blank" rel="noopener" style="font-size:0.86em; margin-left:6px;">Origin &rarr;</a>
+                <span><a href="{{ p.origin_url }}" target="_blank" rel="noopener">Origin &rarr;</a></span>
             {% endif %}
-        </div>
-        <div class="pkg-stats" title="SHA-256: {{ p.sha256 }}">
-            <div>{{ (p.size_bytes / 1024)|round(1) }} KB</div>
-            <div>{{ p.sha256[:12] }}&hellip;</div>
-        </div>
-        <div class="pkg-dl">
-            <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.85em; white-space:nowrap;">Download .kpac &darr;</a>
+            <span class="pkg-sha"><strong>SHA-256:</strong> {{ p.sha256 }}</span>
+            <button type="button" class="btn-detail btn-copy-sha" data-sha="{{ p.sha256 }}">Copy SHA-256</button>
         </div>
     </div>
     {% endmacro %}
 
     {% if packages %}
         {% if not active_cat and not active_tier and not q and categories %}
+            {% set featured_names = ['icon-o-matic', 'kasen', 'mediaplayer', 'stylededit', 'cortex', 'iceweasel', 'kanso2048', 'beohms'] %}
+            {% set featured_pkgs = [] %}
+            {% for p in packages %}
+                {% if p.name|lower in featured_names %}
+                    {% set _ = featured_pkgs.append(p) %}
+                {% endif %}
+            {% endfor %}
+            {% if featured_pkgs %}
+            <details class="depot-group featured" id="featured-group" open>
+                <summary>
+                    <span>Essential &amp; Featured Apps</span>
+                    <span class="group-count" style="font-size:0.85em; color:#5d646d; font-weight:600;">{{ featured_pkgs | length }} picks &#9662;</span>
+                </summary>
+                <div class="depot-list">
+                    {% for p in featured_pkgs %}
+                        {{ render_pkg_row(p, show_cat=True) }}
+                    {% endfor %}
+                </div>
+            </details>
+            {% endif %}
+
             {% for c in categories %}
-            <details class="depot-group" {% if loop.index == 1 %}open{% endif %}>
+            <details class="depot-group cat-group" data-group-cat="{{ c.category }}">
                 <summary>
                     <span>{{ c.category }}</span>
                     <span class="group-count" style="font-size:0.85em; color:#5d646d; font-weight:600;">{{ c.count }} package{{ '' if c.count == 1 else 's' }} &#9662;</span>
                 </summary>
                 <div class="depot-list">
                     {% for p in packages if p.category == c.category %}
-                        {{ render_pkg_row(p) }}
+                        {{ render_pkg_row(p, show_cat=False) }}
                     {% endfor %}
                 </div>
             </details>
             {% endfor %}
         {% else %}
-        <div class="depot-list">
+        <div class="depot-list" id="flat-list">
             {% for p in packages %}
-                {{ render_pkg_row(p) }}
+                {{ render_pkg_row(p, show_cat=True) }}
             {% endfor %}
         </div>
         {% endif %}
@@ -366,61 +417,81 @@
 <script>
 (function() {
     var searchInput = document.getElementById('pkg-search');
-    var rows = Array.prototype.slice.call(document.querySelectorAll('.pkg-row'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.depot-group'));
+    var catSelect = document.getElementById('cat-select');
+    var tierSelect = document.getElementById('tier-select');
     var countEl = document.getElementById('pkg-visible-count');
-    var tierLinks = Array.prototype.slice.call(document.querySelectorAll('#tier-bar .tier-pill'));
-    if (!searchInput || !rows.length) return;
+    var featuredGrp = document.getElementById('featured-group');
+    var catGroups = Array.prototype.slice.call(document.querySelectorAll('.cat-group'));
+    var allItems = Array.prototype.slice.call(document.querySelectorAll('.pkg-item'));
 
-    var activeTier = '';
-    tierLinks.forEach(function(a) {
-        if (a.classList.contains('active')) activeTier = a.getAttribute('data-tier') || '';
+    document.addEventListener('click', function(e) {
+        var detailBtn = e.target.closest('.btn-detail:not(.btn-copy-sha)');
+        if (detailBtn) {
+            var item = detailBtn.closest('.pkg-item');
+            if (!item) return;
+            var open = item.classList.toggle('expanded');
+            detailBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            detailBtn.innerHTML = open ? 'Details &#9652;' : 'Details &#9662;';
+            return;
+        }
+        var copyBtn = e.target.closest('.btn-copy-sha');
+        if (copyBtn && navigator.clipboard) {
+            var sha = copyBtn.getAttribute('data-sha') || '';
+            navigator.clipboard.writeText(sha).then(function() {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(function() { copyBtn.textContent = 'Copy SHA-256'; }, 1400);
+            });
+        }
     });
+
+    if (!searchInput || !allItems.length) return;
 
     function applyFilter() {
         var q = searchInput.value.trim().toLowerCase();
-        var visibleTotal = 0;
+        var cat = catSelect ? catSelect.value : '';
+        var tier = tierSelect ? tierSelect.value : '';
+        var filtering = !!(q || cat || tier);
 
-        rows.forEach(function(row) {
-            var name = row.getAttribute('data-name') || '';
-            var sum = row.getAttribute('data-summary') || '';
-            var cat = row.getAttribute('data-cat') || '';
-            var tier = row.getAttribute('data-tier') || '';
-            var matchQ = !q || name.indexOf(q) !== -1 || sum.indexOf(q) !== -1 || cat.indexOf(q) !== -1;
-            var matchT = !activeTier || tier === activeTier;
-            var show = matchQ && matchT;
-            row.style.display = show ? '' : 'none';
-            if (show) visibleTotal++;
+        if (featuredGrp) {
+            featuredGrp.style.display = filtering ? 'none' : '';
+        }
+
+        var visibleCount = 0;
+        var itemsToCount = catGroups.length
+            ? allItems.filter(function(el) { return !el.closest('#featured-group'); })
+            : allItems;
+
+        itemsToCount.forEach(function(item) {
+            var name = item.getAttribute('data-name') || '';
+            var sum = item.getAttribute('data-summary') || '';
+            var itemCat = item.getAttribute('data-cat') || '';
+            var itemTier = item.getAttribute('data-tier') || '';
+            var matchQ = !q || name.indexOf(q) !== -1 || sum.indexOf(q) !== -1 || itemCat.toLowerCase().indexOf(q) !== -1;
+            var matchC = !cat || itemCat === cat;
+            var matchT = !tier || itemTier === tier;
+            var show = matchQ && matchC && matchT;
+            item.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
         });
 
-        groups.forEach(function(grp) {
-            var grpRows = grp.querySelectorAll('.pkg-row');
+        catGroups.forEach(function(grp) {
+            var grpItems = grp.querySelectorAll('.pkg-item');
             var grpVis = 0;
-            for (var i = 0; i < grpRows.length; i++) {
-                if (grpRows[i].style.display !== 'none') grpVis++;
+            for (var i = 0; i < grpItems.length; i++) {
+                if (grpItems[i].style.display !== 'none') grpVis++;
             }
             grp.style.display = grpVis > 0 ? '' : 'none';
-            if ((q || activeTier) && grpVis > 0) grp.open = true;
+            grp.open = filtering ? (grpVis > 0) : false;
             var gc = grp.querySelector('.group-count');
             if (gc) gc.innerHTML = grpVis + ' package' + (grpVis === 1 ? '' : 's') + ' &#9662;';
         });
 
-        if (countEl) countEl.textContent = String(visibleTotal);
+        if (countEl) countEl.textContent = String(visibleCount);
     }
 
     searchInput.addEventListener('input', applyFilter);
-
-    tierLinks.forEach(function(a) {
-        a.addEventListener('click', function(e) {
-            if (!groups.length && activeTier !== (a.getAttribute('data-tier') || '')) return;
-            e.preventDefault();
-            activeTier = a.getAttribute('data-tier') || '';
-            tierLinks.forEach(function(other) {
-                other.classList.toggle('active', (other.getAttribute('data-tier') || '') === activeTier);
-            });
-            applyFilter();
-        });
-    });
+    if (catSelect && catGroups.length) catSelect.addEventListener('change', applyFilter);
+    if (tierSelect && catGroups.length) tierSelect.addEventListener('change', applyFilter);
 })();
 </script>
 {% endblock %}
