@@ -38,11 +38,42 @@
         color: #1c5ca8;
         font-weight: 700;
     }
+    .depot-group {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+    .depot-group summary {
+        cursor: pointer;
+        padding: 12px 16px;
+        font-weight: 700;
+        font-size: 1.02em;
+        color: #16191d;
+        background: #fafaf7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+    }
+    .depot-group summary:hover {
+        background: #fff8db;
+        color: #1c5ca8;
+    }
+    .depot-group[open] summary {
+        border-bottom: 1px solid #e6e6e0;
+    }
     .depot-list {
         background: #ffffff;
         border: 1px solid #cfcfc8;
         border-radius: 4px;
         overflow: hidden;
+    }
+    .depot-group .depot-list {
+        border: none;
+        border-radius: 0;
     }
     .pkg-row {
         display: grid;
@@ -175,37 +206,79 @@
     {% endif %}
 
     {% if packages %}
-    <div class="depot-list">
-        {% for p in packages %}
-        <div class="pkg-row">
-            <div class="pkg-icon {% if 'Command-line' in p.category %}cli{% endif %}" title="{{ p.category }}">
-                <svg width="16" height="16">
-                    <use href="#{% if 'Command-line' in p.category %}pkg-ico-cli{% else %}pkg-ico-app{% endif %}"/>
-                </svg>
-            </div>
-            <div>
-                <div>
-                    <span class="pkg-name">{{ p.name }}</span>
-                    <span class="pkg-ver">{{ p.version }}</span>
+        {% if not active_cat and not q and categories %}
+            {% for c in categories %}
+            <details class="depot-group" {% if loop.index == 1 %}open{% endif %}>
+                <summary>
+                    <span>{{ c.category }}</span>
+                    <span style="font-size:0.85em; color:#5d646d; font-weight:600;">{{ c.count }} package{{ '' if c.count == 1 else 's' }} &#9662;</span>
+                </summary>
+                <div class="depot-list">
+                    {% for p in packages if p.category == c.category %}
+                    <div class="pkg-row">
+                        <div class="pkg-icon {% if 'Command-line' in p.category %}cli{% endif %}" title="{{ p.category }}">
+                            <svg width="16" height="16">
+                                <use href="#{% if 'Command-line' in p.category %}pkg-ico-cli{% else %}pkg-ico-app{% endif %}"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div>
+                                <span class="pkg-name">{{ p.name }}</span>
+                                <span class="pkg-ver">{{ p.version }}</span>
+                            </div>
+                            <div class="pkg-cat">{{ p.category }}</div>
+                        </div>
+                        <div class="pkg-sum">
+                            {{ p.summary }}
+                            {% if p.origin_url %}
+                                <a href="{{ p.origin_url }}" target="_blank" rel="noopener" style="font-size:0.86em; margin-left:6px;">Origin &rarr;</a>
+                            {% endif %}
+                        </div>
+                        <div class="pkg-stats" title="SHA-256: {{ p.sha256 }}">
+                            <div>{{ (p.size_bytes / 1024)|round(1) }} KB</div>
+                            <div>{{ p.sha256[:12] }}&hellip;</div>
+                        </div>
+                        <div class="pkg-dl">
+                            <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.85em; white-space:nowrap;">Download .kpac &darr;</a>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
-                <div class="pkg-cat">{{ p.category }}</div>
+            </details>
+            {% endfor %}
+        {% else %}
+        <div class="depot-list">
+            {% for p in packages %}
+            <div class="pkg-row">
+                <div class="pkg-icon {% if 'Command-line' in p.category %}cli{% endif %}" title="{{ p.category }}">
+                    <svg width="16" height="16">
+                        <use href="#{% if 'Command-line' in p.category %}pkg-ico-cli{% else %}pkg-ico-app{% endif %}"/>
+                    </svg>
+                </div>
+                <div>
+                    <div>
+                        <span class="pkg-name">{{ p.name }}</span>
+                        <span class="pkg-ver">{{ p.version }}</span>
+                    </div>
+                    <div class="pkg-cat">{{ p.category }}</div>
+                </div>
+                <div class="pkg-sum">
+                    {{ p.summary }}
+                    {% if p.origin_url %}
+                        <a href="{{ p.origin_url }}" target="_blank" rel="noopener" style="font-size:0.86em; margin-left:6px;">Origin &rarr;</a>
+                    {% endif %}
+                </div>
+                <div class="pkg-stats" title="SHA-256: {{ p.sha256 }}">
+                    <div>{{ (p.size_bytes / 1024)|round(1) }} KB</div>
+                    <div>{{ p.sha256[:12] }}&hellip;</div>
+                </div>
+                <div class="pkg-dl">
+                    <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.85em; white-space:nowrap;">Download .kpac &darr;</a>
+                </div>
             </div>
-            <div class="pkg-sum">
-                {{ p.summary }}
-                {% if p.origin_url %}
-                    <a href="{{ p.origin_url }}" target="_blank" rel="noopener" style="font-size:0.86em; margin-left:6px;">Origin &rarr;</a>
-                {% endif %}
-            </div>
-            <div class="pkg-stats" title="SHA-256: {{ p.sha256 }}">
-                <div>{{ (p.size_bytes / 1024)|round(1) }} KB</div>
-                <div>{{ p.sha256[:12] }}&hellip;</div>
-            </div>
-            <div class="pkg-dl">
-                <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.85em; white-space:nowrap;">Download .kpac &darr;</a>
-            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
+        {% endif %}
     {% else %}
     <div class="beos-win">
         <div class="beos-tab">Repository Ready</div>

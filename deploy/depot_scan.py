@@ -22,6 +22,102 @@ _KPAC_HEADER_SIZE = 176
 _KPAC_FLAG_SIG = 0x1
 _HOMEPAGE_RE = re.compile(r'^\s*HOMEPAGE\s*=\s*["\']([^"\']+)["\']', re.M)
 
+_CATEGORY_EXACT = {
+    # Internet & Networking
+    "iceweasel": "Internet & Networking",
+    "mailhound": "Internet & Networking",
+    "haikuwebsearch": "Internet & Networking",
+    "poorman": "Internet & Networking",
+    "webwatch": "Internet & Networking",
+    "weather": "Internet & Networking",
+    "networkstatus": "Internet & Networking",
+    # Multimedia & Audio (players, DAWs, amp sims, MIDI)
+    "kasen": "Multimedia & Audio",
+    "namku": "Multimedia & Audio",
+    "mediaplayer": "Multimedia & Audio",
+    "mediaconverter": "Multimedia & Audio",
+    "midiplayer": "Multimedia & Audio",
+    "musiccollection": "Multimedia & Audio",
+    "soundrecorder": "Multimedia & Audio",
+    "patchbay": "Multimedia & Audio",
+    "codycam": "Multimedia & Audio",
+    "media": "Multimedia & Audio",
+    "sounds": "Multimedia & Audio",
+    # Productivity & Office
+    "stylededit": "Productivity & Office",
+    "abook": "Productivity & Office",
+    "deskcalc": "Productivity & Office",
+    "desknotes": "Productivity & Office",
+    "bdhcalc": "Productivity & Office",
+    "bookmarkconverter": "Productivity & Office",
+    "people": "Productivity & Office",
+    "people2vcard": "Productivity & Office",
+    "vcard2people": "Productivity & Office",
+    "pad": "Productivity & Office",
+    "memochip": "Productivity & Office",
+    "timetracker": "Productivity & Office",
+    "remember": "Productivity & Office",
+    "clock": "Productivity & Office",
+    "wordclock": "Productivity & Office",
+    "romannumbers": "Productivity & Office",
+    # Graphics & Design
+    "icon-o-matic": "Graphics & Design",
+    "showimage": "Graphics & Design",
+    "filecropper": "Graphics & Design",
+    "colors": "Graphics & Design",
+    "gradients": "Graphics & Design",
+    "overlayimage": "Graphics & Design",
+    "fontdemo": "Graphics & Design",
+    "screenshot": "Graphics & Design",
+    "magnify": "Graphics & Design",
+    "charactermap": "Graphics & Design",
+    "peggy": "Graphics & Design",
+    # Development & Engineering
+    "kanso-sdk": "Development & Engineering",
+    "beohms": "Development & Engineering",
+    "resedit": "Development & Engineering",
+    "debugmonitor": "Development & Engineering",
+    "brie": "Development & Engineering",
+    "physics2d": "Development & Engineering",
+    "mandelbrot": "Development & Engineering",
+    "playground": "Development & Engineering",
+    "zookeeper": "Development & Engineering",
+    # Games
+    "kanso2048": "Games",
+    "becheckers": "Games",
+    "connect4": "Games",
+    "conway": "Games",
+    "gloom3d": "Games",
+    "pairs": "Games",
+    "pow2": "Games",
+    "sudoku": "Games",
+    "fortuna": "Games",
+    "bsnow": "Games",
+    "matchingcolumns": "Games",
+}
+
+
+def _classify_package(name: str, summary: str, kind: str) -> str:
+    if kind == "cli":
+        return "Command-line Tools"
+    low_name = name.lower()
+    if low_name in _CATEGORY_EXACT:
+        return _CATEGORY_EXACT[low_name]
+    low_sum = summary.lower()
+    if any(k in low_sum for k in ("browser", "mail", "http", "web ", "irc", "ftp", "ssh")):
+        return "Internet & Networking"
+    if any(k in low_sum for k in ("audio", "video", "music", "midi", "amp", "daw", "multitrack", "sound", "player")):
+        return "Multimedia & Audio"
+    if any(k in low_sum for k in ("office", "editor", "note", "calc", "calendar", "contact", "text")):
+        return "Productivity & Office"
+    if any(k in low_sum for k in ("image", "paint", "draw", "icon", "photo", "color", "font")):
+        return "Graphics & Design"
+    if any(k in low_sum for k in ("compiler", "sdk", "debug", "resistor", "circuit", "code", "git")):
+        return "Development & Engineering"
+    if any(k in low_sum for k in ("game", "puzzle", "chess", "sudoku", "2048")):
+        return "Games"
+    return "System & Utilities"
+
 
 def _build_origin_index(conn, objects_dir: str) -> dict[str, str]:
     """Build {lowercase_pkg_name: origin_url} from Kanso-Ports recipes and KansoOS apps."""
@@ -190,13 +286,14 @@ def main() -> int:
                 continue
 
             origin_url = origins.get(info["name"].lower(), "")
+            category = _classify_package(info["name"], info["summary"], info.get("kind", "app"))
             depot.upsert_package(
                 conn,
                 name=info["name"],
                 version=info["version"],
                 os_version=args.os_version,
                 arch=info["arch"],
-                category="Command-line tool" if info.get("kind") == "cli" else "Applications",
+                category=category,
                 summary=info["summary"],
                 description="",
                 filename=fname,
