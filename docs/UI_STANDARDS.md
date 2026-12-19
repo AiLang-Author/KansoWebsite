@@ -20,7 +20,7 @@ KansoOS welcomes ported applications, but uses a transparent UI Integration Tier
 - **Tier 2 — Well-Integrated Port (Silver):** Cross-platform toolkit (Qt, SDL, etc.) adapted cleanly with native window tabs, system theme colors, `BFilePanel`, MIME registration, and GUI settings.
 - **Tier 3 — Low Integration (Flagged):** Unadapted ports with custom CSD borders, hardcoded themes, non-native file pickers, or terminal-only setup. Downloadable, but visibly labeled `"Foreign UI / Low Integration"`.
 
-### What Drops a Rating (Ported Apps & Audit Rules)
+### 3. Ported Apps & Audit Rules (What Drops a Rating)
 
 1. **No Foreign Window Chrome:** Drawing custom GTK/Electron titlebars instead of letting `app_server` manage window tabs drops an app to Low Integration.
 2. **Replace Toolkit File Pickers:** Foreign file dialogs that ignore App Jail capability handles instead of using `BFilePanel` are flagged.
@@ -29,7 +29,7 @@ KansoOS welcomes ported applications, but uses a transparent UI Integration Tier
 5. **No "Mystery Meat" Controls:** Icon-only toolbars need `SetToolTip`; buttons must have visible borders/bevels.
 6. **16ms Freeze & Bloat Ceilings:** Never block the `BWindow` looper >16ms; do not bundle Chromium/Electron when native system kits exist.
 
-## 3. UI Engineering Standard & API Mandates
+## 4. UI Engineering Standard & API Mandates
 
 1. **Native Toolkit First:** Build desktop apps on `app_server` and the native BeOS/Haiku C++ kits (`BWindow`, `BView`). Respect the ~65 MB `app_server` and ~280 MB full desktop footprint.
 2. **Use `BLayoutBuilder` Exclusively:** Hardcoded pixel coordinates (`BRect(10, 20, 150, 45)`) are banned. Use `BGroupLayout`, `BGridLayout`, and `BCardLayout`.
@@ -38,7 +38,7 @@ KansoOS welcomes ported applications, but uses a transparent UI Integration Tier
 5. **Expose `BMessage` Scripting (`GetSupportedSuites`):** Expose core actions via `BMessage` properties for automation and accessibility.
 6. **Explicit Sandbox Boundaries:** Third-party GUIs run inside **App Jail** and must work cleanly when denied ambient access to the user's home directory.
 
-## 4. Pre-Flight Checklist (Before Signing `.kpac`)
+## 5. Pre-Flight Checklist (Before Signing `.kpac`)
 
 - **Visible Affordances & Zero Dark Patterns:** Clear borders/bevels/tooltips, full `BMenuBar` (no hamburger menus), `BStatusBar` + Cancel button for progress, no startup splashes/modals, no forced logins or telemetry.
 - **Window Behavior:** `Cmd+W` / `Alt+W` closes window, `Cmd+Q` / `Alt+Q` quits app, last `BRect` frame restored on reopen.

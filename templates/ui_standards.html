@@ -183,7 +183,7 @@
         </p>
     </div>
 
-    <h2 class="ui-section-title" style="border-left-color:#d1a300;">App Store UI Integration Tiers (Honest Ratings Over Gatekeeping)</h2>
+    <h2 class="ui-section-title" style="border-left-color:#d1a300;">2. App Store UI Integration Tiers (Honest Ratings Over Gatekeeping)</h2>
     <div class="ui-callout-card" style="margin-bottom:16px;">
         <p style="color:#363c44; margin:0; font-size:0.95em; line-height:1.6;">
             KansoOS welcomes ported applications&mdash;useful tools should not be locked out just because they
@@ -220,7 +220,7 @@
         </div>
     </div>
 
-    <h2 class="ui-section-title" style="border-left-color:#a61d24;">Ported Apps &amp; Audit Rules (What Drops a Rating)</h2>
+    <h2 class="ui-section-title" style="border-left-color:#a61d24;">3. Ported Apps &amp; Audit Rules (What Drops a Rating)</h2>
     <div class="ui-grid">
         <div class="ui-card red">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>No Foreign Window Chrome</h3>
@@ -269,7 +269,7 @@
         </div>
     </div>
 
-    <h2 class="ui-section-title">2. UI Engineering Standard &amp; API Mandates</h2>
+    <h2 class="ui-section-title">4. UI Engineering Standard &amp; API Mandates</h2>
     <div class="ui-grid">
         <div class="ui-card">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Native Toolkit First</h3>
@@ -281,11 +281,17 @@
         </div>
         <div class="ui-card">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Use <code>BLayoutBuilder</code> Exclusively</h3>
-            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:8px;">
                 Hardcoded pixel coordinates (<code>BRect(10, 20, 150, 45)</code>) are banned. Use
                 <code>BGroupLayout</code>, <code>BGridLayout</code>, and <code>BCardLayout</code> so windows
-                adapt cleanly to font scaling, localization, and high-DPI displays.
+                adapt cleanly to font scaling, localization, and high-DPI displays:
             </p>
+            <pre style="margin:0; padding:8px 10px; background:#f5f5f1; border:1px solid #deded6; border-radius:3px; font-size:0.8em; overflow-x:auto; color:#16191d;">SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+BLayoutBuilder::Group&lt;&gt;(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
+    .SetInsets(B_USE_WINDOW_SPACING)
+    .Add(fMenuBar)
+    .Add(fContentView)
+    .End();</pre>
         </div>
         <div class="ui-card">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Respect System Colors (<code>ui_color</code>)</h3>
@@ -320,7 +326,7 @@
         </div>
     </div>
 
-    <h2 class="ui-section-title">KansoOS vs. Modern Anti-Patterns</h2>
+    <h2 class="ui-section-title">5. KansoOS vs. Modern Anti-Patterns</h2>
     <div class="ui-table-wrap">
         <table class="ui-table">
             <thead>
@@ -358,7 +364,7 @@
         </table>
     </div>
 
-    <h2 class="ui-section-title">3. Pre-Flight Verification Checklist (Before Signing <code>.kpac</code>)</h2>
+    <h2 class="ui-section-title">6. Pre-Flight Verification Checklist (Before Signing <code>.kpac</code>)</h2>
     <div class="ui-grid">
         <div class="ui-card gold">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Visible Affordances</h3>
@@ -410,7 +416,9 @@
         <p style="color:#363c44; margin:0 0 8px 0; font-size:0.96em; line-height:1.6;">
             Porting a GUI app or building commercial software for the <a href="/depot">Kanso App Store</a>?
             Package it cleanly as an Ed25519-signed <code>.kpac</code>, declare only the dependencies it
-            actually needs, and verify every item above so it feels native on day one.
+            actually needs, and verify every item above so it feels native on day one. As the packaging spec
+            evolves, <code>.kpac</code> manifests will declare their UI tier directly (e.g.
+            <code>ui_tier = &quot;native&quot;</code> or <code>&quot;integrated-port&quot;</code>).
         </p>
         <p style="color:#5d646d; font-size:0.9em; margin:0;">
             Questions or porting help? Open a thread in <a href="/forum?cat=ports">Ports &amp; Packages</a>.
