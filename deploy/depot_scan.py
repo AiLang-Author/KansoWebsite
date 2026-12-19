@@ -56,7 +56,8 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
         raise ValueError("invalid identity span")
     name_len, ver_len, arch_len, sum_len = struct.unpack_from("<HHHH", data, id_off)
     pos = id_off + 8
-    if pos + name_len + ver_len + arch_len + sum_len != id_off + id_bytes:
+    end = id_off + id_bytes
+    if pos + name_len + ver_len + arch_len + sum_len > end:
         raise ValueError("identity length mismatch")
     name = data[pos : pos + name_len].decode("utf-8", errors="strict")
     pos += name_len
@@ -65,6 +66,16 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
     arch = data[pos : pos + arch_len].decode("utf-8", errors="strict")
     pos += arch_len
     summary = data[pos : pos + sum_len].decode("utf-8", errors="strict")
+    pos += sum_len
+    kind = "app"
+    if pos != end:
+        # Optional tail: u16 length 3 and the bytes "cli".
+        if end - pos != 5:
+            raise ValueError("identity length mismatch")
+        tail_len = struct.unpack_from("<H", data, pos)[0]
+        if tail_len != 3 or data[pos + 2 : pos + 5] != b"cli":
+            raise ValueError("identity length mismatch")
+        kind = "cli"
 
     depends: list[str] = []
     if res_count > 0:
@@ -72,11 +83,11 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
             raise ValueError("invalid resolvables span")
         rpos = res_off
         for _ in range(res_count):
-            kind, _op, rn_len, rv_len, _reserved = struct.unpack_from("<BBHHH", data, rpos)
+            rkind, _op, rn_len, rv_len, _reserved = struct.unpack_from("<BBHHH", data, rpos)
             rpos += 8
             rname = data[rpos : rpos + rn_len].decode("utf-8", errors="strict")
             rpos += rn_len + rv_len
-            if kind == 2:  # requires
+            if rkind == 2:  # requires
                 depends.append(rname)
 
     key_id_str = key_id.decode("utf-8", errors="replace") if key_id else DEFAULT_PUBKEY_FINGERPRINT[:16]
@@ -85,6 +96,7 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
         "version": version,
         "arch": arch,
         "summary": summary,
+        "kind": kind,
         "depends": depends,
         "key_id": key_id_str,
         "size_bytes": len(data),
@@ -139,7 +151,7 @@ def main() -> int:
                 version=info["version"],
                 os_version=args.os_version,
                 arch=info["arch"],
-                category="Applications",
+                category="Command-line tool" if info.get("kind") == "cli" else "Applications",
                 summary=info["summary"],
                 description="",
                 filename=fname,
