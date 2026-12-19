@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Plan &amp; Status — KansoOS{% endblock %}
+{% block title %}Roadmap &amp; Status — KansoOS{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -13,7 +13,7 @@
     }
     .plan-stats {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
         gap: 12px;
         margin-bottom: 22px;
     }
@@ -31,7 +31,7 @@
         color: #1c5ca8;
     }
     .plan-stat-lbl {
-        font-size: 0.8em;
+        font-size: 0.84em;
         color: #5d646d;
         margin-top: 2px;
     }
@@ -69,10 +69,10 @@
         margin: 8px 0 0 0;
         padding-left: 18px;
         color: #363c44;
-        font-size: 0.92em;
+        font-size: 0.93em;
     }
     .plan-list li {
-        margin-bottom: 6px;
+        margin-bottom: 8px;
     }
     .plan-table-wrap {
         background: #ffffff;
@@ -88,39 +88,42 @@
 {% block content %}
 <div class="container-wide">
     <section class="plan-hero">
-        <h1 style="margin:0 0 8px 0;">Master Plan &amp; Current Status</h1>
-        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.03em; max-width:900px;">
-            KansoOS boots on real bare-metal <strong>x86_64</strong> hardware and runs a full desktop with
-            DRM/KMS graphics, PipeWire/ALSA audio, multi-user login sessions, Firefox with WebGL/HD YouTube,
-            and 46 ported applications. Below is where the system stands today and what is actively in flight.
+        <h1 style="margin:0 0 8px 0;">Roadmap &amp; Current Status</h1>
+        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.04em; max-width:900px;">
+            KansoOS already boots to a full desktop on real <strong>x86_64</strong> PCs in ~10 seconds using
+            roughly <strong>280 MB</strong> of memory&mdash;with <strong>137</strong> signed apps in the App Store,
+            Firefox with HD video, audio playback, multi-user login, and App Jail isolation. Here is what works
+            today and what is coming next.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:0.88em; color:#5d646d;">
-            <span><strong>Updated:</strong> 2026-12-12</span>
+            <span><strong>Updated:</strong> 2026-12-19</span>
             <span>&middot;</span>
-            <a href="https://github.com/AiLang-Author/Kanso-Operating-System/blob/main/docs/plan/MASTER_PLAN.md" target="_blank" rel="noopener">Full MASTER_PLAN.md on GitHub &rarr;</a>
+            <a href="/downloads">Try the USB Snapshot</a>
             <span>&middot;</span>
-            <a href="/repos">Browse KansoVCS</a>
+            <a href="/depot">Browse App Store (137 apps)</a>
             <span>&middot;</span>
-            <a href="/forum">Discuss in Forum</a>
+            <a href="/forum">Feedback &amp; Bug Reports</a>
+            <span>&middot;</span>
+            <a href="https://github.com/AiLang-Author/Kanso-Operating-System/blob/main/docs/plan/MASTER_PLAN.md" target="_blank" rel="noopener">Technical MASTER_PLAN.md &rarr;</a>
         </div>
     </section>
 
     <div class="plan-stats">
         <div class="plan-stat">
             <div class="plan-stat-val">~10s</div>
-            <div class="plan-stat-lbl">Bare-metal boot (post-POST)</div>
+            <div class="plan-stat-lbl">Boot to desktop</div>
         </div>
         <div class="plan-stat">
-            <div class="plan-stat-val">~250 MB</div>
-            <div class="plan-stat-lbl">Base OS + desktop RAM</div>
+            <div class="plan-stat-val">~280 MB</div>
+            <div class="plan-stat-lbl">Full desktop memory</div>
         </div>
         <div class="plan-stat">
-            <div class="plan-stat-val">15 / 8</div>
-            <div class="plan-stat-lbl">Kits &amp; system servers</div>
+            <div class="plan-stat-val">137</div>
+            <div class="plan-stat-lbl">Signed apps in App Store</div>
         </div>
         <div class="plan-stat">
-            <div class="plan-stat-val">46 + 19</div>
-            <div class="plan-stat-lbl">Ported apps &amp; pref panels</div>
+            <div class="plan-stat-val">x86_64</div>
+            <div class="plan-stat-lbl">Real PCs &amp; VMs</div>
         </div>
     </div>
 
@@ -131,75 +134,70 @@
                 <span class="pill pill-done">Live</span>
             </h2>
             <ul class="plan-list">
-                <li><strong>Boot &amp; Init:</strong> Native PID 1 init with BootSplash, LoginScreen, Sessions, AccountGate, DeviceBroker, and ServiceDaemon.</li>
-                <li><strong>Graphics &amp; Input:</strong> DRM/KMS scanout (fbdev fallback), <code>app_server</code> (~65 MB), and direct <code>evdev</code> via <code>input_server</code>.</li>
-                <li><strong>IPC &amp; Shared Memory:</strong> <code>eventfd</code> + <code>epoll</code> + shared rings and <code>memfd_create</code> + <code>mmap</code> in <code>libkanso</code>.</li>
-                <li><strong>Audio &amp; Browser:</strong> PipeWire + ALSA via <code>media_server</code>; Firefox/Iceweasel with WebGL and HD YouTube.</li>
-                <li><strong>Capability VFS:</strong> PostgreSQL-backed transactional metadata, attributes, indexes, capabilities, and file-tree exports.</li>
+                <li><strong>Fast Desktop &amp; Hardware:</strong> Boots cleanly on real PCs with graphics, keyboard/mouse, networking, and audio working out of the box.</li>
+                <li><strong>Multi-User &amp; App Jail:</strong> Separate user accounts and login screen, with browsers and third-party apps isolated away from personal files.</li>
+                <li><strong>App Store &amp; Signed Packages:</strong> <a href="/depot">137 signed <code>.kpac</code> apps</a> (browsers, media players, audio workstations, utilities, and games) organized by category.</li>
+                <li><strong>Everyday Web &amp; Media:</strong> Firefox with hardware-accelerated video and HD YouTube, plus low-latency audio.</li>
             </ul>
         </div>
 
         <div class="plan-card gold">
             <h2 style="margin-top:0; font-size:1.15em;">
-                Active &amp; Upcoming Work
+                Coming Up Next
                 <span class="pill pill-wip">In Flight</span>
             </h2>
             <ul class="plan-list">
-                <li><strong>GUI &amp; Multi-User Polish:</strong> Multi-session switching and per-user session hardening on bare-metal hardware.</li>
-                <li><strong>Triple-Armor Encryption:</strong> Boot seed key + disk/filesystem + selective <code>pgcrypto</code> VFS (<a href="/security">target: Jan 1, 2027</a>).</li>
-                <li><strong>VFS Phase 2/3:</strong> Row-level security (RLS), file-tree exports, VFS package activation, and live <code>LISTEN/NOTIFY</code> queries.</li>
-                <li><strong>Live ISO &amp; Installer:</strong> Bootable ISO release (<a href="/downloads">/downloads</a>) and automated Linux disk/<code>ext4</code> installer utilities.</li>
-                <li><strong>Apps &amp; Networking:</strong> <code>MailHound</code>, <code>KansoPorts</code> pruning/recipes, and completing <code>libnetapi</code>.</li>
+                <li><strong>Guided Installer &amp; Disk Setup:</strong> Simple point-and-click disk partitioning and installation onto your drive (currently tested via USB snapshots).</li>
+                <li><strong>Full-Disk &amp; File Encryption:</strong> Layered boot, disk, and sensitive-file encryption (<a href="/security">target: Jan 1, 2027</a>).</li>
+                <li><strong>Desktop Polish &amp; Themes:</strong> Smoother window manager and file browser behavior, plus fresh visual themes and custom icon packs.</li>
+                <li><strong>More Apps &amp; Windows Support:</strong> Growing the App Store catalog, finishing the Mail client, and adding support for popular Windows apps.</li>
             </ul>
         </div>
 
         <div class="plan-card">
             <h2 style="margin-top:0; font-size:1.15em;">
-                Where Contributors Can Help
-                <span class="pill pill-done">Open</span>
+                Later &amp; How to Help
+                <span class="pill pill-later">Post-v1</span>
             </h2>
             <ul class="plan-list">
-                <li><strong>Legacy Compat Cleanup:</strong> Converting ~1,000 remaining compat call sites across kits/servers to direct <code>libkanso</code> Linux primitives (each kit/server can be converted independently).</li>
-                <li><strong>Port Recipes:</strong> Adding, testing, and pruning recipes in <strong>Kanso-Ports</strong>.</li>
-                <li><strong>Bare-Metal Testing:</strong> Booting on diverse x86_64 GPUs/laptops and posting logs in <a href="/forum">Help &amp; Crash Logs</a>.</li>
-                <li><strong>Native Utilities:</strong> Lightweight desktop tools (e.g. native screen capture/clipper, preferences, app ports).</li>
+                <li><strong>Broader Laptop Testing:</strong> Refining sleep/suspend and hardware quirks across more real-world laptops and GPUs.</li>
+                <li><strong>ARM64 Support:</strong> Deferred until the x86_64 desktop experience is rock-solid.</li>
+                <li><strong>Help Test Hardware:</strong> Boot the <a href="/downloads">USB snapshot</a> on spare hardware and share what worked or broke in <a href="/forum?cat=support">Help &amp; Crash Logs</a>.</li>
+                <li><strong>Build or Port Apps:</strong> Follow our <a href="/ui-standards">UI &amp; GUI Standards</a> and package apps for the <a href="/depot">App Store</a>.</li>
             </ul>
-            <p style="font-size:0.84em; color:#5d646d; margin:12px 0 0 0;">
-                <strong>Deferred to post-v1:</strong> ARM64 port <span class="pill pill-later">Post-v1</span>
-            </p>
         </div>
     </div>
 
-    <h2>Completed Milestones &amp; Remaining Compat Cleanup</h2>
+    <h2>Milestone Overview</h2>
     <div class="plan-table-wrap">
         <table style="width:100%; border-collapse:collapse;">
             <thead>
                 <tr>
-                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Area</th>
+                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Milestone</th>
                     <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Status</th>
-                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">Notes</th>
+                    <th style="text-align:left; padding:8px; border-bottom:2px solid #cfcfc8;">What It Means for Users</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M0 &ndash; M4:</strong> Bootstrap, <code>libkanso</code>, IPC Rings, Shared Memory</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>Core Desktop, Audio &amp; Browser</strong></td>
                     <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-done">Done</span></td>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;">CMake + Buildroot rootfs, <code>libroot</code> replaced, <code>BLooper</code>/<code>BMessage</code>/<code>BBitmap</code> working.</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">~10s boot, ~280 MB RAM, Firefox with HD YouTube, PipeWire/ALSA audio, and multi-user login.</td>
                 </tr>
                 <tr>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M6 &ndash; M9:</strong> DRM/KMS, Input, Desktop Shell, Native PID 1 Init</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>App Jail &amp; Signed App Store</strong></td>
                     <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-done">Done</span></td>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;">Tracker, Deskbar, Terminal, LoginScreen, Sessions, AccountGate, and BootSplash running.</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">137 Ed25519-signed <code>.kpac</code> apps live in the App Store; untrusted apps isolated from personal files.</td>
                 </tr>
                 <tr>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>M5 / M10:</strong> Direct Port/Wait Cleanup, <code>libnetapi</code>, Live Queries</td>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-wip">In Progress</span></td>
-                    <td style="padding:8px; border-bottom:1px solid #ecece6;">Compat layer runs the desktop today; ~1,000 legacy calls (<code>_kern_*</code>, ports, sems, threads, areas) being retired incrementally.</td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><strong>Guided Installer &amp; Encryption</strong></td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;"><span class="pill pill-wip">Active</span></td>
+                    <td style="padding:8px; border-bottom:1px solid #ecece6;">Point-and-click disk installer and full-stack encryption targeting <strong>Jan 1, 2027</strong>.</td>
                 </tr>
                 <tr>
-                    <td style="padding:8px;"><strong>VFS Phase 2/3 &amp; Triple-Armor Encryption</strong></td>
-                    <td style="padding:8px;"><span class="pill pill-wip">Active</span></td>
-                    <td style="padding:8px;">Capability VFS landed; RLS, package activation, and layered encryption targeting <strong>Jan 1, 2027</strong>.</td>
+                    <td style="padding:8px;"><strong>Themes, Icon Packs &amp; Windows App Support</strong></td>
+                    <td style="padding:8px;"><span class="pill pill-wip">Upcoming</span></td>
+                    <td style="padding:8px;">Visual polish, custom icon packs, and broader software compatibility once core stability lands.</td>
                 </tr>
             </tbody>
         </table>
