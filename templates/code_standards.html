@@ -86,6 +86,37 @@
         font-size: 0.9em;
         color: #363c44;
     }
+    .code-compare {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 12px;
+        margin: 0 0 16px 0;
+    }
+    .code-snippet {
+        background: #f8f8f5;
+        border: 1px solid #deded6;
+        border-radius: 5px;
+        padding: 12px 14px;
+    }
+    .code-snippet.bad { border-left: 3px solid #b91c1c; }
+    .code-snippet.good { border-left: 3px solid #166530; }
+    .code-snippet-label {
+        font-size: 0.78em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 6px;
+    }
+    .code-snippet.bad .code-snippet-label { color: #991b1b; }
+    .code-snippet.good .code-snippet-label { color: #166530; }
+    .code-snippet pre {
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.82em;
+        line-height: 1.45;
+        color: #1e2226;
+        overflow-x: auto;
+    }
 </style>
 {% endblock %}
 
@@ -93,9 +124,14 @@
 <div class="container-wide">
     <section class="cs-hero">
         <h1 style="margin:0 0 8px 0;">Code Hygiene &amp; Engineering Standards</h1>
-        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.04em; max-width:920px;">
+        <p style="color:#363c44; margin:0 0 10px 0; font-size:1.04em; max-width:920px;">
             KansoOS prioritizes comprehension, representation stability, explicit resource lifetimes, and
             verifiable performance over clever abstractions or sprawling third-party dependency trees.
+        </p>
+        <p style="color:#5d646d; margin:0 0 12px 0; font-size:0.93em; max-width:920px;">
+            These rules are not here to be pedantic or gatekeep contributors&mdash;people should be able to
+            trust that the software running on their machine is reliable, predictable, and safe. Feedback
+            against these standards is never personal; it is just good engineering practice.
         </p>
         <div style="font-size:0.86em; color:#5d646d;">
             <a href="/repos">&larr; Back to Repositories</a>
@@ -126,6 +162,24 @@
             <div class="rule-tile"><span class="rule-num">07</span><strong>Separate storage representation from computational representation.</strong> Compact storage does not require compact intermediate arithmetic. Decode once, compute consistently, and encode once.</div>
             <div class="rule-tile"><span class="rule-num">08</span><strong>Do not introduce casts merely to silence compiler diagnostics.</strong> Investigate and resolve the underlying representation mismatch.</div>
         </div>
+        <div class="code-compare">
+            <div class="code-snippet bad">
+                <div class="code-snippet-label">Before &mdash; Scattered Casts &amp; Mixed Widths</div>
+<pre>uint16_t raw_len = read_be16(pkt);
+int32_t rem = (int32_t)raw_len - (int32_t)hdr_sz;
+if ((uint16_t)(rem + pad) &gt; max_mtu)
+    return B_BAD_VALUE;</pre>
+            </div>
+            <div class="code-snippet good">
+                <div class="code-snippet-label">After &mdash; Convert at Boundary, Compute Wide</div>
+<pre>size_t pkt_len = (size_t)read_be16(pkt); // wire boundary
+if (pkt_len &lt; hdr_sz)
+    return B_BAD_VALUE;
+size_t payload_len = pkt_len - hdr_sz;
+if (payload_len + pad &gt; max_mtu)
+    return B_BAD_VALUE;</pre>
+            </div>
+        </div>
         <div class="review-box">
             <h3 style="margin:0 0 6px 0; font-size:1em;">Code Review Standard</h3>
             <p style="margin:0 0 6px 0;">Every explicit representation change should answer three questions:</p>
@@ -143,7 +197,7 @@
     <article class="policy-card gold">
         <div class="card-header" style="margin-bottom:6px;">
             <span class="card-title">2. Kanso Engineering Standard: Code Style, Hygiene &amp; Computational Discipline</span>
-            <span class="badge" style="background:#fff8db; color:#8a5a00; border:1px solid #e2b93b;">Core Policy</span>
+            <span class="badge" style="background:#fff8db; color:#8a5a00; border:1px solid #e2b93b;">Userland &amp; Kernel</span>
         </div>
         <div class="policy-callout">
             <strong>Governing principle:</strong> Make the implementation as simple as the problem permits, without making the problem harder to understand.
@@ -206,6 +260,28 @@
                 Cache lines, IPC, branch prediction, SIMD, and eliminating unnecessary abstraction taxes.
                 <a href="https://www.computerenhance.com/" target="_blank" rel="noopener" style="display:inline-block; margin-top:4px;">Visit computerenhance.com &rarr;</a>
             </div>
+        </div>
+    </article>
+
+    <article class="policy-card">
+        <div class="card-header" style="margin-bottom:6px;">
+            <span class="card-title">4. Testing, Benchmarking &amp; Automation</span>
+            <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee;">Verification &amp; CI</span>
+        </div>
+        <div class="policy-callout">
+            <strong>Core principle:</strong> Unverified code is an assumption, and unmeasured optimization is guesswork.
+            Testing, benchmarking, and automation exist to prove behavior under real conditions&mdash;not to generate
+            green checkmarks that hide broken assumptions.
+        </div>
+        <div class="rule-grid" style="margin-bottom:0;">
+            <div class="rule-tile"><span class="rule-num">01</span><strong>Test boundaries and failure paths.</strong> Verify edge cases, narrowing/overflow helpers, malformed inputs, and error returns&mdash;not just the happy path.</div>
+            <div class="rule-tile"><span class="rule-num">02</span><strong>Keep tests deterministic and fast.</strong> Never rely on arbitrary <code>sleep()</code> delays or timing luck; use explicit synchronization so tests pass reliably on loaded machines.</div>
+            <div class="rule-tile"><span class="rule-num">03</span><strong>Test real code, not mocked illusions.</strong> Avoid mocking out the subsystem under test so heavily that the suite only proves the mock works.</div>
+            <div class="rule-tile"><span class="rule-num">04</span><strong>Benchmark before and after.</strong> Every performance claim must compare identical workloads before and after the change, recording hardware, build flags, and sample variance.</div>
+            <div class="rule-tile"><span class="rule-num">05</span><strong>Separate cold from warm measurements.</strong> Explicitly note cold-boot/cold-cache vs. warm-cache runs, and measure memory/allocations alongside wall-clock latency.</div>
+            <div class="rule-tile"><span class="rule-num">06</span><strong>No synthetic benchmark gaming.</strong> Optimize for real user and system workloads; do not add fragile complexity solely to inflate an artificial microbenchmark.</div>
+            <div class="rule-tile"><span class="rule-num">07</span><strong>Keep automation idempotent and fail-loud.</strong> Build, packaging, and deploy scripts must exit non-zero on failure, clean up safely, and never silently swallow errors.</div>
+            <div class="rule-tile"><span class="rule-num">08</span><strong>Automate the repetitive, inspect the critical.</strong> Let CI and build scripts catch regressions, warnings, and packaging errors automatically while keeping final sign-off and signing keys under explicit human control.</div>
         </div>
     </article>
 </div>
