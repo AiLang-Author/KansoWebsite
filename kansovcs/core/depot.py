@@ -8,6 +8,181 @@ from typing import Optional
 from . import db
 
 
+_UI_TIER_LABELS = {
+    "native": "Kanso Native",
+    "port": "Integrated Port",
+    "cli": "CLI / Terminal",
+    "flagged": "Low Integration",
+}
+
+_PORT_PACKAGES = {
+    "iceweasel",
+    "mailhound",
+    "kanso-sdk",
+}
+
+_FLAGGED_PACKAGES: set[str] = set()
+
+_ORIGIN_OVERRIDES = {
+    "7zip": "https://7-zip.org/",
+    "abook": "/repo/Kanso-Ports",
+    "btop": "https://github.com/aristocratos/btop",
+    "deskbarpreferences": "/repo/KansoOS",
+    "dock8": "/repo/Kanso-Ports",
+    "drumku": "/repo/KansoOS",
+    "fd": "https://github.com/sharkdp/fd",
+    "fzf": "https://github.com/junegunn/fzf",
+    "genesiscommander": "/repo/Kanso-Ports",
+    "kanso-sdk": "/repo/KansoOS",
+    "kasen": "/repo/KansoOS",
+    "mailhound": "/repo/Kanso-Ports",
+    "matchingcolumns": "/repo/Kanso-Ports",
+    "mtr": "https://www.bitwizard.nl/mtr/",
+    "namku": "/repo/KansoOS",
+    "namp": "/repo/KansoOS",
+    "ncdu": "https://dev.yorhel.nl/ncdu",
+    "people2vcard": "/repo/KansoOS",
+    "physics2d": "/repo/Kanso-Ports",
+    "pow2": "/repo/Kanso-Ports",
+    "rktuner": "/repo/KansoOS",
+    "simplebackupqueue": "/repo/KansoOS",
+    "textsearch": "/repo/KansoOS",
+    "trackerpreferences": "/repo/KansoOS",
+    "vcard2people": "/repo/KansoOS",
+}
+
+_SUMMARY_OVERRIDES = {
+    "abook": "Address book and personal contact manager",
+    "aboutsystem": "Inspect OS version, CPU, memory, and hardware details",
+    "activitymonitor": "Live CPU, memory, disk, and network activity graphs",
+    "appearance": "Configure system fonts, colors, decorators, and UI look",
+    "autoraise": "Automatically raise windows when hovered by the pointer",
+    "backgrounds": "Set desktop wallpaper images and per-workspace colors",
+    "bafx": "Dual-pane file manager and archive utility",
+    "bamkeys": "Keyboard shortcut and hotkey configuration utility",
+    "bdhcalc": "Binary, decimal, and hexadecimal programmer calculator",
+    "becheckers": "Classic board game of checkers for KansoOS",
+    "beostilink": "TI graphing calculator link and transfer utility",
+    "bluetooth": "Manage Bluetooth adapters and paired wireless devices",
+    "bookmarkconverter": "Convert browser bookmarks between formats",
+    "brie": "BeOS/Kanso Resource and Interface Editor",
+    "bsnow": "Festive falling snow desktop overlay",
+    "charactermap": "Browse and copy Unicode glyphs and special symbols",
+    "chart": "Interactive 2D data plotting and charting utility",
+    "clipup": "System clipboard history manager and quick-paste tray",
+    "clock": "Analog and digital desktop clock",
+    "codycam": "Webcam capture and periodic snapshot uploader",
+    "colors": "RGB/HSV color picker and screen eyedropper",
+    "connect4": "Four-in-a-row strategy board game",
+    "conway": "Conway's Game of Life cellular automaton simulator",
+    "copynametoclipboard": "Tracker add-on to copy selected file paths",
+    "cortex": "Visual audio and media node graph routing studio",
+    "datatranslations": "Configure system image and media format translators",
+    "debugmonitor": "Inspect live system debug output and syslog streams",
+    "deskbarpreferences": "Configure Deskbar position, clock, and tray behavior",
+    "deskcalc": "Lightweight scientific and RPN desktop calculator",
+    "desknotes": "Sticky notes for the KansoOS desktop",
+    "devices": "Hierarchical hardware and PCI/USB device tree viewer",
+    "diskprobe": "Low-level disk sector and file attribute hex editor",
+    "diskusage": "Treemap and pie-chart disk space analyzer",
+    "dock8": "Compact application dock and workspace switcher",
+    "drivesetup": "Partition, format, and initialize storage drives",
+    "expander": "Extract .tar, .zip, .kpac, and compressed archives",
+    "filecropper": "Batch crop and resize images via Tracker",
+    "filetypes": "Manage MIME types, icons, and default app bindings",
+    "fontdemo": "Preview installed fonts, kerning, and anti-aliasing",
+    "fortuna": "Fortune cookie and quote viewer",
+    "genesiscommander": "Keyboard-driven dual-pane file commander",
+    "gloom3d": "Lightweight 3D maze and retro renderer demo",
+    "gradients": "Interactive color gradient generator and previewer",
+    "haikuwebsearch": "Quick desktop search launcher for web queries",
+    "hdialog": "Scriptable native dialog helper for shell workflows",
+    "icon-o-matic": "Vector icon editor for HVIF and SVG system icons",
+    "input": "Configure mouse, touchpad, and keyboard preferences",
+    "installer": "Graphical .kpac and system installation utility",
+    "joystickutilizer": "Test, calibrate, and map game controllers",
+    "keycursor": "Keyboard-driven mouse pointer control utility",
+    "magnify": "Screen magnifier and pixel-level color inspector",
+    "mailhound": "Full-featured desktop email client",
+    "matchingcolumns": "Tile-matching arcade puzzle game",
+    "media": "Configure audio/video hardware, mixers, and routing",
+    "mediaconverter": "Transcode audio and video files between formats",
+    "mediaplayer": "Native audio and video media player",
+    "memochip": "Quick desktop memo and reminder utility",
+    "midiplayer": "Play standard MIDI files through the system synthesizer",
+    "musiccollection": "Catalog and organize your local music library",
+    "networkstatus": "Deskbar tray applet showing live network link state",
+    "nightandday": "World timezone and daylight terminator map",
+    "notifications": "Configure desktop notification banners and timeouts",
+    "overlayimage": "Composite and watermark images using Tracker add-ons",
+    "pad": "Minimalist distraction-free plain text scratchpad",
+    "pairs": "Classic memory card-matching game",
+    "patchbay": "Connect MIDI inputs, outputs, and software synths",
+    "peggy": "Peg solitaire board puzzle game",
+    "people": "Contact card viewer and attribute-based address book",
+    "people2vcard": "Export People contact files to standard vCard (.vcf)",
+    "physics2d": "Interactive 2D rigid-body physics sandbox",
+    "playground": "Interactive graphics and drawing API sandbox",
+    "poorman": "Simple built-in local HTTP web server",
+    "pow2": "Powers-of-two sliding tile puzzle game",
+    "powerstatus": "Deskbar battery level and AC power monitor",
+    "printers": "Configure local and network printers and print queues",
+    "processcontroller": "Deskbar applet to monitor and manage running processes",
+    "pulse": "Deskbar CPU core load meter",
+    "querywatcher": "Live Tracker query monitor for saved filesystem searches",
+    "randomizer": "Random number, dice, and list-shuffling utility",
+    "rawaes": "Encrypt and decrypt files with AES from Tracker",
+    "remember": "Lightweight task and reminder checklist",
+    "rename": "Batch file renaming utility with pattern rules",
+    "resedit": "Inspect and edit binary resource (.rsrc) files",
+    "romannumbers": "Convert between Arabic and Roman numerals",
+    "runprogram": "Quick application and command launcher dialog",
+    "screen": "Configure display resolution, refresh rate, and monitors",
+    "screenshot": "Capture full screen, window, or region screenshots",
+    "serialconnect": "Native serial port terminal for UART and embedded boards",
+    "serviceswatcher": "Inspect and control background system services",
+    "shortcuts": "Bind custom global keyboard shortcuts to actions",
+    "showimage": "Fast native image viewer with slideshow and basic edits",
+    "shredder": "Securely overwrite and delete sensitive files",
+    "simplebackupqueue": "Queue and run incremental file backup jobs",
+    "slayer": "Process inspector and thread manager",
+    "soundrecorder": "Record, trim, and play back audio clips",
+    "sounds": "Assign audio cues to desktop and system events",
+    "stylededit": "Lightweight native rich-text and code editor",
+    "sudoku": "Classic 9x9 Sudoku logic puzzle",
+    "superprefs": "Unified launcher for all system preference panels",
+    "switcher": "Quick window and application switcher",
+    "systeminfo": "Detailed hardware, kernel, and uptime diagnostics",
+    "textsearch": "Fast grep-powered text search across folders",
+    "time": "Configure system date, time, NTP, and timezone",
+    "timetracker": "Track project hours and task timers",
+    "tipster": "Daily KansoOS and BeOS productivity tips",
+    "trackerpreferences": "Configure Tracker file manager views and behavior",
+    "universalscroller": "Smooth universal scroll-wheel and trackpad tuning",
+    "users": "Manage local user accounts and App Jail permissions",
+    "vcard2people": "Import standard vCard (.vcf) contacts into People",
+    "virtualmemory": "Configure swap and virtual memory limits",
+    "weather": "Desktop weather forecast viewer",
+    "webwatch": "Monitor websites for updates and availability",
+    "whereismymouse": "Highlight pointer location with an on-screen ring",
+    "wordclock": "Typography-based clock displaying time in words",
+    "workspacenumber": "Deskbar indicator showing the active workspace",
+    "workspaces": "Configure virtual desktop count and grid layout",
+    "zookeeper": "Inspect live system objects, ports, and semaphores",
+}
+
+
+def _classify_ui_tier(name: str, category: str) -> str:
+    low = name.lower()
+    if low in _FLAGGED_PACKAGES:
+        return "flagged"
+    if category == "Command-line Tools":
+        return "cli"
+    if low in _PORT_PACKAGES:
+        return "port"
+    return "native"
+
+
 def _pkg_download_url(os_version: str, arch: str, filename: str) -> str:
     return f"/depot/files/{os_version}/{arch}/{filename}"
 
@@ -19,20 +194,28 @@ def _format_pkg(row: dict) -> dict:
             deps = json.loads(deps)
         except Exception:
             deps = []
+    name = row["name"]
+    low_name = name.lower()
+    raw_summary = (row.get("summary") or "").strip()
+    summary = _SUMMARY_OVERRIDES.get(low_name) or raw_summary or name
+    origin_url = (row.get("origin_url") or "").strip() or _ORIGIN_OVERRIDES.get(low_name, "")
+    ui_tier = _classify_ui_tier(name, row["category"])
     return {
-        "name": row["name"],
+        "name": name,
         "version": row["version"],
         "os_version": row["os_version"],
         "arch": row["arch"],
         "category": row["category"],
-        "summary": row["summary"],
+        "summary": summary,
         "description": row["description"],
         "filename": row["filename"],
         "size_bytes": int(row["size_bytes"]),
         "sha256": row["sha256"],
         "depends": deps,
         "signature": row.get("signature") or "",
-        "origin_url": row.get("origin_url") or "",
+        "origin_url": origin_url,
+        "ui_tier": ui_tier,
+        "ui_tier_label": _UI_TIER_LABELS[ui_tier],
         "download_url": _pkg_download_url(row["os_version"], row["arch"], row["filename"]),
         "updated_at": row["updated_at"].isoformat() if row.get("updated_at") else "",
     }
