@@ -319,6 +319,32 @@
                 </div>
             </details>
         </article>
+
+        <article class="policy-card" style="border-left-color:#1c5ca8;">
+            <div class="card-header" style="margin-bottom:6px;">
+                <span class="card-title">Additional Reading: Performance &amp; Safety-Critical C++</span>
+                <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee;">Recommended Reading</span>
+            </div>
+            <div class="policy-callout">
+                <strong>We care about performance and security:</strong> Software runs on real silicon, not infinite
+                cloud abstractions. Every hidden allocation, needless indirection, and bloated wrapper costs CPU
+                cycles, battery life, and auditability. Write predictable, verifiable, performance-aware code.
+            </div>
+            <div class="rule-grid" style="margin-bottom:0;">
+                <div class="rule-tile">
+                    <span class="rule-num">01</span><strong>Joint Strike Fighter (JSF) Air Vehicle C++ Coding Standards (F-35).</strong>
+                    Lockheed Martin&rsquo;s flight-critical C++ subset: no dynamic heap allocation after initialization,
+                    no exceptions, no RTTI, and strict limits on indirection so execution remains deterministic and
+                    auditable. (Yes, even fighter jets agree on banning surprise runtime magic.)
+                </div>
+                <div class="rule-tile">
+                    <span class="rule-num">02</span><strong>Computer, Enhance! &mdash; Performance-Aware Programming (Casey Muratori).</strong>
+                    A grounded deep dive into real CPU execution&mdash;cache lines, IPC, branch prediction, SIMD,
+                    and why &ldquo;clean&rdquo; abstraction layers routinely throw away 10x&ndash;100x performance.
+                    <a href="https://www.computerenhance.com/" target="_blank" rel="noopener" style="display:inline-block; margin-top:4px;">Visit computerenhance.com &rarr;</a>
+                </div>
+            </div>
+        </article>
     </section>
 </div>
 {% endblock %}
