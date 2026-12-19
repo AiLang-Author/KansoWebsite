@@ -32,6 +32,7 @@ def _format_pkg(row: dict) -> dict:
         "sha256": row["sha256"],
         "depends": deps,
         "signature": row.get("signature") or "",
+        "origin_url": row.get("origin_url") or "",
         "download_url": _pkg_download_url(row["os_version"], row["arch"], row["filename"]),
         "updated_at": row["updated_at"].isoformat() if row.get("updated_at") else "",
     }
@@ -127,7 +128,7 @@ def list_packages(
 
     sql = f"""
         SELECT name, version, os_version, arch, category, summary, description,
-               filename, size_bytes, sha256, depends, signature, updated_at
+               filename, size_bytes, sha256, depends, signature, origin_url, updated_at
           FROM depot_packages
          WHERE {' AND '.join(where)}
          ORDER BY name ASC
@@ -140,7 +141,7 @@ def get_package(conn, name: str, os_version: str = "2026.4", arch: str = "x86_64
         conn,
         """
         SELECT name, version, os_version, arch, category, summary, description,
-               filename, size_bytes, sha256, depends, signature, updated_at
+               filename, size_bytes, sha256, depends, signature, origin_url, updated_at
           FROM depot_packages
          WHERE name = %s AND os_version = %s AND arch = %s
         """,
@@ -164,14 +165,15 @@ def upsert_package(
     sha256: str,
     depends: list[str] | None = None,
     signature: str = "",
+    origin_url: str = "",
 ) -> None:
     db.execute(
         conn,
         """
         INSERT INTO depot_packages
             (name, version, os_version, arch, category, summary, description,
-             filename, size_bytes, sha256, depends, signature, updated_at)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, NOW())
+             filename, size_bytes, sha256, depends, signature, origin_url, updated_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, NOW())
         ON CONFLICT (name, os_version, arch) DO UPDATE SET
             version = EXCLUDED.version,
             category = EXCLUDED.category,
@@ -182,6 +184,7 @@ def upsert_package(
             sha256 = EXCLUDED.sha256,
             depends = EXCLUDED.depends,
             signature = EXCLUDED.signature,
+            origin_url = EXCLUDED.origin_url,
             updated_at = NOW()
         """,
         (
@@ -197,5 +200,6 @@ def upsert_package(
             sha256,
             json.dumps(depends or []),
             signature,
+            origin_url,
         ),
     )

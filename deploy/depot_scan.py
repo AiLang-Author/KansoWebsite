@@ -9,16 +9,55 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import struct
 import sys
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from kansovcs.core import db, depot
+from kansovcs.core import db, depot, objects as obj_store, repo as repo_mod
 
 DEFAULT_PUBKEY_HEX = "d3915ca22cd7fd22d65ea80f34ba43bee48fe344f1691853c8c39b9f10ac20ef"
 DEFAULT_PUBKEY_FINGERPRINT = "c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1"
 _KPAC_HEADER_SIZE = 176
 _KPAC_FLAG_SIG = 0x1
+_HOMEPAGE_RE = re.compile(r'^\s*HOMEPAGE\s*=\s*["\']([^"\']+)["\']', re.M)
+
+
+def _build_origin_index(conn, objects_dir: str) -> dict[str, str]:
+    """Build {lowercase_pkg_name: origin_url} from Kanso-Ports recipes and KansoOS apps."""
+    origins: dict[str, str] = {}
+
+    kanso_repo = repo_mod.get_repo(conn, "KansoOS")
+    if kanso_repo:
+        ktree = repo_mod.get_branch_tree(conn, kanso_repo["repo_id"], "main")
+        for path in ktree:
+            parts = path.split("/")
+            if len(parts) >= 4 and parts[0] == "src" and parts[1] == "kanso" and parts[2] in ("apps", "preferences"):
+                app_key = parts[3].lower()
+                origins.setdefault(app_key, "/repo/KansoOS")
+
+    ports_repo = repo_mod.get_repo(conn, "Kanso-Ports")
+    if ports_repo and os.path.isdir(objects_dir):
+        ptree = repo_mod.get_branch_tree(conn, ports_repo["repo_id"], "master")
+        for path, blob_hash in ptree.items():
+            if not path.endswith(".recipe"):
+                continue
+            fname = os.path.basename(path)
+            pkg_key = fname.rsplit("-", 1)[0].lower() if "-" in fname else fname[:-7].lower()
+            folder_key = os.path.basename(os.path.dirname(path)).lower()
+            url = f"/repo/Kanso-Ports/blob/master/{path}"
+            try:
+                raw = obj_store.read_blob(objects_dir, blob_hash)
+                if raw:
+                    m = _HOMEPAGE_RE.search(raw.decode("utf-8", errors="ignore"))
+                    if m and m.group(1).startswith(("http://", "https://")):
+                        url = m.group(1).strip()
+            except Exception:
+                pass
+            origins.setdefault(pkg_key, url)
+            origins.setdefault(folder_key, url)
+
+    return origins
 
 
 def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str) -> dict:
@@ -125,7 +164,12 @@ def main() -> int:
     conn = db.connect()
     indexed = 0
     rejected = 0
+    objects_dir = os.environ.get(
+        "KANSOVCS_OBJECTS_DIR",
+        os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "objects")),
+    )
     try:
+        origins = _build_origin_index(conn, objects_dir)
         db.execute(
             conn,
             "INSERT INTO depot_releases (os_version, latest_os) VALUES (%s, %s) ON CONFLICT (os_version) DO NOTHING",
@@ -145,6 +189,7 @@ def main() -> int:
                 print(f"[depot] REJECTED {fname}: {exc}", file=sys.stderr)
                 continue
 
+            origin_url = origins.get(info["name"].lower(), "")
             depot.upsert_package(
                 conn,
                 name=info["name"],
@@ -159,6 +204,7 @@ def main() -> int:
                 sha256=info["sha256"],
                 depends=info["depends"],
                 signature=info["key_id"],
+                origin_url=origin_url,
             )
             indexed += 1
         print(f"[depot] Indexed {indexed} signed package(s), rejected {rejected} for {args.os_version}/{args.arch}")

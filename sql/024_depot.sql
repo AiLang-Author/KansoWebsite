@@ -30,9 +30,13 @@ CREATE TABLE IF NOT EXISTS depot_packages (
     sha256       CHAR(64) NOT NULL,
     depends      JSONB NOT NULL DEFAULT '[]'::jsonb,
     signature    TEXT NOT NULL DEFAULT '',
+    origin_url   TEXT NOT NULL DEFAULT '',
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT depot_pkg_unique UNIQUE (name, os_version, arch)
 );
+
+ALTER TABLE depot_packages
+    ADD COLUMN IF NOT EXISTS origin_url TEXT NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_depot_pkg_channel
     ON depot_packages (os_version, arch, category, name);
