@@ -8,7 +8,9 @@ Classic desktop pioneers—from early Apple Human Interface research to BeOS and
 2. **A Consumer OS Must Work Without a Terminal:** Falling back to text commands and hidden config files shifts engineering debt onto the user. If a system cannot be set up and maintained without opening a terminal, it has failed to be a consumer-grade OS. Even if the Terminal app were removed, every core setting and workflow must still work cleanly through graphical tools.
 3. **Shortcuts Are Accelerators, Not Navigation:** Keyboard shortcuts serve a small class of power users for speed *after* they already know a workflow. Every feature must have a clear, visible graphical/pointer path first.
 4. **Desktop Ergonomics First, Clean Touch Isolation:** Never cripple desktop PCs by forcing tablet/phone ergonomics onto mouse-and-keyboard workflows. Keep UI layout and input handling cleanly isolated so dedicated touchscreen controls can be added later without distorting the desktop.
-5. **BeOS & Haiku Heritage:** BeOS and Haiku were designed around these principles from day one—responsive per-window threads, single-purpose preference panels, natural drag-and-drop, and unmistakable controls.
+5. **User Ownership & Zero Surprises:** Apps never hijack focus, spawn hidden background updaters, force cloud logins, or rearrange your workspace behind your back.
+6. **Direct Manipulation & Honest Feedback:** Drag-and-drop works naturally, long tasks show real progress with a working Cancel path, and destructive actions state exact consequences before touching user files.
+7. **BeOS & Haiku Heritage:** BeOS and Haiku were designed around these principles from day one—responsive per-window threads, single-purpose preference panels, natural drag-and-drop, and unmistakable controls.
 
 ## 2. App Store UI Integration Tiers (Honest Ratings Over Gatekeeping)
 
