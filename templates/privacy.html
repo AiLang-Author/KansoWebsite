@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — KansoOS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Privacy Policy</h1>
+    <div class="card" style="border-top: 4px solid #ffcb05;">
+        <p style="font-size:1.05em; color:#16191d;">
+            <strong>Short version: We do not track you.</strong>
+        </p>
+        <p style="color:#363c44;">
+            <strong>kansoos.com</strong> uses zero analytics scripts, zero advertising trackers, zero third-party
+            fonts or CDNs, and zero tracking cookies. That is why there is no cookie consent banner.
+        </p>
+        <p style="color:#363c44;">
+            <strong>Strictly necessary session cookie:</strong> If you sign into an account to post in the
+            <a href="/forum">Forum</a> or contribute in <a href="/repos">Code</a>, the server sets a single
+            <code>HttpOnly</code>, <code>SameSite=Lax</code> session cookie solely to keep you logged in. If
+            you only browse, no cookies are set.
+        </p>
+        <p style="color:#363c44; margin-bottom:0;">
+            <strong>KansoOS operating system:</strong> KansoOS collects zero telemetry, requires no cloud
+            account, and sends nothing home in the background.
+        </p>
+    </div>
+</div>
+{% endblock %}

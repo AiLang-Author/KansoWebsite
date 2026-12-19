@@ -13,6 +13,7 @@
     <meta name="twitter:title" content="KansoOS — Fast, User-Focused Desktop OS Built to Just Work">
     <meta name="twitter:description" content="Point-and-click App Store installs, 3rd-party apps welcome, broad hardware support, simple configuration utilities, and App Jail protection.">
     <meta name="twitter:image" content="https://kansoos.com/static/media/desktop.png">
+    <link rel="canonical" href="https://kansoos.com{{ request.url.path }}">
     <link rel="icon" type="image/svg+xml" href="/static/kanso-assets/svg/favicon.svg">
     <title>{% block title %}KansoOS{% endblock %}</title>
     <style>
@@ -33,6 +34,7 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
             font-size: 16px;
+            background-color: var(--paper);
             background: var(--paper) url('/static/media/beos-retro-bg.jpg') center / cover fixed no-repeat;
             color: var(--ink);
             line-height: 1.55;
@@ -419,6 +421,7 @@
         &middot; <a href="/about" style="color:#5d646d;">About</a>
         &middot; <a href="/forum" style="color:#5d646d;">Forum</a>
         &middot; <a href="/repos" style="color:#5d646d;">Code</a>
+        &middot; <a href="/privacy" style="color:#5d646d;">Privacy</a>
         &middot; Zero external fonts or tracking &middot; No active imprints required &middot; MIT License
     </footer>
 
