@@ -3,9 +3,6 @@
 
 {% block extra_css %}
 <style>
-    /* BeOS retro background inherited from base.html */
-
-    /* Gateway CTA banner — matches the gold accent on /new and /import */
     .import-banner {
         display: block;
         margin: 0 0 24px 0;
@@ -29,106 +26,6 @@
     .import-banner strong { color: #1c5ca8; }
     .import-banner .arrow { float: right; color: #1c5ca8; font-size: 1.2em; font-weight: 700; }
 
-    .standards-section {
-        border-top: 2px solid #cfcfc8;
-        margin-top: 30px;
-        padding-top: 22px;
-    }
-    .standards-heading {
-        margin: 0 0 16px 0;
-        font-size: 1.35em;
-        color: #16191d;
-    }
-    .policy-card {
-        background: #ffffff;
-        border: 1px solid #cfcfc8;
-        border-left: 4px solid #1c5ca8;
-        border-radius: 6px;
-        padding: 24px 26px;
-        margin-bottom: 20px;
-        box-shadow: 0 6px 18px rgba(22, 25, 29, 0.07);
-    }
-    .policy-card.gold {
-        border-left-color: #d1a300;
-    }
-    .policy-callout {
-        background: rgba(28, 92, 168, 0.06);
-        border: 1px solid rgba(28, 92, 168, 0.22);
-        border-radius: 5px;
-        padding: 14px 18px;
-        margin: 10px 0 14px 0;
-        color: #1e2226;
-        font-size: 0.94em;
-        line-height: 1.55;
-    }
-    .policy-card.gold .policy-callout {
-        background: rgba(255, 203, 5, 0.14);
-        border-color: #e2b93b;
-    }
-    .policy-toggle summary {
-        display: inline-block;
-        cursor: pointer;
-        padding: 5px 12px;
-        border-radius: 4px;
-        border: 1px solid #b8b8b0;
-        background: #f5f5f2;
-        color: #1c5ca8;
-        font-weight: 600;
-        font-size: 0.88em;
-        user-select: none;
-        list-style: none;
-    }
-    .policy-toggle summary::-webkit-details-marker { display: none; }
-    .policy-toggle summary:hover {
-        background: #fff8db;
-        border-color: #d1a300;
-    }
-    .policy-body {
-        margin-top: 16px;
-        padding-top: 16px;
-        border-top: 1px solid #e6e6e0;
-    }
-    .rule-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 12px;
-        margin: 10px 0 16px 0;
-    }
-    .rule-tile {
-        background: #f8f8f5;
-        border: 1px solid #deded6;
-        border-radius: 6px;
-        padding: 13px 15px;
-        font-size: 0.89em;
-        color: #363c44;
-        line-height: 1.5;
-    }
-    .rule-num {
-        display: inline-block;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.82em;
-        font-weight: 700;
-        color: #1c5ca8;
-        background: #eef4fc;
-        border: 1px solid #bfd3ee;
-        border-radius: 3px;
-        padding: 1px 6px;
-        margin-right: 6px;
-    }
-    .policy-card.gold .rule-num {
-        color: #8a5a00;
-        background: #fff8db;
-        border-color: #e2b93b;
-    }
-    .review-box {
-        background: #f8f8f5;
-        border: 1px solid #deded6;
-        border-left: 3px solid #1c5ca8;
-        border-radius: 5px;
-        padding: 14px 16px;
-        font-size: 0.9em;
-        color: #363c44;
-    }
     .repo-link {
         display: block;
         text-decoration: none;
@@ -153,6 +50,36 @@
     .repo-link:hover .repo-browse {
         text-decoration: underline;
     }
+    .standards-section {
+        border-top: 2px solid #cfcfc8;
+        margin-top: 28px;
+        padding-top: 22px;
+    }
+    .two-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+    }
+    .policy-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 6px;
+        padding: 18px 20px;
+        box-shadow: 0 3px 10px rgba(22, 25, 29, 0.05);
+    }
+    .policy-card.gold { border-left-color: #d1a300; }
+    .cmd-box {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.84em;
+        background: #f5f5f1;
+        border: 1px solid #deded6;
+        border-radius: 4px;
+        padding: 10px 12px;
+        margin: 8px 0 12px 0;
+        overflow-x: auto;
+        color: #16191d;
+    }
 </style>
 {% endblock %}
 
@@ -164,9 +91,14 @@
             <div style="font-size:0.75em; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#1c5ca8;">KansoVCS / Mission Control</div>
             <h1 style="margin:2px 0 0 0;">Repositories</h1>
         </div>
-        {% if user and user.role == 'zeus' %}
-            <a href="/new" class="btn btn-primary">New Repository</a>
-        {% endif %}
+        <div class="row" style="gap:8px;">
+            <a href="/repo/KansoOS/issues" class="btn">Open Issues</a>
+            <a href="/repo/KansoOS/commits" class="btn">Recent Commits</a>
+            <a href="/builds" class="btn">Build Queue</a>
+            {% if user and user.role == 'zeus' %}
+                <a href="/new" class="btn btn-primary">New Repository</a>
+            {% endif %}
+        </div>
     </div>
 
     {% if user and user.role in ('zeus', 'olympian') %}
@@ -217,149 +149,74 @@
     {% endif %}
 
     <section class="standards-section">
-        <h2 class="standards-heading">Engineering Standards &amp; Code Hygiene</h2>
-
-        <article class="policy-card">
-            <div class="card-header" style="margin-bottom:6px;">
-                <span class="card-title">Code Hygiene Policy: Representation Stability</span>
-                <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee;">Engineering Standard</span>
-            </div>
-            <div class="policy-callout">
-                <strong>Fundamental rule:</strong> Do not change a value&rsquo;s type, width, signedness, or numerical
-                representation without a demonstrable technical requirement. Select the representation for the complete
-                computational lifecycle of a value. <strong>Convert at boundaries. Compute in between.</strong>
-            </div>
-            <details class="policy-toggle">
-                <summary>Read all 8 engineering requirements &amp; code review standard &#9662;</summary>
-                <div class="policy-body">
-                    <h3 style="margin:0 0 8px 0; font-size:1em;">Engineering Requirements</h3>
-                    <div class="rule-grid">
-                        <div class="rule-tile"><span class="rule-num">01</span><strong>Maintain consistent widths.</strong> Values representing the same logical quantity should retain the same width throughout a computational pipeline.</div>
-                        <div class="rule-tile"><span class="rule-num">02</span><strong>Preserve signedness.</strong> Select signed or unsigned representations according to the semantics of the quantity, not incidental implementation conventions.</div>
-                        <div class="rule-tile"><span class="rule-num">03</span><strong>Convert at boundaries.</strong> Narrowing and representation changes should occur at genuine architectural boundaries, including hardware registers, serialization formats, network protocols, and externally defined ABIs.</div>
-                        <div class="rule-tile"><span class="rule-num">04</span><strong>Prefer native-width arithmetic.</strong> Where memory density is not a demonstrated requirement, favor representations appropriate to the target processor&rsquo;s native computational width.</div>
-                        <div class="rule-tile"><span class="rule-num">05</span><strong>Avoid unnecessary floating-point conversion.</strong> Use integer or fixed-point arithmetic when the required range, resolution, and numerical behavior can be satisfied by those representations.</div>
-                        <div class="rule-tile"><span class="rule-num">06</span><strong>Make information loss explicit.</strong> Every potentially lossy conversion must have defined overflow, truncation, saturation, or rounding behavior.</div>
-                        <div class="rule-tile"><span class="rule-num">07</span><strong>Separate storage representation from computational representation.</strong> Compact storage does not require compact intermediate arithmetic. Decode once, compute consistently, and encode once.</div>
-                        <div class="rule-tile"><span class="rule-num">08</span><strong>Do not introduce casts merely to silence compiler diagnostics.</strong> Investigate and resolve the underlying representation mismatch.</div>
-                    </div>
-
-                    <div class="review-box">
-                        <h3 style="margin:0 0 6px 0; font-size:1em;">Code Review Standard</h3>
-                        <p style="margin:0 0 6px 0;">Every explicit representation change should answer three questions:</p>
-                        <ul style="margin:0 0 8px 0; padding-left:20px;">
-                            <li>Why is this conversion necessary?</li>
-                            <li>Why must it occur here?</li>
-                            <li>What happens when the value exceeds the destination&rsquo;s representable range?</li>
-                        </ul>
-                        <p style="margin:0; color:#5d646d;">
-                            If these questions cannot be answered, the conversion should be removed or the surrounding representation reconsidered.
-                        </p>
-                    </div>
+        <h2 style="margin:0 0 14px 0; font-size:1.3em;">Working with the Source</h2>
+        <div class="policy-card" style="margin-bottom:20px;">
+            <div class="two-col">
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">Clone &amp; Branches</h3>
+                    <div class="cmd-box">git clone https://github.com/AiLang-Author/Kanso-Operating-System.git
+git clone https://github.com/AiLang-Author/Kanso-Ports.git</div>
+                    <p style="margin:0; font-size:0.88em; color:#363c44;">
+                        <strong>KansoOS</strong> tracks <code>main</code>; <strong>Kanso-Ports</strong> tracks
+                        <code>master</code>. KansoVCS syncs both daily at midnight UTC.
+                    </p>
                 </div>
-            </details>
-        </article>
-
-        <article class="policy-card gold">
-            <div class="card-header" style="margin-bottom:6px;">
-                <span class="card-title">Kanso Engineering Standard: Code Style, Hygiene &amp; Computational Discipline</span>
-                <span class="badge" style="background:#fff8db; color:#8a5a00; border:1px solid #e2b93b;">Core Policy</span>
-            </div>
-            <div class="policy-callout">
-                <strong>Governing principle:</strong> Make the implementation as simple as the problem permits, without making the problem harder to understand.
-                <strong>Do not import code libraries with massive overhead to avoid writing a few dozen to a hundred lines of code</strong>&mdash;that trades a small, readable implementation for a permanent maintenance burden.
-            </div>
-            <details class="policy-toggle">
-                <summary>Read all 14 engineering standard sections &#9662;</summary>
-                <div class="policy-body">
-                    <div class="rule-grid" style="margin-bottom:0;">
-                        <div class="rule-tile"><span class="rule-num">01</span><strong>Purpose.</strong> Code exists to solve problems and communicate solutions. It must be understandable, maintainable, auditable, and computationally efficient. Do not pull in heavy external libraries to avoid writing a few dozen to a hundred lines of direct code.</div>
-                        <div class="rule-tile"><span class="rule-num">02</span><strong>Formatting.</strong> Tabs vs. spaces is not an engineering concern. Keep formatting consistent within each file, use whitespace for comprehension, use explicit delimiters, avoid unrelated formatting churn in functional patches, and never sacrifice readability for arbitrary line-length limits.</div>
-                        <div class="rule-tile"><span class="rule-num">03</span><strong>Control Flow.</strong> Flatten code wherever reasonably possible. Prefer early returns and guard clauses, avoid unnecessary <code>else</code> after unconditional returns, avoid deep nesting, separate independent operations, and keep termination conditions explicit.</div>
-                        <div class="rule-tile"><span class="rule-num">04</span><strong>Functional Boundaries.</strong> Functions shall have clearly identifiable responsibilities, inputs, outputs, and side effects. Make dependencies explicit, avoid hidden global communication, avoid trivial wrapper layers, and document ownership/lifetime.</div>
-                        <div class="rule-tile"><span class="rule-num">05</span><strong>Top-Level Code &amp; State.</strong> Minimize or eliminate top-level executable code and mutable globals. Initialize and clean up subsystems explicitly, keep shared interfaces in headers, and avoid executable logic in headers unless required.</div>
-                        <div class="rule-tile"><span class="rule-num">06</span><strong>Mathematics &amp; Numerical Expressions.</strong> Document mathematical operations, units, scaling factors, ranges, precision, and rounding/overflow behavior. Explicitly parenthesize expressions rather than relying on memorized precedence tables.</div>
-                        <div class="rule-tile"><span class="rule-num">07</span><strong>Representation Stability.</strong> Do not change a value&rsquo;s type, width, signedness, or representation without a demonstrable technical requirement. <em>Convert at boundaries. Compute in between.</em></div>
-                        <div class="rule-tile"><span class="rule-num">08</span><strong>No Code Golf.</strong> Use meaningful identifiers, avoid nested ternaries, chained assignments, or obscure constructs/macros. A longer, immediately understandable implementation beats a shorter puzzle.</div>
-                        <div class="rule-tile"><span class="rule-num">09</span><strong>Abstraction Discipline.</strong> Every abstraction must solve an identifiable problem and remove more complexity than it introduces. Avoid speculative generalization, wrapper bloat, and unnecessary dependencies.</div>
-                        <div class="rule-tile"><span class="rule-num">10</span><strong>Comments &amp; Documentation.</strong> Document what code cannot immediately show: math, architectural decisions, hardware behavior, invariants, ownership/lifetime, concurrency, and exceptions. Do not narrate obvious lines.</div>
-                        <div class="rule-tile"><span class="rule-num">11</span><strong>Computational Discipline.</strong> Avoid unnecessary allocations, copies, conversions, redundant computation, polling where event-driven works, and permanent background services for occasional tasks.</div>
-                        <div class="rule-tile"><span class="rule-num">12</span><strong>Code Review.</strong> Prioritize correctness, comprehension, clear functional boundaries, representation stability, resource ownership/safety, computational efficiency, maintainability, and architectural necessity.</div>
-                        <div class="rule-tile"><span class="rule-num">13</span><strong>Feature &amp; Resource Lifecycle.</strong> Every persistent service, feature, cache, dependency, and background task must have a defined purpose, resource budget, and lifecycle. Features that no longer justify their complexity or resource consumption should be simplified or removed.</div>
-                        <div class="rule-tile"><span class="rule-num">14</span><strong>Performance Evidence.</strong> Optimization decisions shall be supported by representative measurements, architectural analysis, or demonstrable savings. Floating-point arithmetic, narrow storage representations, and indirect dispatch all have legitimate uses&mdash;the requirement is justification, not prohibition.</div>
-                    </div>
-                </div>
-            </details>
-        </article>
-
-        <article class="policy-card" style="border-left-color:#166530;">
-            <div class="card-header" style="margin-bottom:6px;">
-                <span class="card-title">Additional Reading: The Power of 10 (NASA / JPL)</span>
-                <span class="badge" style="background:#e6f4ea; color:#166530; border:1px solid #74b887;">Recommended Reading</span>
-            </div>
-            <div class="policy-callout" style="background:rgba(22, 101, 48, 0.06); border-color:rgba(22, 101, 48, 0.24);">
-                <strong>Attribution:</strong> Created in 2006 by <strong>Gerard J. Holzmann</strong> of <strong>NASA&rsquo;s Jet Propulsion Laboratory (JPL)</strong> (<em>&ldquo;The Power of 10: Rules for Developing Safety-Critical Code&rdquo;</em>) to make safety-critical C code reliable, readable, and verifiable by static analysis tools.
-                <a href="https://spinroot.com/gerard/pdf/P10.pdf" target="_blank" rel="noopener" style="margin-left:6px;">Read the original Power of Ten PDF &rarr;</a>
-            </div>
-            <details class="policy-toggle">
-                <summary>Read all 10 Power of 10 rules &#9662;</summary>
-                <div class="policy-body">
-                    <div class="rule-grid" style="margin-bottom:0;">
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">01</span><strong>Restrict control flow.</strong> Avoid complex flow constructs like <code>goto</code>, <code>setjmp</code>, <code>longjmp</code>, and direct or indirect recursion so code execution paths remain predictable and easy to analyze.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">02</span><strong>Give all loops a fixed upper bound.</strong> Every loop must have a statically provable upper limit on iterations to prevent runaway code or infinite loops.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">03</span><strong>Avoid dynamic memory allocation after initialization.</strong> Do not use heap allocation (such as <code>malloc</code> or <code>free</code>) once system startup finishes, eliminating memory leaks, fragmentation, and mid-mission out-of-memory errors.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">04</span><strong>Limit functions to a single printed page.</strong> Keep functions short&mdash;roughly 60 lines maximum&mdash;so each routine remains a single, easily understood logical unit.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">05</span><strong>Use a minimum of two assertions per function.</strong> Add side-effect-free runtime assertions to verify anomalous conditions, parameter boundaries, and return assumptions.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">06</span><strong>Declare data objects at the smallest possible scope.</strong> Keep variables strictly localized to hide data and prevent unintended state changes across unrelated functions.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">07</span><strong>Check all return values and parameters.</strong> Every calling function must validate non-void return values (or explicitly cast them to <code>(void)</code> when intentionally ignored), and every function must check the validity of its input parameters.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">08</span><strong>Limit preprocessor usage.</strong> Restrict the preprocessor to header file inclusion (<code>#include</code>) and simple constant macros, avoiding token pasting, variable argument lists, recursive macros, and excessive conditional compilation (<code>#ifdef</code>).</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">09</span><strong>Restrict pointer usage.</strong> Allow no more than one level of pointer dereferencing (<code>*ptr</code> is permitted, <code>**ptr</code> is not), do not hide dereferences inside macros or <code>typedef</code>s, and ban function pointers completely.</div>
-                        <div class="rule-tile"><span class="rule-num" style="color:#166530; background:#e6f4ea; border-color:#74b887;">10</span><strong>Compile with all warnings enabled and zero static analyzer issues.</strong> Build code from day one at the compiler&rsquo;s most pedantic warning level and run daily static analysis checks until both produce zero warnings.</div>
-                    </div>
-                </div>
-            </details>
-        </article>
-
-        <article class="policy-card" style="border-left-color:#1c5ca8;">
-            <div class="card-header" style="margin-bottom:6px;">
-                <span class="card-title">Additional Reading: Performance &amp; Safety-Critical C++</span>
-                <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee;">Recommended Reading</span>
-            </div>
-            <div class="policy-callout">
-                <strong>We care about performance and security:</strong> Software runs on real silicon, not infinite
-                cloud abstractions. Every hidden allocation, needless indirection, and bloated wrapper costs CPU
-                cycles, battery life, and auditability. Write predictable, verifiable, performance-aware code.
-            </div>
-            <div class="rule-grid" style="margin-bottom:0;">
-                <div class="rule-tile">
-                    <span class="rule-num">01</span><strong>Joint Strike Fighter (JSF) Air Vehicle C++ Coding Standards (F-35).</strong>
-                    Lockheed Martin&rsquo;s flight-critical C++ subset: no dynamic heap allocation after initialization,
-                    no exceptions, no RTTI, and strict limits on indirection so execution remains deterministic and
-                    auditable. (Yes, even fighter jets agree on banning surprise runtime magic.)
-                    <a href="https://github.com/abougouffa/awesome-coding-standards/blob/master/jsf-av-cpp-2015.pdf" target="_blank" rel="noopener" style="display:inline-block; margin-top:4px;">Read JSF AV C++ PDF &rarr;</a>
-                </div>
-                <div class="rule-tile">
-                    <span class="rule-num">02</span><strong>Computer, Enhance! &mdash; Performance-Aware Programming (Casey Muratori).</strong>
-                    A grounded deep dive into real CPU execution&mdash;cache lines, IPC, branch prediction, SIMD,
-                    and why &ldquo;clean&rdquo; abstraction layers routinely throw away 10x&ndash;100x performance.
-                    <a href="https://www.computerenhance.com/" target="_blank" rel="noopener" style="display:inline-block; margin-top:4px;">Visit computerenhance.com &rarr;</a>
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">Build &amp; Warning Baseline</h3>
+                    <div class="cmd-box">cmake -B build -G Ninja &amp;&amp; cmake --build build</div>
+                    <p style="margin:0; font-size:0.88em; color:#363c44;">
+                        KansoOS uses <strong>CMake</strong> and Buildroot (<code>scripts/kanso-buildroot.sh</code>,
+                        <code>scripts/kanso-dev.sh</code>; Jam has been removed). New C/C++ code must build
+                        cleanly under strict warnings (<code>-Wall -Wextra</code>).
+                    </p>
                 </div>
             </div>
-        </article>
+            <div class="two-col" style="margin-top:14px; padding-top:14px; border-top:1px solid #e6e6e0;">
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">Submitting Patches</h3>
+                    <p style="margin:0; font-size:0.88em; color:#363c44;">
+                        Open a GitHub PR, submit a KansoVCS staging offering, or attach <code>.patch</code>/<code>.diff</code>
+                        files in the <a href="/forum?cat=development">Development &amp; Kernel</a> forum. Use
+                        <code>Fixes #123</code> in commits when closing a tracked issue.
+                    </p>
+                </div>
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">License &amp; Provenance</h3>
+                    <p style="margin:0; font-size:0.88em; color:#363c44;">
+                        New KansoOS and KansoVCS code is <strong>MIT Licensed</strong> (upstream Haiku, Inc.
+                        notices remain intact where derived). No CLA required&mdash;submit original or
+                        MIT/BSD-compatible clean-room code only. See <a href="/about#conduct">Contributor Policy</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
 
-        <article class="policy-card gold">
-            <div class="card-header" style="margin-bottom:6px;">
-                <span class="card-title">UI Engineering &amp; GUI Standards</span>
-                <span class="badge" style="background:#fff8db; color:#8a5a00; border:1px solid #e2b93b;">Desktop &amp; UX</span>
-            </div>
-            <div class="policy-callout">
-                <strong>Native toolkit, visible affordances, zero dark patterns:</strong> Build on
-                <code>app_server</code> and native C++ kits (never Electron), keep <code>BLooper</code>
-                non-blocking, make controls look clickable, and keep configuration point-and-click inside
-                <strong>App Jail</strong> boundaries.
-                <a href="/ui-standards" style="margin-left:6px; font-weight:600;">Read full UI &amp; GUI Standards &rarr;</a>
-            </div>
-        </article>
+        <h2 style="margin:0 0 14px 0; font-size:1.3em;">Engineering &amp; UI Documentation</h2>
+        <div class="two-col">
+            <article class="policy-card">
+                <div class="card-header" style="margin-bottom:6px;">
+                    <span class="card-title">Code Hygiene &amp; Engineering Standards</span>
+                    <span class="badge" style="background:#eef4fc; color:#1c5ca8; border:1px solid #bfd3ee;">Architecture</span>
+                </div>
+                <p style="color:#363c44; font-size:0.9em; margin:0 0 10px 0;">
+                    Representation Stability (<em>Convert at boundaries, compute in between</em>), the 14-Point
+                    Kanso Engineering Standard, and scoped Kernel/Driver guidance (Power of 10, JSF C++).
+                </p>
+                <a href="/code-standards" style="font-weight:600; font-size:0.9em;">Read full Code Hygiene &amp; Engineering Standards &rarr;</a>
+            </article>
+
+            <article class="policy-card gold">
+                <div class="card-header" style="margin-bottom:6px;">
+                    <span class="card-title">UI Engineering &amp; GUI Standards</span>
+                    <span class="badge" style="background:#fff8db; color:#8a5a00; border:1px solid #e2b93b;">Desktop &amp; UX</span>
+                </div>
+                <p style="color:#363c44; font-size:0.9em; margin:0 0 10px 0;">
+                    Discoverability, zero-terminal consumer ergonomics, Tier 1/2/3 App Store ratings,
+                    <code>BLayoutBuilder</code> + <code>ui_color</code> mandates, and App Jail cleanliness.
+                </p>
+                <a href="/ui-standards" style="font-weight:600; font-size:0.9em;">Read full UI &amp; GUI Standards &rarr;</a>
+            </article>
+        </div>
     </section>
 </div>
 {% endblock %}

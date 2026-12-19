@@ -881,6 +881,13 @@ def ui_standards_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "ui_standards.html", {"user": user})
 
 
+@app.get("/code-standards", response_class=HTMLResponse)
+@app.get("/engineering-standards", response_class=HTMLResponse)
+def code_standards_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    return templates.TemplateResponse(request, "code_standards.html", {"user": user})
+
+
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
@@ -907,7 +914,7 @@ def robots_txt():
 def sitemap_xml():
     paths = [
         "/", "/downloads", "/depot", "/about", "/security", "/windows",
-        "/compare", "/plan", "/ui-standards", "/blog", "/forum", "/repos",
+        "/compare", "/plan", "/ui-standards", "/code-standards", "/blog", "/forum", "/repos",
     ]
     urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
     xml = (
