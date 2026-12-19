@@ -27,6 +27,9 @@
     .ui-card.gold {
         border-left-color: #d1a300;
     }
+    .ui-card.red {
+        border-left-color: #a61d24;
+    }
     .ui-num {
         display: inline-block;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -43,6 +46,11 @@
         color: #8a5a00;
         background: #fff8db;
         border-color: #e2b93b;
+    }
+    .ui-card.red .ui-num {
+        color: #a61d24;
+        background: #fdf0f0;
+        border-color: #e5b4b7;
     }
     .ui-section-title {
         display: inline-block;
@@ -63,6 +71,29 @@
         padding: 18px 22px;
         margin-bottom: 22px;
         box-shadow: 0 2px 6px rgba(22, 25, 29, 0.05);
+    }
+    .ui-table-wrap {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 4px;
+        padding: 16px;
+        overflow-x: auto;
+        margin-bottom: 22px;
+    }
+    .ui-table th {
+        background: #f3f3ee;
+        color: #16191d;
+        font-weight: 700;
+        border-bottom: 2px solid #cfcfc8;
+    }
+    .ui-table th.col-kanso {
+        background: #fff8db;
+        color: #1c5ca8;
+        border-bottom-color: #d1a300;
+    }
+    .ui-table td.col-kanso {
+        background: #fffdf5;
+        font-weight: 500;
     }
 </style>
 {% endblock %}
@@ -136,56 +167,172 @@
         </p>
     </div>
 
-    <h2 class="ui-section-title">2. UI Engineering Standard (Under the Hood)</h2>
+    <h2 class="ui-section-title" style="border-left-color:#a61d24;">Zero-Tolerance Rejection Criteria (App Store Gates)</h2>
+    <div class="ui-grid">
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>The Terminal Litmus Test</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                If any feature requires editing a dotfile, setting an environment variable, or passing a CLI
+                flag to configure, it fails. Provide a <code>BCheckBox</code>, <code>BMenuField</code>, or
+                <code>BTextControl</code>.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>The &ldquo;Mystery Meat&rdquo; Audit</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Icon-only toolbars without tooltips (<code>SetToolTip</code>), flat borderless buttons that
+                look like static labels, and hidden hover-only controls are automatic rejections.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>The 16ms Main-Thread Freeze Rule</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Any UI action that blocks the <code>BWindow</code> looper for more than 16ms violates
+                responsiveness standards. File I/O, network calls, and archive extraction must run in a
+                background <code>BLooper</code> or <code>BHandler</code>.
+            </p>
+        </div>
+        <div class="ui-card red">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>The RAM &amp; Binary Bloat Ceiling</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Bundled Chromium/Electron/CEF runtimes or redundant static libraries are rejected when native
+                <code>BView</code>, <code>BTextView</code>, or system kits exist.
+            </p>
+        </div>
+    </div>
+
+    <h2 class="ui-section-title">2. UI Engineering Standard &amp; API Mandates</h2>
     <div class="ui-grid">
         <div class="ui-card">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Native Toolkit First</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
                 Build desktop apps on <code>app_server</code> and the native BeOS/Haiku C++ kits
-                (<code>BWindow</code>, <code>BView</code>). Never bundle a 300 MB web browser or Electron
-                runtime just to render a settings dialog, calculator, or utility.
+                (<code>BWindow</code>, <code>BView</code>). Respect the ~65 MB <code>app_server</code> and
+                ~280 MB full desktop footprint.
             </p>
         </div>
         <div class="ui-card">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Responsive by Construction</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Use <code>BLayoutBuilder</code> Exclusively</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Never block the window <code>BLooper</code> on disk, database, or network I/O. Keep input
-                handling and glass redraws immediate by offloading slow work to dedicated worker loopers or
-                threads.
+                Hardcoded pixel coordinates (<code>BRect(10, 20, 150, 45)</code>) are banned. Use
+                <code>BGroupLayout</code>, <code>BGridLayout</code>, and <code>BCardLayout</code> so windows
+                adapt cleanly to font scaling, localization, and high-DPI displays.
             </p>
         </div>
         <div class="ui-card">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Lean Memory &amp; Draw Budget</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Respect System Colors (<code>ui_color</code>)</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Respect the machine: <code>app_server</code> runs in ~65 MB and the full desktop in ~280 MB.
-                Avoid redundant offscreen buffers, gratuitous animation loops, and idle background timers.
+                Ban hardcoded hex backgrounds and text colors (<code>#FFFFFF</code>, <code>#1E1E1E</code>).
+                Use <code>B_PANEL_BACKGROUND_COLOR</code>, <code>B_DOCUMENT_TEXT_COLOR</code>, and
+                <code>B_CONTROL_HIGHLIGHT_COLOR</code> so apps honor themes and accessibility contrast.
             </p>
         </div>
         <div class="ui-card">
-            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Explicit Sandbox Boundaries</h3>
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Drag-and-Drop, MIME &amp; <code>BFilePanel</code></h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Third-party GUIs run inside <strong>App Jail</strong>. Applications request files through
-                explicit capability handles and native open/save panels rather than assuming ambient access to
-                the entire home directory.
+                Register MIME types, support <code>B_SIMPLE_DATA</code> drag-and-drop onto windows/views, and
+                use <code>BFilePanel</code> (which integrates with <strong>App Jail</strong> capability handles)
+                instead of custom file-tree widgets.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">05</span>Expose <code>BMessage</code> Scripting</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Document and expose core actions via <code>GetSupportedSuites</code> and
+                <code>BMessage</code> properties so system automation and accessibility tools can inspect and
+                drive the UI cleanly.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">06</span>Explicit Sandbox Boundaries</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Third-party GUIs run inside <strong>App Jail</strong>. Request files through explicit
+                capability handles rather than assuming ambient access to the user&rsquo;s home directory.
             </p>
         </div>
     </div>
 
-    <h2 class="ui-section-title">3. Practical Checklist for Applications</h2>
+    <h2 class="ui-section-title">KansoOS vs. Modern Anti-Patterns</h2>
+    <div class="ui-table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th style="width:45%;">Anti-Pattern (Do Not Ship)</th>
+                    <th class="col-kanso" style="width:55%;">KansoOS Standard (Required)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Hamburger menus hiding primary navigation</td>
+                    <td class="col-kanso">Full top <code>BMenuBar</code> with standard File, Edit, View, Help hierarchy</td>
+                </tr>
+                <tr>
+                    <td>Flat text links pretending to be buttons</td>
+                    <td class="col-kanso">Distinct <code>BButton</code> controls with clear borders, bevels, and focus rings</td>
+                </tr>
+                <tr>
+                    <td>Settings buried in <code>~/.config/app/config.toml</code></td>
+                    <td class="col-kanso">Native preferences window saving <code>BMessage</code> archives in <code>B_USER_SETTINGS_DIRECTORY</code></td>
+                </tr>
+                <tr>
+                    <td>Custom client-side window decorations (CSD)</td>
+                    <td class="col-kanso">Standard <code>app_server</code> window tabs (<code>B_TITLED_WINDOW</code>, <code>B_DOCUMENT_WINDOW</code>)</td>
+                </tr>
+                <tr>
+                    <td>Infinite spinners with no cancel path</td>
+                    <td class="col-kanso">Determinate <code>BStatusBar</code> progress with a working Cancel <code>BButton</code></td>
+                </tr>
+                <tr>
+                    <td>Startup splash screens &amp; &ldquo;What&rsquo;s New&rdquo; modals</td>
+                    <td class="col-kanso">Instant launch (&lt;100ms) straight into a working document or workspace</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="ui-section-title">3. Pre-Flight Verification Checklist (Before Signing <code>.kpac</code>)</h2>
     <div class="ui-grid">
         <div class="ui-card gold">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Visible Affordances</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
-                Buttons, tabs, checkboxes, and cards need clear borders, subtle bevels or accents, and
-                unmistakable hover/active states&mdash;never disguise actions as plain text.
+                Buttons, tabs, checkboxes, and cards have clear borders, subtle bevels or accents, tooltips
+                on icon buttons, and unmistakable hover/active states.
             </p>
         </div>
         <div class="ui-card gold">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Zero Dark Patterns</h3>
             <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
                 No forced cloud logins, no upsell banners, no &ldquo;recommended&rdquo; widgets, no telemetry
-                consent mazes, and no surprise restarts. Commercial apps are welcome when they respect the
-                person using them.
+                consent mazes, and no surprise restarts. Commercial apps are welcome when they respect the user.
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Window Behavior</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Does <code>Cmd+W</code> / <code>Alt+W</code> close the window, <code>Cmd+Q</code> /
+                <code>Alt+Q</code> quit the app, and does the window remember its last <code>BRect</code> frame
+                on reopen?
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Keyboard &amp; Focus</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Can every control be reached via <code>Tab</code>, activated via <code>Space</code>/<code>Enter</code>,
+                and dismissed cleanly via <code>Esc</code>?
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">05</span>State &amp; Destructive Guards</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Are destructive actions guarded by a <code>BAlert</code> explaining the exact consequence
+                (naming the file/action, never a vague &ldquo;OK / Cancel&rdquo;)?
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">06</span>App Jail Cleanliness</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Does the app launch and function cleanly when denied ambient access to the user&rsquo;s home
+                directory?
             </p>
         </div>
     </div>
@@ -195,7 +342,7 @@
         <p style="color:#363c44; margin:0 0 8px 0; font-size:0.96em; line-height:1.6;">
             Porting a GUI app or building commercial software for the <a href="/depot">Kanso App Store</a>?
             Package it cleanly as an Ed25519-signed <code>.kpac</code>, declare only the dependencies it
-            actually needs, and follow these standards so it feels native on day one.
+            actually needs, and verify every item above so it feels native on day one.
         </p>
         <p style="color:#5d646d; font-size:0.9em; margin:0;">
             Questions or porting help? Open a thread in <a href="/forum?cat=ports">Ports &amp; Packages</a>.

@@ -10,14 +10,26 @@ Classic desktop pioneers—from early Apple Human Interface research to BeOS and
 4. **Desktop Ergonomics First, Clean Touch Isolation:** Never cripple desktop PCs by forcing tablet/phone ergonomics onto mouse-and-keyboard workflows. Keep UI layout and input handling cleanly isolated so dedicated touchscreen controls can be added later without distorting the desktop.
 5. **BeOS & Haiku Heritage:** BeOS and Haiku were designed around these principles from day one—responsive per-window threads, single-purpose preference panels, natural drag-and-drop, and unmistakable controls.
 
-## 2. UI Engineering Standard (Under the Hood)
+## 2. Zero-Tolerance Rejection Criteria (App Store Gates)
 
-1. **Native Toolkit First:** Build desktop apps on `app_server` and the native BeOS/Haiku C++ kits (`BWindow`, `BView`). Never bundle a web browser or Electron runtime to render a dialog or utility.
-2. **Responsive by Construction:** Never block the window `BLooper` on disk, database, or network I/O. Offload slow work to worker loopers or threads so input and redraws stay immediate.
-3. **Lean Memory & Draw Budget:** Respect the ~65 MB `app_server` and ~280 MB full desktop footprint. Avoid redundant offscreen buffers, gratuitous animation loops, and idle timers.
-4. **Explicit Sandbox Boundaries:** Untrusted third-party GUIs run inside **App Jail**. File access goes through explicit capability handles and native open/save panels rather than ambient `~/` access.
+1. **The Terminal Litmus Test:** Any feature requiring a dotfile edit, environment variable, or CLI flag fails. Provide a `BCheckBox`, `BMenuField`, or `BTextControl`.
+2. **The "Mystery Meat" Audit:** Icon-only toolbars without `SetToolTip`, flat borderless buttons looking like static labels, and hover-only controls are automatic rejections.
+3. **The 16ms Main-Thread Freeze Rule:** Blocking the `BWindow` looper for >16ms violates responsiveness. File I/O, network calls, and archive extraction must run in a background `BLooper` or `BHandler`.
+4. **The RAM & Binary Bloat Ceiling:** Bundled Chromium/Electron/CEF runtimes or redundant static libraries are rejected when native `BView`, `BTextView`, or system kits exist.
 
-## 3. Application Checklist
+## 3. UI Engineering Standard & API Mandates
 
-1. **Visible Affordances:** Interactive controls must look clickable at a glance—clear borders, subtle bevels/accents, and unmistakable hover/active states.
-2. **Zero Dark Patterns:** No forced cloud logins, no upsell banners, no telemetry consent mazes, and no surprise restarts. Commercial apps are welcome when they respect the user.
+1. **Native Toolkit First:** Build desktop apps on `app_server` and the native BeOS/Haiku C++ kits (`BWindow`, `BView`). Respect the ~65 MB `app_server` and ~280 MB full desktop footprint.
+2. **Use `BLayoutBuilder` Exclusively:** Hardcoded pixel coordinates (`BRect(10, 20, 150, 45)`) are banned. Use `BGroupLayout`, `BGridLayout`, and `BCardLayout`.
+3. **Respect System Colors (`ui_color`):** Ban hardcoded hex backgrounds/text (`#FFFFFF`, `#1E1E1E`). Use `B_PANEL_BACKGROUND_COLOR`, `B_DOCUMENT_TEXT_COLOR`, and `B_CONTROL_HIGHLIGHT_COLOR`.
+4. **Drag-and-Drop, MIME & `BFilePanel`:** Register MIME types, support `B_SIMPLE_DATA` drag-and-drop, and use `BFilePanel` (which integrates with App Jail capability handles).
+5. **Expose `BMessage` Scripting (`GetSupportedSuites`):** Expose core actions via `BMessage` properties for automation and accessibility.
+6. **Explicit Sandbox Boundaries:** Third-party GUIs run inside **App Jail** and must work cleanly when denied ambient access to the user's home directory.
+
+## 4. Pre-Flight Checklist (Before Signing `.kpac`)
+
+- **Visible Affordances & Zero Dark Patterns:** Clear borders/bevels/tooltips, full `BMenuBar` (no hamburger menus), `BStatusBar` + Cancel button for progress, no startup splashes/modals, no forced logins or telemetry.
+- **Window Behavior:** `Cmd+W` / `Alt+W` closes window, `Cmd+Q` / `Alt+Q` quits app, last `BRect` frame restored on reopen.
+- **Keyboard & Focus:** Every control reachable via `Tab`, activated via `Space`/`Enter`, dismissed via `Esc`.
+- **State & Destructive Guards:** Destructive actions guarded by a specific `BAlert` naming the exact file/consequence.
+- **App Jail Cleanliness:** Launches and operates cleanly without ambient home directory access.
