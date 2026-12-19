@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -340,6 +341,7 @@ ESSAYS = [
 def _fix_mojibake(text: str) -> str:
     if not text:
         return text
+    text = re.sub(r"([A-Za-z])\\s\b", r"\1's", text)
     try:
         fixed = text.encode("latin-1").decode("utf-8")
         return fixed

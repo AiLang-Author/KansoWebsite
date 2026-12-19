@@ -188,7 +188,7 @@
                         <strong>Boot Demo</strong>
                         <span style="font-size:0.8em; color:var(--ink-muted);">MP4</span>
                     </div>
-                    <video controls preload="metadata" playsinline style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                    <video controls preload="metadata" playsinline poster="/static/media/bootsplash.png" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
                         <source src="/static/media/demo-boot.mp4" type="video/mp4">
                         Your browser does not support HTML5 video.
                     </video>
@@ -229,7 +229,7 @@
             <div class="beos-tab">Community</div>
             <div class="beos-body">
                 <div class="row-between" style="margin-bottom:10px;">
-                    <span style="font-size:0.84em; color:#5d646d;">Recent Forum Discussions</span>
+                    <span style="font-size:0.84em; color:#5d646d;">Pinned &amp; Getting Started Guides</span>
                     <a href="/forum" style="font-size:0.84em;">Open Forum &rarr;</a>
                 </div>
                 {% if recent_threads %}
@@ -261,9 +261,12 @@
                 </div>
                 {% if public_repos %}
                     {% for r in public_repos %}
+                    {% set desc = r.description or "Repository" %}
+                    {% set prefix = r.name ~ " - " %}
+                    {% if desc.startswith(prefix) %}{% set desc = desc[prefix|length:] %}{% endif %}
                     <div class="win-list-item">
                         <a href="/repo/{{ r.name }}"><strong>{{ r.name }}</strong></a>
-                        <span style="font-size:0.82em; color:#5d646d;">&mdash; {{ r.description or "Repository" }}</span>
+                        <span style="font-size:0.82em; color:#5d646d;">&mdash; {{ desc[:1]|upper ~ desc[1:] if desc else "Repository" }}</span>
                     </div>
                     {% endfor %}
                 {% else %}
