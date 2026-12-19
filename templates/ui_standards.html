@@ -44,6 +44,26 @@
         background: #fff8db;
         border-color: #e2b93b;
     }
+    .ui-section-title {
+        display: inline-block;
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 6px 14px;
+        margin: 0 0 14px 0;
+        font-size: 1.18em;
+        color: #16191d;
+    }
+    .ui-callout-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 4px solid #ffcb05;
+        border-radius: 4px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 6px rgba(22, 25, 29, 0.05);
+    }
 </style>
 {% endblock %}
 
@@ -66,7 +86,7 @@
         </div>
     </section>
 
-    <h2>1. Core Design Philosophy (Why BeOS &amp; Haiku Fit From Day One)</h2>
+    <h2 class="ui-section-title">1. Core Design Philosophy (Why BeOS &amp; Haiku Fit From Day One)</h2>
     <div class="ui-grid">
         <div class="ui-card gold">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Discoverability Is Not Optional</h3>
@@ -105,20 +125,18 @@
         </div>
     </div>
 
-    <div class="beos-win" style="margin-bottom:22px;">
-        <div class="beos-tab">Why BeOS &amp; Haiku Are the Right Foundation</div>
-        <div class="beos-body">
-            <p style="color:#363c44; margin:0;">
-                Unlike stacks where desktop usability was bolted on decades later across competing toolkits,
-                <strong>BeOS</strong> and <strong>Haiku</strong> were built around these ergonomic principles from
-                day one: responsive per-window threads, clean single-purpose preference panels, natural
-                drag-and-drop, and unmistakable controls. Starting from that codebase gives KansoOS a coherent
-                human interface foundation instead of endless workarounds.
-            </p>
-        </div>
+    <div class="ui-callout-card">
+        <h3 style="margin:0 0 8px 0; font-size:1.1em; color:#1c5ca8;">Why BeOS &amp; Haiku Are the Right Foundation</h3>
+        <p style="color:#363c44; margin:0; font-size:0.96em; line-height:1.6;">
+            Unlike stacks where desktop usability was bolted on decades later across competing toolkits,
+            <strong>BeOS</strong> and <strong>Haiku</strong> were built around these ergonomic principles from
+            day one: responsive per-window threads, clean single-purpose preference panels, natural
+            drag-and-drop, and unmistakable controls. Starting from that codebase gives KansoOS a coherent
+            human interface foundation instead of endless workarounds.
+        </p>
     </div>
 
-    <h2>2. UI Engineering Standard (Under the Hood)</h2>
+    <h2 class="ui-section-title">2. UI Engineering Standard (Under the Hood)</h2>
     <div class="ui-grid">
         <div class="ui-card">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Native Toolkit First</h3>
@@ -153,7 +171,7 @@
         </div>
     </div>
 
-    <h2>3. Practical Checklist for Applications</h2>
+    <h2 class="ui-section-title">3. Practical Checklist for Applications</h2>
     <div class="ui-grid">
         <div class="ui-card gold">
             <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Visible Affordances</h3>
@@ -172,18 +190,16 @@
         </div>
     </div>
 
-    <div class="beos-win">
-        <div class="beos-tab">Shipping Apps for KansoOS</div>
-        <div class="beos-body">
-            <p style="color:#363c44; margin:0 0 8px 0;">
-                Porting a GUI app or building commercial software for the <a href="/depot">Kanso App Store</a>?
-                Package it cleanly as an Ed25519-signed <code>.kpac</code>, declare only the dependencies it
-                actually needs, and follow these standards so it feels native on day one.
-            </p>
-            <p style="color:#5d646d; font-size:0.9em; margin:0;">
-                Questions or porting help? Open a thread in <a href="/forum?cat=ports">Ports &amp; Packages</a>.
-            </p>
-        </div>
+    <div class="ui-callout-card" style="border-top-color:#1c5ca8; margin-bottom:0;">
+        <h3 style="margin:0 0 8px 0; font-size:1.1em; color:#16191d;">Shipping Apps for KansoOS</h3>
+        <p style="color:#363c44; margin:0 0 8px 0; font-size:0.96em; line-height:1.6;">
+            Porting a GUI app or building commercial software for the <a href="/depot">Kanso App Store</a>?
+            Package it cleanly as an Ed25519-signed <code>.kpac</code>, declare only the dependencies it
+            actually needs, and follow these standards so it feels native on day one.
+        </p>
+        <p style="color:#5d646d; font-size:0.9em; margin:0;">
+            Questions or porting help? Open a thread in <a href="/forum?cat=ports">Ports &amp; Packages</a>.
+        </p>
     </div>
 </div>
 {% endblock %}
