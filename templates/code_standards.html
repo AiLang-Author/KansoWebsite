@@ -176,7 +176,7 @@ if ((uint16_t)(rem + pad) &gt; max_mtu)
 if (pkt_len &lt; hdr_sz)
     return B_BAD_VALUE;
 size_t payload_len = pkt_len - hdr_sz;
-if (payload_len + pad &gt; max_mtu)
+if (pad &gt; max_mtu || payload_len &gt; max_mtu - pad)
     return B_BAD_VALUE;</pre>
             </div>
         </div>
