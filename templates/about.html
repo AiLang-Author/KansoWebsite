@@ -162,44 +162,6 @@
         <a href="/compare" class="btn" style="padding:5px 12px; font-size:0.85em; margin-left:6px;">KansoOS vs. Haiku vs. Vitruvian &rarr;</a>
     </div>
 
-    <h2>Interactive System Architecture</h2>
-    <div class="card" style="border-top: 4px solid #ffcb05;">
-        <p style="color:#5d646d; font-size:0.9em; margin-bottom:12px;">
-            Select any layer to inspect how KansoOS connects BeOS/Haiku ergonomics to upstream Linux hardware.
-        </p>
-        <div class="arch-stack" id="arch-stack">
-            <button type="button" class="arch-layer" data-layer="apps">
-                <strong>Applications</strong>
-                <span>Native <code>.kpac</code> &amp; commercial software</span>
-            </button>
-            <button type="button" class="arch-layer" data-layer="desktop">
-                <strong>Desktop &amp; Userland</strong>
-                <span>BeOS / Haiku heritage</span>
-            </button>
-            <button type="button" class="arch-layer active" data-layer="core">
-                <strong>Lightweight Native Core</strong>
-                <span><code>Init</code> &middot; <code>ServiceDaemon</code> &middot; <code>FileTree</code></span>
-            </button>
-            <button type="button" class="arch-layer" data-layer="kernel">
-                <strong>Upstream Linux Kernel</strong>
-                <span>Drivers &middot; Syscalls &middot; Networking</span>
-            </button>
-            <button type="button" class="arch-layer" data-layer="hw">
-                <strong>Hardware</strong>
-                <span>CPU &middot; GPU &middot; Storage &middot; Devices</span>
-            </button>
-        </div>
-        <div class="arch-detail" id="arch-detail">
-            <h3 id="arch-detail-title">Lightweight Native Core</h3>
-            <p id="arch-detail-body">
-                Compact native binaries (sub-1 MB each, e.g. PID 1 <code>init</code> ~688 KB,
-                <code>kanso-jaild</code> ~62 KB, <code>kanso-login</code> ~334 KB) handling PID 1 init, structured
-                service supervision, and capability-enforced VFS boundaries directly over Linux syscalls&mdash;giving
-                ~10-second POST-to-desktop boot times without systemd or Debian bloat.
-            </p>
-        </div>
-    </div>
-
     <h2>Our Ship / Don&rsquo;t Ship Model</h2>
     <div class="card">
         <h3 style="margin-top:0; color:#a61d24;">What We Refuse to Ship</h3>
@@ -360,44 +322,6 @@
             btn.textContent = open ? 'Read more' : 'Read less';
         });
     }
-
-    var layers = {
-        apps: {
-            title: 'Applications — Native .kpac & Commercial Software',
-            body: 'Point, click, and run software packaged cleanly as Ed25519-signed .kpac bundles via Kanso-Ports and Kanso Depot. Modern browsers (Firefox in App Jail, HD video), developer tools, and commercial/proprietary apps are all welcome.'
-        },
-        desktop: {
-            title: 'Desktop & Userland — BeOS / Haiku Heritage',
-            body: 'Snappy, message-driven desktop ergonomics, clean native APIs (libkanso), and a rebuilt media_server integrated with PipeWire plus a direct ALSA path—without sprawling Electron wrappers or X11/Wayland clutter.'
-        },
-        core: {
-            title: 'Lightweight Native Core — Init, ServiceDaemon & Capability VFS',
-            body: 'Compact native binaries (sub-1 MB each—PID 1 init ~688 KB, kanso-jaild ~62 KB, kanso-login ~334 KB) handling PID 1 init, structured service supervision, App Jail isolation, and capability-enforced VFS boundaries directly over Linux syscalls—giving ~10-second POST-to-desktop boot times without systemd or Debian bloat.'
-        },
-        kernel: {
-            title: 'Upstream Linux Kernel — Stock Hardware & Power Management',
-            body: 'Uses upstream Linux strictly for what it already won: GPU 3D/Vulkan, Wi-Fi 6/7, USB4, NVMe APST, and S0ix laptop sleep. Zero out-of-tree DKMS kernel modules (like Nexus) to break across kernel releases.'
-        },
-        hw: {
-            title: 'Hardware — Real Desktops, Laptops & Older Machines',
-            body: 'Runs on modern x86_64 workstations and gives older PCs a fast second life—no artificial TPM lockouts, no background telemetry daemons, and full respect for CPU, RAM, and battery.'
-        }
-    };
-
-    var btns = document.querySelectorAll('#arch-stack .arch-layer');
-    var titleEl = document.getElementById('arch-detail-title');
-    var bodyEl = document.getElementById('arch-detail-body');
-    btns.forEach(function(el) {
-        el.addEventListener('click', function() {
-            btns.forEach(function(b) { b.classList.remove('active'); });
-            el.classList.add('active');
-            var info = layers[el.getAttribute('data-layer')];
-            if (info && titleEl && bodyEl) {
-                titleEl.textContent = info.title;
-                bodyEl.textContent = info.body;
-            }
-        });
-    });
 })();
 </script>
 {% endblock %}
