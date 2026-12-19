@@ -8,6 +8,11 @@
     <meta property="og:title" content="{% block og_title %}KansoOS — Fast, User-Focused Desktop OS Built to Just Work{% endblock %}">
     <meta property="og:description" content="Point-and-click App Store installs, 3rd-party apps welcome, broad hardware support, simple configuration utilities, and App Jail protection against spying and data manipulation.">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="https://kansoos.com/static/media/desktop.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="KansoOS — Fast, User-Focused Desktop OS Built to Just Work">
+    <meta name="twitter:description" content="Point-and-click App Store installs, 3rd-party apps welcome, broad hardware support, simple configuration utilities, and App Jail protection.">
+    <meta name="twitter:image" content="https://kansoos.com/static/media/desktop.png">
     <link rel="icon" type="image/svg+xml" href="/static/kanso-assets/svg/favicon.svg">
     <title>{% block title %}KansoOS{% endblock %}</title>
     <style>
@@ -27,6 +32,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+            font-size: 16px;
             background: var(--paper) url('/static/media/beos-retro-bg.jpg') center / cover fixed no-repeat;
             color: var(--ink);
             line-height: 1.55;
@@ -71,9 +77,10 @@
             align-items: center;
             gap: 4px;
             color: var(--ink);
-            font-size: 0.89em;
+            font-size: 0.9em;
             font-weight: 600;
-            padding: 5px 12px;
+            min-height: 36px;
+            padding: 6px 13px;
             background: #f5f5f2;
             border: 1px solid #b8b8b0;
             border-radius: var(--radius);
@@ -333,7 +340,8 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav>
+    <header role="banner">
+    <nav aria-label="Main navigation">
         <a href="/" class="logo"><span>Kanso</span>OS <span style="font-size:0.75em; opacity:0.72; font-weight:600;">&#x7C21;&#x7D20;</span></a>
         <div class="nav-links">
             <div class="nav-dd">
@@ -400,6 +408,7 @@
             {% endif %}
         </div>
     </nav>
+    </header>
 
     <main>
         {% block content %}{% endblock %}

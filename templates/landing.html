@@ -130,23 +130,23 @@
 {% block content %}
 <div class="container-wide">
     <section class="hero-stage">
-        <canvas id="kanso-hero-canvas"></canvas>
+        <canvas id="kanso-hero-canvas" role="img" aria-label="KansoOS ninja clearing away middleware, telemetry, and bloat"></canvas>
         <div class="hero-bar">
             <div class="hero-actions">
                 <a href="/downloads" class="btn btn-primary">Download KansoOS</a>
                 <a href="/windows" class="btn btn-gold">Why KansoOS vs. Windows &rarr;</a>
                 <a href="/about" class="btn">Explore Architecture</a>
             </div>
-            <button type="button" id="replay-intro" class="btn" style="font-size:0.82em; padding:5px 10px;">Replay Intro</button>
+            <button type="button" id="replay-intro" class="btn" style="font-size:0.88em; padding:6px 12px;">Replay Intro</button>
         </div>
     </section>
 
     <section class="beos-win">
         <div class="beos-tab">Welcome to KansoOS</div>
         <div class="beos-body">
-            <p style="font-size:1.06em; margin-bottom:8px;">
-                <strong>You bought your laptop. You shouldn&rsquo;t have to rent the screen.</strong>
-            </p>
+            <h1 style="font-size:1.45em; margin:0 0 10px 0; color:#16191d;">
+                You bought your laptop. You shouldn&rsquo;t have to rent the screen.
+            </h1>
             <p style="color:#363c44; margin-bottom:10px;">
                 Modern operating systems slow down your computer before you even open a browser&mdash;burning up
                 your memory and battery on forced AI assistants, mandatory cloud logins, built-in ads, and
@@ -236,7 +236,7 @@
                     {% for t in recent_threads %}
                     <div class="win-list-item">
                         <a href="/forum/t/{{ t.thread_id }}"><strong>{{ t.title }}</strong></a>
-                        <div style="font-size:0.8em; color:#5d646d;">
+                        <div style="font-size:0.86em; color:#5d646d;">
                             {{ t.category_name }} &middot; by {{ t.author_name }}
                             {% if t.linked_issue_number %}
                                 &middot; <span class="pill">Ticket #{{ t.linked_issue_number }}</span>
