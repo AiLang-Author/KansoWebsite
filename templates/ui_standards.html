@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}UI &amp; GUI Standards — KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ui-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 24px 28px;
+        margin-bottom: 22px;
+    }
+    .ui-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .ui-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 18px 20px;
+    }
+    .ui-card.gold {
+        border-left-color: #d1a300;
+    }
+    .ui-num {
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8em;
+        font-weight: 700;
+        color: #1c5ca8;
+        background: #eef4fc;
+        border: 1px solid #bfd3ee;
+        border-radius: 3px;
+        padding: 1px 6px;
+        margin-right: 6px;
+    }
+    .ui-card.gold .ui-num {
+        color: #8a5a00;
+        background: #fff8db;
+        border-color: #e2b93b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="ui-hero">
+        <h1 style="margin:0 0 8px 0;">UI Engineering &amp; GUI Standards</h1>
+        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.04em; max-width:900px;">
+            Everyday users judge an operating system by whether controls are obvious, windows respond
+            immediately, and settings work with a click. These standards define both how KansoOS UI code
+            is engineered under the hood and how applications should look, behave, and respect the person
+            using them.
+        </p>
+        <div style="font-size:0.86em; color:#5d646d;">
+            <a href="/repos">Engineering Standards &amp; Code Hygiene</a>
+            &nbsp;&middot;&nbsp;
+            <a href="/depot">Kanso App Store (.kpac)</a>
+            &nbsp;&middot;&nbsp;
+            <a href="/security">App Jail &amp; Capability VFS</a>
+        </div>
+    </section>
+
+    <h2>1. UI Engineering Standard (Under the Hood)</h2>
+    <div class="ui-grid">
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Native Toolkit First</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Build desktop apps on <code>app_server</code> and the native BeOS/Haiku C++ kits
+                (<code>BWindow</code>, <code>BView</code>). Never bundle a 300 MB web browser or Electron
+                runtime just to render a settings dialog, calculator, or utility.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Responsive by Construction</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Never block the window <code>BLooper</code> on disk, database, or network I/O. Keep input
+                handling and glass redraws immediate by offloading slow work to dedicated worker loopers or
+                threads.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Lean Memory &amp; Draw Budget</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Respect the machine: <code>app_server</code> runs in ~65 MB and the full desktop in ~280 MB.
+                Avoid redundant offscreen buffers, gratuitous animation loops, and idle background timers.
+            </p>
+        </div>
+        <div class="ui-card">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Explicit Sandbox Boundaries</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Third-party GUIs run inside <strong>App Jail</strong>. Applications request files through
+                explicit capability handles and native open/save panels rather than assuming ambient access to
+                the entire home directory.
+            </p>
+        </div>
+    </div>
+
+    <h2>2. GUI &amp; Human Interface Guidelines (Look, Feel &amp; Ergonomics)</h2>
+    <div class="ui-grid">
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">01</span>Visible Affordances</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Interactive controls must look clickable at a glance. Buttons, tabs, checkboxes, and cards need
+                clear borders, subtle bevels or accents, and unmistakable hover/active states&mdash;never
+                disguise links as plain text or hide core actions behind mystery gestures.
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">02</span>Point-and-Click Everything</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                System configuration and everyday workflows belong in clean, single-purpose graphical
+                preference panels&mdash;never force regular users into a terminal or fragile text config files
+                just to change display, audio, network, or input settings.
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">03</span>Zero Dark Patterns</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                No forced cloud logins, no upsell banners, no &ldquo;recommended&rdquo; widgets, no telemetry
+                consent mazes, and no surprise restarts. Commercial and paid apps are welcome&mdash;just be
+                honest and stay out of the user&rsquo;s way.
+            </p>
+        </div>
+        <div class="ui-card gold">
+            <h3 style="margin-top:0; font-size:1.08em;"><span class="ui-num">04</span>Cohesive Desktop Rhythm</h3>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0;">
+                Use BeOS-inspired window tabs, consistent spacing and typography, predictable keyboard
+                shortcuts, and native file/drag-and-drop conventions so first-party and third-party
+                <code>.kpac</code> apps feel like one unified system.
+            </p>
+        </div>
+    </div>
+
+    <div class="beos-win">
+        <div class="beos-tab">Shipping Apps for KansoOS</div>
+        <div class="beos-body">
+            <p style="color:#363c44; margin:0 0 8px 0;">
+                Porting a GUI app or building commercial software for the <a href="/depot">Kanso App Store</a>?
+                Package it cleanly as an Ed25519-signed <code>.kpac</code>, declare only the dependencies it
+                actually needs, and follow the GUI checklist above so it feels native on day one.
+            </p>
+            <p style="color:#5d646d; font-size:0.9em; margin:0;">
+                Questions or porting help? Open a thread in <a href="/forum?cat=ports">Ports &amp; Packages</a>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

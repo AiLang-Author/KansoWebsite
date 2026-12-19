@@ -875,6 +875,12 @@ def plan_page(request: Request, conn=Depends(get_db)):
     return templates.TemplateResponse(request, "plan.html", {"user": user})
 
 
+@app.get("/ui-standards", response_class=HTMLResponse)
+def ui_standards_page(request: Request, conn=Depends(get_db)):
+    user = get_current_user(request, conn)
+    return templates.TemplateResponse(request, "ui_standards.html", {"user": user})
+
+
 @app.get("/google537c69a914eb0fe7.html", response_class=HTMLResponse)
 def google_site_verification():
     return HTMLResponse("google-site-verification: google537c69a914eb0fe7.html")
@@ -895,7 +901,7 @@ def robots_txt():
 def sitemap_xml():
     paths = [
         "/", "/downloads", "/depot", "/about", "/security", "/windows",
-        "/compare", "/plan", "/blog", "/forum", "/repos",
+        "/compare", "/plan", "/ui-standards", "/blog", "/forum", "/repos",
     ]
     urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
     xml = (
