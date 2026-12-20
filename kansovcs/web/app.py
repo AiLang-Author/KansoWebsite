@@ -953,7 +953,7 @@ def depot_page(
     releases = depot_core.list_releases(conn)
     categories = depot_core.list_categories(conn, os_version=os_version, arch=arch)
     all_pkgs = depot_core.list_packages(conn, os_version=os_version, arch=arch, category=category, q=q)
-    tier_counts = {"all": len(all_pkgs), "native": 0, "port": 0, "cli": 0, "flagged": 0}
+    tier_counts = {"all": len(all_pkgs), "native": 0, "port": 0, "cli": 0, "lib": 0, "flagged": 0}
     for p in all_pkgs:
         t = p.get("ui_tier", "native")
         tier_counts[t] = tier_counts.get(t, 0) + 1

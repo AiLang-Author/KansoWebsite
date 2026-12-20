@@ -38,5 +38,11 @@ CREATE TABLE IF NOT EXISTS depot_packages (
 ALTER TABLE depot_packages
     ADD COLUMN IF NOT EXISTS origin_url TEXT NOT NULL DEFAULT '';
 
+ALTER TABLE depot_packages
+    ADD COLUMN IF NOT EXISTS provides  JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS requires  JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS conflicts JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS replaces  JSONB NOT NULL DEFAULT '[]'::jsonb;
+
 CREATE INDEX IF NOT EXISTS idx_depot_pkg_channel
     ON depot_packages (os_version, arch, category, name);

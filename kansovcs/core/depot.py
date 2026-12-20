@@ -12,11 +12,14 @@ _UI_TIER_LABELS = {
     "native": "Kanso Native",
     "port": "Integrated Port",
     "cli": "CLI / Terminal",
+    "lib": "System Library",
     "flagged": "Low Integration",
 }
 
 _PORT_PACKAGES = {
+    "ardour",
     "iceweasel",
+    "libreoffice",
     "mailhound",
     "kanso-sdk",
 }
@@ -40,6 +43,7 @@ _FLAGGED_PACKAGES: set[str] = set()
 _ORIGIN_OVERRIDES = {
     "7zip": "https://7-zip.org/",
     "abook": "/repo/Kanso-Ports",
+    "ardour": "https://ardour.org/",
     "btop": "https://github.com/aristocratos/btop",
     "deskbarpreferences": "/repo/KansoOS",
     "dock8": "/repo/Kanso-Ports",
@@ -49,6 +53,7 @@ _ORIGIN_OVERRIDES = {
     "genesiscommander": "/repo/Kanso-Ports",
     "kanso-sdk": "/repo/KansoOS",
     "kasen": "/repo/KansoOS",
+    "libreoffice": "https://www.libreoffice.org/",
     "mailhound": "/repo/Kanso-Ports",
     "matchingcolumns": "/repo/Kanso-Ports",
     "mtr": "https://www.bitwizard.nl/mtr/",
@@ -71,6 +76,7 @@ _SUMMARY_OVERRIDES = {
     "activitymonitor": "Live CPU, memory, disk, and network activity graphs",
     "aesaddon": "Tracker add-on for fast AES file encryption",
     "appearance": "Configure system fonts, colors, decorators, and UI look",
+    "ardour": "Digital audio workstation and multitrack recorder",
     "autoraise": "Automatically raise windows when hovered by the pointer",
     "backgrounds": "Set desktop wallpaper images and per-workspace colors",
     "bafx": "Dual-pane file manager and archive utility",
@@ -121,6 +127,7 @@ _SUMMARY_OVERRIDES = {
     "keymap": "Configure keyboard layout and dead-key mappings",
     "keymapswitcher": "Deskbar applet to switch active keyboard layouts",
     "launchbox": "Floating quick-launch button pad for favorite apps",
+    "libreoffice": "Full-featured office productivity suite",
     "locale": "Configure system language, number, and date formatting",
     "magnify": "Screen magnifier and pixel-level color inspector",
     "mailhound": "Full-featured desktop email client",
@@ -198,6 +205,8 @@ def _classify_ui_tier(name: str, category: str) -> str:
     low = name.lower()
     if low in _FLAGGED_PACKAGES:
         return "flagged"
+    if category == "System Libraries":
+        return "lib"
     if category == "Command-line Tools":
         return "cli"
     if low in _PORT_PACKAGES:
@@ -205,18 +214,34 @@ def _classify_ui_tier(name: str, category: str) -> str:
     return "native"
 
 
+def _parse_json_list(val) -> list:
+    if not val:
+        return []
+    if isinstance(val, str):
+        try:
+            parsed = json.loads(val)
+            return parsed if isinstance(parsed, list) else []
+        except Exception:
+            return []
+    return val if isinstance(val, list) else []
+
+
 def _pkg_download_url(os_version: str, arch: str, filename: str) -> str:
     return f"/depot/files/{os_version}/{arch}/{filename}"
 
 
 def _format_pkg(row: dict) -> dict:
-    deps = row.get("depends") or []
-    if isinstance(deps, str):
-        try:
-            deps = json.loads(deps)
-        except Exception:
-            deps = []
+    deps = _parse_json_list(row.get("depends"))
+    provides = _parse_json_list(row.get("provides"))
+    requires = _parse_json_list(row.get("requires"))
+    conflicts = _parse_json_list(row.get("conflicts"))
+    replaces = _parse_json_list(row.get("replaces"))
     name = row["name"]
+    version = row["version"]
+    if not provides:
+        provides = [{"name": name, "op": "=", "version": version, "expr": f"{name} = {version}"}]
+    if not requires and deps:
+        requires = [{"name": d, "op": "", "version": "", "expr": d} for d in deps]
     low_name = name.lower()
     raw_summary = (row.get("summary") or "").strip()
     summary = _SUMMARY_OVERRIDES.get(low_name) or raw_summary or name
@@ -224,7 +249,7 @@ def _format_pkg(row: dict) -> dict:
     ui_tier = _classify_ui_tier(name, row["category"])
     return {
         "name": name,
-        "version": row["version"],
+        "version": version,
         "os_version": row["os_version"],
         "arch": row["arch"],
         "category": row["category"],
@@ -234,6 +259,10 @@ def _format_pkg(row: dict) -> dict:
         "size_bytes": int(row["size_bytes"]),
         "sha256": row["sha256"],
         "depends": deps,
+        "provides": provides,
+        "requires": requires,
+        "conflicts": conflicts,
+        "replaces": replaces,
         "signature": row.get("signature") or "",
         "origin_url": origin_url,
         "ui_tier": ui_tier,
@@ -341,7 +370,8 @@ def list_packages(
 
     sql = f"""
         SELECT name, version, os_version, arch, category, summary, description,
-               filename, size_bytes, sha256, depends, signature, origin_url, updated_at
+               filename, size_bytes, sha256, depends, provides, requires,
+               conflicts, replaces, signature, origin_url, updated_at
           FROM depot_packages
          WHERE {' AND '.join(where)}
          ORDER BY name ASC
@@ -354,7 +384,8 @@ def get_package(conn, name: str, os_version: str = "2026.4", arch: str = "x86_64
         conn,
         """
         SELECT name, version, os_version, arch, category, summary, description,
-               filename, size_bytes, sha256, depends, signature, origin_url, updated_at
+               filename, size_bytes, sha256, depends, provides, requires,
+               conflicts, replaces, signature, origin_url, updated_at
           FROM depot_packages
          WHERE name = %s AND os_version = %s AND arch = %s
         """,
@@ -377,6 +408,10 @@ def upsert_package(
     size_bytes: int,
     sha256: str,
     depends: list[str] | None = None,
+    provides: list[dict] | None = None,
+    requires: list[dict] | None = None,
+    conflicts: list[dict] | None = None,
+    replaces: list[dict] | None = None,
     signature: str = "",
     origin_url: str = "",
 ) -> None:
@@ -385,8 +420,9 @@ def upsert_package(
         """
         INSERT INTO depot_packages
             (name, version, os_version, arch, category, summary, description,
-             filename, size_bytes, sha256, depends, signature, origin_url, updated_at)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, NOW())
+             filename, size_bytes, sha256, depends, provides, requires,
+             conflicts, replaces, signature, origin_url, updated_at)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s::jsonb, %s, %s, NOW())
         ON CONFLICT (name, os_version, arch) DO UPDATE SET
             version = EXCLUDED.version,
             category = EXCLUDED.category,
@@ -396,6 +432,10 @@ def upsert_package(
             size_bytes = EXCLUDED.size_bytes,
             sha256 = EXCLUDED.sha256,
             depends = EXCLUDED.depends,
+            provides = EXCLUDED.provides,
+            requires = EXCLUDED.requires,
+            conflicts = EXCLUDED.conflicts,
+            replaces = EXCLUDED.replaces,
             signature = EXCLUDED.signature,
             origin_url = EXCLUDED.origin_url,
             updated_at = NOW()
@@ -412,6 +452,10 @@ def upsert_package(
             size_bytes,
             sha256,
             json.dumps(depends or []),
+            json.dumps(provides or []),
+            json.dumps(requires or []),
+            json.dumps(conflicts or []),
+            json.dumps(replaces or []),
             signature,
             origin_url,
         ),

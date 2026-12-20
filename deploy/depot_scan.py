@@ -32,6 +32,7 @@ _CATEGORY_EXACT = {
     "weather": "Internet & Networking",
     "networkstatus": "Internet & Networking",
     # Multimedia & Audio (players, DAWs, amp sims, MIDI)
+    "ardour": "Multimedia & Audio",
     "kasen": "Multimedia & Audio",
     "namku": "Multimedia & Audio",
     "mediaplayer": "Multimedia & Audio",
@@ -44,6 +45,7 @@ _CATEGORY_EXACT = {
     "media": "Multimedia & Audio",
     "sounds": "Multimedia & Audio",
     # Productivity & Office
+    "libreoffice": "Productivity & Office",
     "stylededit": "Productivity & Office",
     "abook": "Productivity & Office",
     "deskcalc": "Productivity & Office",
@@ -98,6 +100,11 @@ _CATEGORY_EXACT = {
 
 
 _PORTS_DIR_MAP = {
+    "sys-libs": "System Libraries",
+    "dev-libs": "System Libraries",
+    "media-libs": "System Libraries",
+    "net-libs": "System Libraries",
+    "x11-libs": "System Libraries",
     "net-": "Internet & Networking",
     "www-": "Internet & Networking",
     "mail-": "Internet & Networking",
@@ -126,11 +133,17 @@ def _category_from_ports_path(path: str) -> str:
 def _classify_package(name: str, summary: str, kind: str, repo_category: str = "") -> str:
     if kind == "cli":
         return "Command-line Tools"
+    if kind == "lib":
+        return "System Libraries"
     low_name = name.lower()
     if low_name in _CATEGORY_EXACT:
         return _CATEGORY_EXACT[low_name]
     if repo_category:
         return repo_category
+    if low_name.endswith(("-libs", "-lib", "-devel")) or (
+        low_name.startswith("lib") and not low_name.startswith("libre")
+    ):
+        return "System Libraries"
     low_sum = summary.lower()
     if any(k in low_sum for k in ("browser", "mail", "http", "web ", "irc", "ftp", "ssh")):
         return "Internet & Networking"
@@ -239,26 +252,46 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
     pos += sum_len
     kind = "app"
     if pos != end:
-        # Optional tail: u16 length 3 and the bytes "cli".
+        # Optional tail: u16 length 3 and the bytes "cli" or "lib".
         if end - pos != 5:
             raise ValueError("identity length mismatch")
         tail_len = struct.unpack_from("<H", data, pos)[0]
-        if tail_len != 3 or data[pos + 2 : pos + 5] != b"cli":
+        tail_bytes = data[pos + 2 : pos + 5]
+        if tail_len != 3 or tail_bytes not in (b"cli", b"lib"):
             raise ValueError("identity length mismatch")
-        kind = "cli"
+        kind = tail_bytes.decode("ascii")
 
+    _OP_MAP = {0: "", 1: "=", 2: ">=", 3: "<=", 4: ">", 5: "<", 6: "!="}
     depends: list[str] = []
+    provides: list[dict] = []
+    requires: list[dict] = []
+    conflicts: list[dict] = []
+    replaces: list[dict] = []
     if res_count > 0:
         if res_off + res_bytes > len(data):
             raise ValueError("invalid resolvables span")
         rpos = res_off
         for _ in range(res_count):
-            rkind, _op, rn_len, rv_len, _reserved = struct.unpack_from("<BBHHH", data, rpos)
+            rkind, op_code, rn_len, rv_len, _reserved = struct.unpack_from("<BBHHH", data, rpos)
             rpos += 8
             rname = data[rpos : rpos + rn_len].decode("utf-8", errors="strict")
+            rver = data[rpos + rn_len : rpos + rn_len + rv_len].decode("utf-8", errors="strict")
             rpos += rn_len + rv_len
-            if rkind == 2:  # requires
+            op_str = _OP_MAP.get(op_code, "")
+            expr = f"{rname} {op_str} {rver}".strip() if (rver and op_str) else (f"{rname} {rver}".strip() if rver else rname)
+            entry = {"name": rname, "op": op_str, "version": rver, "expr": expr}
+            if rkind == 1:
+                provides.append(entry)
+            elif rkind == 2:
+                requires.append(entry)
                 depends.append(rname)
+            elif rkind == 3:
+                conflicts.append(entry)
+            elif rkind == 4:
+                replaces.append(entry)
+
+    if not any(p["name"] == name for p in provides):
+        provides.insert(0, {"name": name, "op": "=", "version": version, "expr": f"{name} = {version}"})
 
     key_id_str = key_id.decode("utf-8", errors="replace") if key_id else DEFAULT_PUBKEY_FINGERPRINT[:16]
     return {
@@ -268,6 +301,10 @@ def _parse_and_verify_kpac(path: str, pubkey: Ed25519PublicKey, pubkey_hex: str)
         "summary": summary,
         "kind": kind,
         "depends": depends,
+        "provides": provides,
+        "requires": requires,
+        "conflicts": conflicts,
+        "replaces": replaces,
         "key_id": key_id_str,
         "size_bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
@@ -340,6 +377,10 @@ def main() -> int:
                 size_bytes=info["size_bytes"],
                 sha256=info["sha256"],
                 depends=info["depends"],
+                provides=info["provides"],
+                requires=info["requires"],
+                conflicts=info["conflicts"],
+                replaces=info["replaces"],
                 signature=info["key_id"],
                 origin_url=origin_url,
             )

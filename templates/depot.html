@@ -174,6 +174,11 @@
         color: #8a5a00;
         border: 1px solid #e2b93b;
     }
+    .tier-badge.lib {
+        background: #f3f0ff;
+        color: #5b21b6;
+        border: 1px solid #c4b5fd;
+    }
     .tier-badge.flagged {
         background: #fef2f2;
         color: #991b1b;
@@ -289,6 +294,7 @@
                 <option value="native" {% if active_tier == 'native' %}selected{% endif %}>Kanso Native ({{ tier_counts.native }})</option>
                 <option value="port" {% if active_tier == 'port' %}selected{% endif %}>Integrated Ports ({{ tier_counts.port }})</option>
                 <option value="cli" {% if active_tier == 'cli' %}selected{% endif %}>CLI Tools ({{ tier_counts.cli }})</option>
+                <option value="lib" {% if active_tier == 'lib' %}selected{% endif %}>System Libraries ({{ tier_counts.lib }})</option>
                 <option value="flagged" {% if active_tier == 'flagged' %}selected{% endif %}>Flagged ({{ tier_counts.flagged }})</option>
             </select>
             <select id="os-channel-select" name="os_version" aria-label="Select OS channel" onchange="this.form.submit()">
@@ -343,6 +349,12 @@
         <div class="pkg-drawer">
             <span><strong>Category:</strong> {{ p.category }}</span>
             <span><strong>CLI:</strong> <code>kpac install {{ p.name }}</code></span>
+            {% if p.provides %}
+                <span><strong>Provides:</strong> <code>{{ p.provides | map(attribute='expr') | join(', ') }}</code></span>
+            {% endif %}
+            {% if p.requires %}
+                <span><strong>Requires:</strong> <code>{{ p.requires | map(attribute='expr') | join(', ') }}</code></span>
+            {% endif %}
             {% if p.origin_url %}
                 <span><a href="{{ p.origin_url }}" target="_blank" rel="noopener">Origin &rarr;</a></span>
             {% endif %}
