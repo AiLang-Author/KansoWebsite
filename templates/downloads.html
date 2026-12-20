@@ -115,36 +115,35 @@
     <div class="dl-grid">
         <div class="dl-card gold-accent">
             <h2 style="margin-top:0; font-size:1.15em;">
-                KansoOS Live ISO (x86_64)
-                <span class="status-pill status-soon">Preparing Release</span>
+                KansoOS Test / Bug-Hunt Image (x86_64)
+                <span class="status-pill status-ready">GitHub Release</span>
             </h2>
             <p style="color:#363c44; font-size:0.93em;">
-                The bootable live ISO and accompanying <code>.torrent</code> mirror are being readied for
-                public release. Once uploaded, direct download, torrent, and SHA-256 verification links
-                will appear right here.
+                To keep a single verified copy, current KansoOS bootable images are hosted directly on
+                <strong>GitHub Releases</strong> (the older local snapshot and torrent have been retired).
             </p>
             <div class="dl-meta">
-                <div><strong>Format:</strong> Bootable Live ISO (<code>.iso</code>) + <code>.torrent</code></div>
-                <div><strong>Installer Status:</strong> Live boot ready; automated disk partitioning &amp; installer in active work</div>
-                <div><strong>Drop Path:</strong> <code>static/downloads/</code></div>
+                <div><strong>Release Tag:</strong> <code>test-2026-12-18</code></div>
+                <div><strong>Size:</strong> ~478 MB</div>
+                <div><strong>Source:</strong> <code>github.com/AiLang-Author/Kanso-Operating-System</code></div>
             </div>
             <div class="dl-actions">
-                <a href="/builds" class="btn">View Build Queue</a>
-                <a href="/repos" class="btn">Browse Source</a>
+                <a href="https://github.com/AiLang-Author/Kanso-Operating-System/releases/tag/test-2026-12-18" target="_blank" rel="noopener" class="btn btn-primary">Download from GitHub (478 MB) &rarr;</a>
+                <a href="/report" class="btn btn-gold">File a Bug Ticket &rarr;</a>
             </div>
         </div>
 
         <div class="dl-card">
-            <h2 style="margin-top:0; font-size:1.15em;">BitTorrent &amp; Mirrors</h2>
+            <h2 style="margin-top:0; font-size:1.15em;">Source, Tickets &amp; Feedback</h2>
             <p style="color:#363c44; font-size:0.93em;">
-                Every ISO release will ship with a companion <code>.torrent</code> file so community members
-                can seed and verify checksums cleanly without saturating a single origin server.
+                We are actively bug-hunting on real hardware. If you hit a boot issue, driver quirk, or
+                desktop bug, attach logs or screenshots in the tracker or discuss it on the forum.
             </p>
-            <p style="color:#5d646d; font-size:0.9em; margin-bottom:0;">
-                Want to test or build from source right now? Check out the
-                <a href="/repo/KansoOS">KansoOS</a> and <a href="/repo/Kanso-Ports">Kanso-Ports</a>
-                repositories or watch the boot clip on the <a href="/">home page</a>.
-            </p>
+            <div class="dl-actions">
+                <a href="/repo/KansoOS/issues/new" class="btn">Report OS / Boot Bug</a>
+                <a href="/repo/KansoOS" class="btn">Browse KansoOS Source</a>
+                <a href="/forum" class="btn">Community Forum</a>
+            </div>
         </div>
     </div>
     {% endif %}
