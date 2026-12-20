@@ -167,12 +167,15 @@
                             {% endif %}
                         </p>
                     </div>
-                    <form method="get" action="/forum" style="display:flex; gap:8px;">
-                        {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
-                        {% if linked_only %}<input type="hidden" name="linked" value="1">{% endif %}
-                        <input type="text" name="q" value="{{ q }}" placeholder="Search threads..." style="width:210px;">
-                        <button type="submit" class="btn">Search</button>
-                    </form>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <a href="/report" class="btn btn-gold">File a Bug Ticket</a>
+                        <form method="get" action="/forum" style="display:flex; gap:8px;">
+                            {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+                            {% if linked_only %}<input type="hidden" name="linked" value="1">{% endif %}
+                            <input type="text" name="q" value="{{ q }}" placeholder="Search threads..." style="width:200px;">
+                            <button type="submit" class="btn">Search</button>
+                        </form>
+                    </div>
                 </div>
                 <div style="margin-top:10px; padding:8px 12px; background:#f7f7f3; border:1px solid #deded6; border-left:3px solid #d1a300; border-radius:4px; font-size:0.84em; color:#363c44;">
                     <strong>Ground Rules:</strong>

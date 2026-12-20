@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}File a Bug / Ticket Router &mdash; KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 22px 26px;
+        margin-bottom: 18px;
+    }
+    .route-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .route-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 6px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        box-shadow: 0 3px 10px rgba(22, 25, 29, 0.05);
+    }
+    .route-card.gold { border-left-color: #d1a300; }
+    .route-card.green { border-left-color: #166530; }
+    .route-card h2 {
+        margin: 0 0 6px 0;
+        font-size: 1.15em;
+        color: #16191d;
+    }
+    .route-card p {
+        margin: 0;
+        font-size: 0.9em;
+        color: #363c44;
+        line-height: 1.5;
+    }
+    .route-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="report-hero">
+        <div class="row-between" style="flex-wrap:wrap; gap:12px;">
+            <div>
+                <h1 style="margin:0 0 6px 0;">File a Bug / Ticket Router</h1>
+                <p style="color:#363c44; margin:0; max-width:820px;">
+                    Pick the part of KansoOS where you hit an issue to jump straight into the right tracker.
+                    Every ticket gets a trackable number you can reference directly in the <a href="/forum">Forum</a>.
+                </p>
+            </div>
+            {% if not user %}
+            <div style="display:flex; gap:8px; align-items:center;">
+                <a href="/login" class="btn btn-primary">Sign In to File</a>
+                <a href="/register" class="btn">Register</a>
+            </div>
+            {% else %}
+            <div style="font-size:0.88em; color:#166530; background:#e6f4ea; border:1px solid #74b887; padding:6px 12px; border-radius:4px;">
+                Signed in as <strong>{{ user.username }}</strong> &mdash; ready to file tickets
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="route-grid">
+        <article class="route-card">
+            <div>
+                <div style="font-size:0.78em; font-weight:700; color:#1c5ca8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">
+                    OS Core &amp; Desktop
+                </div>
+                <h2>KansoOS (Kernel, Boot &amp; Desktop)</h2>
+                <p>
+                    USB / QEMU boot failures, hardware &amp; driver issues, graphics, audio, VFS / App Jail
+                    permissions, Tracker, Deskbar, or core system utilities.
+                </p>
+            </div>
+            <div class="route-actions">
+                <a href="/repo/KansoOS/issues/new" class="btn btn-primary">File OS Ticket &rarr;</a>
+                <a href="/repo/KansoOS/issues" class="btn">Open OS Tickets</a>
+            </div>
+        </article>
+
+        <article class="route-card gold">
+            <div>
+                <div style="font-size:0.78em; font-weight:700; color:#8a5a00; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">
+                    Software &amp; Packages
+                </div>
+                <h2>Kanso-Ports (Apps, Ports &amp; .kpac)</h2>
+                <p>
+                    Broken or crashing ported applications, missing libraries, App Store <code>.kpac</code>
+                    packaging bugs, or requests to port/update software.
+                </p>
+            </div>
+            <div class="route-actions">
+                <a href="/repo/Kanso-Ports/issues/new" class="btn btn-gold">File App / Port Ticket &rarr;</a>
+                <a href="/repo/Kanso-Ports/issues" class="btn">Open Port Tickets</a>
+            </div>
+        </article>
+
+        <article class="route-card green">
+            <div>
+                <div style="font-size:0.78em; font-weight:700; color:#166530; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:4px;">
+                    Web &amp; Infrastructure
+                </div>
+                <h2>KansoVCS (Website, Forum &amp; Store)</h2>
+                <p>
+                    Bugs on <code>kansoos.com</code>, forum posting/editing errors, account login issues,
+                    KansoVCS repository browsing, or App Store catalog metadata.
+                </p>
+            </div>
+            <div class="route-actions">
+                <a href="/repo/KansoVCS/issues/new" class="btn btn-primary">File Website Ticket &rarr;</a>
+                <a href="/repo/KansoVCS/issues" class="btn">Open Website Tickets</a>
+            </div>
+        </article>
+    </div>
+
+    <section class="beos-win">
+        <div class="beos-tab">Connecting Tickets &amp; Forum Discussions (Sidechaining)</div>
+        <div class="beos-body">
+            <div class="two-col">
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">Reference Ticket Numbers in Posts</h3>
+                    <p style="margin:0; font-size:0.9em; color:#363c44; line-height:1.5;">
+                        In any forum thread or reply, write <code>KansoOS#12</code>, <code>Kanso-Ports#12</code>,
+                        <code>KansoVCS#12</code> (or <code>#12</code> on a linked thread) to automatically turn it into
+                        a clickable link to that ticket.
+                    </p>
+                </div>
+                <div>
+                    <h3 style="margin:0 0 6px 0; font-size:1em; color:#1c5ca8;">Link or Promote Any Forum Thread</h3>
+                    <p style="margin:0; font-size:0.9em; color:#363c44; line-height:1.5;">
+                        Already started a forum thread? Use the <strong>Ticket Sidechain</strong> box on your thread
+                        to link an existing ticket number or click <strong>Promote to Ticket</strong> to create a
+                        tracked issue directly from the discussion.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
