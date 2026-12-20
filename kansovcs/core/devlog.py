@@ -59,7 +59,7 @@ _BUCKET_RULES = [
     ("Boot, Kernel & Init", ("boot", "splash", "init", "kernel", "drm", "kms", "fbdev", "evdev", "login", "session", "account")),
     ("Desktop, UI & Apps", ("desktop", "app_server", "deskbar", "tracker", "firefox", "webgl", "youtube", "gui", "ui", "theme", "screenshot")),
     ("VFS, Security & IPC", ("vfs", "capab", "encrypt", "pgcrypto", "port", "ipc", "epoll", "futex", "memfd", "sandbox", "passwd")),
-    ("Ports & Packages", ("port", "hpkg", "recipe", "package", "wget", "mailhound", "netapi")),
+    ("Ports & Packages", ("port", "kpac", "hpkg", "recipe", "package", "wget", "mailhound", "netapi")),
     ("Website & KansoVCS", ("website", "kansovcs", "forum", "sync", "download", "plan", "blog", "devlog", "policy", "standard", "readme")),
 ]
 

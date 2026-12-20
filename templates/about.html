@@ -201,8 +201,11 @@
             sprawling middleware or excess baggage.
         </p>
         <p style="color:#363c44;">
-            <strong>Ed25519-signed <code>.kpac</code> package format.</strong> Built for clean,
-            self-contained packaging and cryptographic verification out of the box.
+            <strong>Ed25519-signed <code>.kpac</code> package format (replacing <code>.hpkg</code>).</strong>
+            Because KansoOS&rsquo;s multi-user VFS and session isolation model required significant,
+            compatibility-breaking changes to package layout and permissions, we renamed the format from
+            <code>.hpkg</code> to <code>.kpac</code>&mdash;adding mandatory Ed25519 verification,
+            App Jail awareness, and <code>libsolv</code>-negotiated versioned dependencies.
         </p>
         <p style="color:#363c44;">
             <strong>Complete freedom to write, port, or source your own software.</strong> Want to install a

@@ -1,4 +1,4 @@
-"""Kanso Depot — lightweight .hpkg app store catalog & OS version checking."""
+"""Kanso Depot — lightweight .kpac app store catalog & OS version checking."""
 from __future__ import annotations
 
 import hashlib
