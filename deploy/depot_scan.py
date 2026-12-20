@@ -31,7 +31,10 @@ _CATEGORY_EXACT = {
     "webwatch": "Internet & Networking",
     "weather": "Internet & Networking",
     "networkstatus": "Internet & Networking",
+    "lanterna": "Internet & Networking",
+    "localsend": "Internet & Networking",
     # Multimedia & Audio (players, DAWs, amp sims, MIDI)
+    "cinema": "Multimedia & Audio",
     "ardour": "Multimedia & Audio",
     "kasen": "Multimedia & Audio",
     "namku": "Multimedia & Audio",
