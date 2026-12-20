@@ -110,7 +110,7 @@ def ticket_list(name: str, request: Request, conn=Depends(get_db)):
 
 @router.get("/repo/{name}/issues/new", response_class=HTMLResponse)
 def ticket_new_page(name: str, request: Request, file: str = "", line: int = 0,
-                    conn=Depends(get_db)):
+                    component: str = "", conn=Depends(get_db)):
     user = _app().get_current_user(request, conn)
     if not user:
         return RedirectResponse(url="/login", status_code=302)
@@ -119,6 +119,7 @@ def ticket_new_page(name: str, request: Request, file: str = "", line: int = 0,
         "user": user, "repo": r, "perms": perms, "tab": "issues", "sub": "tickets",
         "vocab": tk.vocab(conn, r["repo_id"]), "users": tk.assignable_users(conn, r),
         "prefill_file": file, "prefill_line": line or "",
+        "prefill_component": component,
     })
 
 

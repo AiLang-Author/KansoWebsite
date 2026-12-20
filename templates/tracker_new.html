@@ -19,7 +19,7 @@
             <div class="form-group"><label>Priority</label><select name="priority">
                 {% for p in PRIORITIES %}{% if perms.triage or p not in ('blocker','critical') %}<option {{ 'selected' if p == 'normal' }}>{{ p }}</option>{% endif %}{% endfor %}</select></div>
             <div class="form-group"><label>Component</label><select name="component"><option value="">Select component...</option>
-                {% for c in vocab.components if not c.archived %}<option value="{{ c.component_id }}">{{ c.name }}</option>{% endfor %}</select></div>
+                {% for c in vocab.components if not c.archived %}<option value="{{ c.component_id }}" {% if prefill_component == c.name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
             <div class="form-group"><label>Version</label><select name="version"><option value="">Select version...</option>
                 {% for v in vocab.versions %}<option value="{{ v.version_id }}">{{ v.name }}</option>{% endfor %}</select></div>
             <div class="form-group"><label>Platform</label><select name="platform"><option value="">Select platform...</option>
