@@ -809,6 +809,45 @@ async def zeus_relay_save(request: Request, conn=Depends(get_db)):
 # =========================================================================
 # PAGE ROUTES
 # =========================================================================
+_MEDIA_TITLES = {
+    "demo-boot.mp4": "Boot Demo",
+    "bootsplash.png": "Boot Splash",
+    "login.png": "Login Screen",
+    "desktop.png": "KansoOS Desktop",
+}
+_MEDIA_IGNORE = {"beos-hero-bg.jpg", "beos-retro-bg.jpg"}
+
+
+def _list_showcase_media() -> tuple[list[dict], list[dict]]:
+    media_dir = os.path.join(STATIC_DIR, "media")
+    videos: list[dict] = []
+    images: list[dict] = []
+    if not os.path.isdir(media_dir):
+        return videos, images
+    files = sorted(os.listdir(media_dir))
+    has_poster = "bootsplash.png" in files
+    for fname in files:
+        if fname.startswith(".") or fname in _MEDIA_IGNORE:
+            continue
+        low = fname.lower()
+        title = _MEDIA_TITLES.get(fname) or os.path.splitext(fname)[0].replace("-", " ").replace("_", " ").title()
+        if low.endswith((".mp4", ".webm")):
+            videos.append({
+                "title": title,
+                "url": f"/static/media/{fname}",
+                "ext": low.rsplit(".", 1)[-1].upper(),
+                "mime": "video/webm" if low.endswith(".webm") else "video/mp4",
+                "poster": "/static/media/bootsplash.png" if has_poster else "",
+            })
+        elif low.endswith((".png", ".jpg", ".jpeg", ".webp")):
+            images.append({
+                "title": title,
+                "url": f"/static/media/{fname}",
+                "ext": low.rsplit(".", 1)[-1].upper(),
+            })
+    return videos, images
+
+
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
@@ -836,12 +875,15 @@ def index(request: Request, conn=Depends(get_db)):
         latest_devlog = devlog_core.latest_post()
     except Exception:
         pass
+    media_videos, media_images = _list_showcase_media()
     return templates.TemplateResponse(request, "landing.html", {
         "user": user,
         "public_repos": public_repos,
         "recent_threads": recent_threads,
         "recent_builds": recent_builds,
         "latest_devlog": latest_devlog,
+        "media_videos": media_videos,
+        "media_images": media_images,
     })
 
 

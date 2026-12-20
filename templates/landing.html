@@ -28,6 +28,82 @@
         border-top: 1px solid #e6e6e0;
     }
     .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .media-nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e6e6e0;
+    }
+    .media-anchors {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .media-anchor-pill {
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1px solid #cfcfc8;
+        background: #fafaf7;
+        font-size: 0.85em;
+        font-weight: 600;
+        color: #16191d;
+        text-decoration: none;
+    }
+    .media-anchor-pill:hover {
+        border-color: #1c5ca8;
+        color: #1c5ca8;
+        background: #eef4fc;
+    }
+    .media-section-hdr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 0 8px 0;
+    }
+    .media-rail-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .media-rail {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        padding: 4px 2px 10px 2px;
+        flex: 1;
+    }
+    .media-slide {
+        flex: 0 0 min(320px, 85%);
+        scroll-snap-align: start;
+        background: #fafaf7;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 10px;
+    }
+    .media-scroll-btn {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-radius: 4px;
+        width: 30px;
+        height: 44px;
+        font-size: 1.2em;
+        font-weight: 700;
+        color: #1c5ca8;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .media-scroll-btn:hover {
+        background: #fff8db;
+        border-color: #d1a300;
+    }
 
     /* 3-card key performance strip */
     .metrics-strip {
@@ -179,50 +255,80 @@
         </div>
     </section>
 
-    <section class="beos-win">
+    <section class="beos-win" id="media-demonstrations">
         <div class="beos-tab">Media &amp; Demonstrations</div>
         <div class="beos-body">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px;">
-                <div class="media-slot" style="padding:10px; text-align:left;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>Boot Demo</strong>
-                        <span style="font-size:0.8em; color:var(--ink-muted);">MP4</span>
-                    </div>
-                    <video controls preload="metadata" playsinline poster="/static/media/bootsplash.png" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
-                        <source src="/static/media/demo-boot.mp4" type="video/mp4">
-                        <a href="/static/media/demo-boot.mp4">Download Boot Demo (MP4)</a>
-                    </video>
+            <div class="media-nav-bar">
+                <div class="media-anchors">
+                    <a href="#media-videos" class="media-anchor-pill">Videos ({{ media_videos|length }})</a>
+                    <a href="#media-images" class="media-anchor-pill">Screenshots &amp; Images ({{ media_images|length }})</a>
+                    <a href="/forum?cat=showcase" class="media-anchor-pill">Community Showcase &rarr;</a>
                 </div>
-                <div class="media-slot" style="padding:10px; text-align:left;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>Boot Splash</strong>
-                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
-                    </div>
-                    <a href="/static/media/bootsplash.png" target="_blank" rel="noopener">
-                        <img src="/static/media/bootsplash.png" alt="KansoOS Boot Splash" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
-                    </a>
+                <a href="/forum/new?cat=showcase" class="btn btn-gold" style="font-size:0.86em;">Upload Your Media &rarr;</a>
+            </div>
+
+            <div id="media-videos" style="margin-bottom:18px;">
+                <div class="media-section-hdr">
+                    <strong style="font-size:0.96em;">Videos</strong>
+                    <span style="font-size:0.82em; color:#5d646d;">Scroll or use arrows to browse clips</span>
                 </div>
-                <div class="media-slot" style="padding:10px; text-align:left;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>Login Screen</strong>
-                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
+                <div class="media-rail-wrap">
+                    <button type="button" class="media-scroll-btn" data-rail="rail-videos" data-dir="-1" aria-label="Previous videos">&lsaquo;</button>
+                    <div class="media-rail" id="rail-videos">
+                        {% for v in media_videos %}
+                        <div class="media-slide">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <strong>{{ v.title }}</strong>
+                                <span style="font-size:0.8em; color:var(--ink-muted);">{{ v.ext }}</span>
+                            </div>
+                            <video controls preload="metadata" playsinline {% if v.poster %}poster="{{ v.poster }}"{% endif %} style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                                <source src="{{ v.url }}" type="{{ v.mime }}">
+                                <a href="{{ v.url }}">Download {{ v.title }} ({{ v.ext }})</a>
+                            </video>
+                        </div>
+                        {% endfor %}
                     </div>
-                    <a href="/static/media/login.png" target="_blank" rel="noopener">
-                        <img src="/static/media/login.png" alt="KansoOS Login Screen" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
-                    </a>
+                    <button type="button" class="media-scroll-btn" data-rail="rail-videos" data-dir="1" aria-label="Next videos">&rsaquo;</button>
                 </div>
-                <div class="media-slot" style="padding:10px; text-align:left;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <strong>KansoOS Desktop</strong>
-                        <span style="font-size:0.8em; color:var(--ink-muted);">PNG</span>
+            </div>
+
+            <div id="media-images">
+                <div class="media-section-hdr">
+                    <strong style="font-size:0.96em;">Screenshots &amp; Images</strong>
+                    <span style="font-size:0.82em; color:#5d646d;">Click any screenshot for full resolution</span>
+                </div>
+                <div class="media-rail-wrap">
+                    <button type="button" class="media-scroll-btn" data-rail="rail-images" data-dir="-1" aria-label="Previous screenshots">&lsaquo;</button>
+                    <div class="media-rail" id="rail-images">
+                        {% for img in media_images %}
+                        <div class="media-slide">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <strong>{{ img.title }}</strong>
+                                <span style="font-size:0.8em; color:var(--ink-muted);">{{ img.ext }}</span>
+                            </div>
+                            <a href="{{ img.url }}" target="_blank" rel="noopener">
+                                <img src="{{ img.url }}" alt="{{ img.title }}" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
+                            </a>
+                        </div>
+                        {% endfor %}
                     </div>
-                    <a href="/static/media/desktop.png" target="_blank" rel="noopener">
-                        <img src="/static/media/desktop.png" alt="KansoOS Desktop" loading="lazy" style="width:100%; display:block; border-radius:3px; background:#16191d; border:1px solid var(--border);">
-                    </a>
+                    <button type="button" class="media-scroll-btn" data-rail="rail-images" data-dir="1" aria-label="Next screenshots">&rsaquo;</button>
                 </div>
             </div>
         </div>
     </section>
+    <script>
+    (function() {
+        document.querySelectorAll('.media-scroll-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var rail = document.getElementById(btn.getAttribute('data-rail'));
+                if (!rail) return;
+                var dir = parseInt(btn.getAttribute('data-dir'), 10) || 1;
+                rail.scrollBy({ left: dir * 340, behavior: 'smooth' });
+            });
+        });
+    })();
+    </script>
 
     <div class="grid-2" style="margin-bottom:20px;">
         <section class="beos-win" style="margin-bottom:0;">
