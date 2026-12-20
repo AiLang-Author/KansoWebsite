@@ -21,6 +21,20 @@ _PORT_PACKAGES = {
     "kanso-sdk",
 }
 
+# Essential & Featured on the store page, in that page's order.
+# The packages API sends the same set as featured=true.
+_FEATURED_ORDER = (
+    "icon-o-matic",
+    "kasen",
+    "mediaplayer",
+    "stylededit",
+    "cortex",
+    "iceweasel",
+    "kanso2048",
+    "beohms",
+)
+_FEATURED_PACKAGES = set(_FEATURED_ORDER)
+
 _FLAGGED_PACKAGES: set[str] = set()
 
 _ORIGIN_OVERRIDES = {
@@ -224,9 +238,17 @@ def _format_pkg(row: dict) -> dict:
         "origin_url": origin_url,
         "ui_tier": ui_tier,
         "ui_tier_label": _UI_TIER_LABELS[ui_tier],
+        "featured": low_name in _FEATURED_PACKAGES,
         "download_url": _pkg_download_url(row["os_version"], row["arch"], row["filename"]),
         "updated_at": row["updated_at"].isoformat() if row.get("updated_at") else "",
     }
+
+
+def ordered_featured(packages: list[dict]) -> list[dict]:
+    rank = {name: i for i, name in enumerate(_FEATURED_ORDER)}
+    picked = [p for p in packages if p.get("featured")]
+    picked.sort(key=lambda p: rank.get(str(p.get("name", "")).lower(), len(rank)))
+    return picked
 
 
 def list_releases(conn) -> list[dict]:

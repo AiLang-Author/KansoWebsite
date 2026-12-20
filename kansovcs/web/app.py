@@ -958,6 +958,7 @@ def depot_page(
         t = p.get("ui_tier", "native")
         tier_counts[t] = tier_counts.get(t, 0) + 1
     packages = [p for p in all_pkgs if p.get("ui_tier") == tier] if tier else all_pkgs
+    featured_pkgs = depot_core.ordered_featured(packages)
     return templates.TemplateResponse(request, "depot.html", {
         "user": user,
         "os_info": os_info,
@@ -968,6 +969,7 @@ def depot_page(
         "active_tier": tier,
         "tier_counts": tier_counts,
         "q": q,
+        "featured_pkgs": featured_pkgs,
     })
 
 

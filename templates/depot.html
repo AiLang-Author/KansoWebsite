@@ -354,13 +354,6 @@
 
     {% if packages %}
         {% if not active_cat and not active_tier and not q and categories %}
-            {% set featured_names = ['icon-o-matic', 'kasen', 'mediaplayer', 'stylededit', 'cortex', 'iceweasel', 'kanso2048', 'beohms'] %}
-            {% set featured_pkgs = [] %}
-            {% for p in packages %}
-                {% if p.name|lower in featured_names %}
-                    {% set _ = featured_pkgs.append(p) %}
-                {% endif %}
-            {% endfor %}
             {% if featured_pkgs %}
             <details class="depot-group featured" id="featured-group" open>
                 <summary>
