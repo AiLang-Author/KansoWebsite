@@ -215,6 +215,46 @@ def add_post(conn, user: dict, thread_id: int, body: str) -> int:
     return post_id
 
 
+def edit_thread(conn, user: dict, thread_id: int, title: str, body: str) -> None:
+    if not user:
+        raise ForumDenied("Log in first.")
+    t = get_thread(conn, thread_id)
+    if not t:
+        raise ForumError("Thread not found.")
+    if user["user_id"] != t["author_id"] and user["role"] not in ("zeus", "olympian"):
+        raise ForumDenied("Only the thread author or maintainers can edit this thread.")
+    clean_title = _clean_text(title, "Title", MAX_TITLE)
+    clean_body = _clean_text(body, "Body", MAX_BODY)
+    db.execute(conn, """
+        UPDATE forum_threads
+           SET title = %s,
+               body = %s,
+               updated_at = NOW()
+         WHERE thread_id = %s
+    """, (clean_title, clean_body, thread_id))
+
+
+def edit_post(conn, user: dict, thread_id: int, post_id: int, body: str) -> None:
+    if not user:
+        raise ForumDenied("Log in first.")
+    p = db.query_one(conn, """
+        SELECT post_id, thread_id, author_id
+          FROM forum_posts
+         WHERE post_id = %s AND thread_id = %s
+    """, (post_id, thread_id))
+    if not p:
+        raise ForumError("Post not found.")
+    if user["user_id"] != p["author_id"] and user["role"] not in ("zeus", "olympian"):
+        raise ForumDenied("Only the post author or maintainers can edit this reply.")
+    clean_body = _clean_text(body, "Reply", MAX_BODY)
+    db.execute(conn, """
+        UPDATE forum_posts
+           SET body = %s,
+               edited_at = NOW()
+         WHERE post_id = %s
+    """, (clean_body, post_id))
+
+
 def link_ticket(conn, user: dict, thread_id: int, repo_name: str, issue_number: int) -> None:
     if not user:
         raise ForumDenied("Log in first.")

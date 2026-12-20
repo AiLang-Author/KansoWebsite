@@ -247,3 +247,33 @@ def forum_promote_to_ticket(
         raise HTTPException(401, "Log in first.")
     _guard(fm.promote_to_ticket, conn, user, thread_id, repo_name, _objects_dir())
     return RedirectResponse(f"/forum/t/{thread_id}", status_code=303)
+
+
+@router.post("/forum/t/{thread_id}/edit")
+def forum_edit_thread(
+    thread_id: int,
+    request: Request,
+    title: str = Form(...),
+    body: str = Form(...),
+    conn=Depends(get_db),
+):
+    user = _app().get_current_user(request, conn)
+    if not user:
+        raise HTTPException(401, "Log in first.")
+    _guard(fm.edit_thread, conn, user, thread_id, title, body)
+    return RedirectResponse(f"/forum/t/{thread_id}", status_code=303)
+
+
+@router.post("/forum/t/{thread_id}/p/{post_id}/edit")
+def forum_edit_post(
+    thread_id: int,
+    post_id: int,
+    request: Request,
+    body: str = Form(...),
+    conn=Depends(get_db),
+):
+    user = _app().get_current_user(request, conn)
+    if not user:
+        raise HTTPException(401, "Log in first.")
+    _guard(fm.edit_post, conn, user, thread_id, post_id, body)
+    return RedirectResponse(f"/forum/t/{thread_id}#post-{post_id}", status_code=303)
