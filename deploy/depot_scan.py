@@ -33,8 +33,10 @@ _CATEGORY_EXACT = {
     "networkstatus": "Internet & Networking",
     "lanterna": "Internet & Networking",
     "localsend": "Internet & Networking",
+    "sotoportego": "Internet & Networking",
     # Multimedia & Audio (players, DAWs, amp sims, MIDI)
     "cinema": "Multimedia & Audio",
+    "teslaviewer": "Multimedia & Audio",
     "ardour": "Multimedia & Audio",
     "kasen": "Multimedia & Audio",
     "namku": "Multimedia & Audio",
@@ -48,6 +50,7 @@ _CATEGORY_EXACT = {
     "media": "Multimedia & Audio",
     "sounds": "Multimedia & Audio",
     # Productivity & Office
+    "atomo123": "Productivity & Office",
     "libreoffice": "Productivity & Office",
     "stylededit": "Productivity & Office",
     "abook": "Productivity & Office",
@@ -99,6 +102,8 @@ _CATEGORY_EXACT = {
     "fortuna": "Games",
     "bsnow": "Games",
     "matchingcolumns": "Games",
+    # System & Utilities
+    "moe": "System & Utilities",
 }
 
 
