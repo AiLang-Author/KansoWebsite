@@ -266,7 +266,13 @@ def _format_pkg(row: dict) -> dict:
     low_name = name.lower()
     raw_summary = (row.get("summary") or "").strip()
     summary = _SUMMARY_OVERRIDES.get(low_name) or raw_summary or name
-    origin_url = (row.get("origin_url") or "").strip() or _ORIGIN_OVERRIDES.get(low_name, "")
+    scanned_origin = (row.get("origin_url") or "").strip()
+    origin_override = _ORIGIN_OVERRIDES.get(low_name, "")
+    # haiku-apps/moe is Okada Jun's 1.1 recipe, not this Moe-AI package.
+    if low_name == "moe" and "haiku-apps/moe/" in scanned_origin and origin_override:
+        origin_url = origin_override
+    else:
+        origin_url = scanned_origin or origin_override
     ui_tier = _classify_ui_tier(name, row["category"])
     return {
         "name": name,
