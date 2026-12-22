@@ -41,6 +41,80 @@
         {% endfor %}
     </div>
 
+    {% if engagement %}
+    <h2>Site Engagement (Last 7 Days &mdash; Cookie-Free)</h2>
+    <p style="color:#5d646d; font-size:0.9em; margin-bottom:14px;">
+        Server-side daily counters using a salted daily hash (no tracking cookies, no raw IPs stored).
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:20px;">
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.views_today }}</div>
+            <div class="card-meta">Human Views Today</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.uniques_today }}</div>
+            <div class="card-meta">Unique Visitors Today</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#16191d;">{{ engagement.views_7d }}</div>
+            <div class="card-meta">Human Views (7d)</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#16191d;">{{ engagement.uniques_7d }}</div>
+            <div class="card-meta">Daily Uniques (7d sum)</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.kpac_dl_7d }}</div>
+            <div class="card-meta">.kpac Downloads (7d)</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#5d646d;">{{ engagement.bots_7d }}</div>
+            <div class="card-meta">Bot / Crawler Hits (7d)</div>
+        </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:32px;">
+        <div class="card" style="padding:14px;">
+            <h3 style="margin:0 0 10px 0;">Top Pages (7d)</h3>
+            {% if engagement.top_pages %}
+            <table>
+                <thead><tr><th>Path</th><th>Human</th><th>Bots</th></tr></thead>
+                <tbody>
+                    {% for row in engagement.top_pages %}
+                    <tr>
+                        <td><code>{{ row.path }}</code></td>
+                        <td><strong>{{ row.hits }}</strong></td>
+                        <td style="color:#5d646d;">{{ row.bot_hits }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#5d646d; font-size:0.9em; margin:0;">Collecting first hits now&hellip;</p>
+            {% endif %}
+        </div>
+
+        <div class="card" style="padding:14px;">
+            <h3 style="margin:0 0 10px 0;">Top .kpac Downloads (7d)</h3>
+            {% if engagement.top_kpacs %}
+            <table>
+                <thead><tr><th>Package</th><th>Downloads</th></tr></thead>
+                <tbody>
+                    {% for row in engagement.top_kpacs %}
+                    <tr>
+                        <td><code>{{ row.package }}</code></td>
+                        <td><strong>{{ row.downloads }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#5d646d; font-size:0.9em; margin:0;">No .kpac downloads recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- ACTIVE STAGING REALMS -->
     <h2>Incoming Rebel Transmissions</h2>
     <p style="color:#5d646d; font-size:0.9em;">Staging branches with pending patches waiting for High Council review.</p>

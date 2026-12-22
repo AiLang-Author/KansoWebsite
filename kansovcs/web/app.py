@@ -226,6 +226,17 @@ async def _security_middleware(request: Request, call_next):
     h.setdefault("Content-Security-Policy", _CSP)
     if COOKIE_SECURE:
         h.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if request.method == "GET" and response.status_code == 200:
+        try:
+            from ..core import analytics as _analytics
+            ip = request.headers.get("x-real-ip") or (
+                request.client.host if request.client else ""
+            )
+            _analytics.record_hit(
+                request.url.path, ip, request.headers.get("user-agent", "")
+            )
+        except Exception:
+            pass
     return response
 
 
@@ -607,8 +618,16 @@ def zeus_dashboard(request: Request, conn=Depends(get_db)):
          ORDER BY a.performed_at DESC LIMIT 20
     """)
 
+    engagement = {}
+    try:
+        from ..core import analytics as _analytics
+        engagement = _analytics.get_summary(conn, days=7)
+    except Exception:
+        pass
+
     return templates.TemplateResponse(request, "zeus_dashboard.html", {
-        "user": user, "staging": staging, "audit": audit, "stats": stats,
+        "user": user, "staging": staging, "audit": audit,
+        "stats": stats, "engagement": engagement,
     })
 
 
