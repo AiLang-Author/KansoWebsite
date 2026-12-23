@@ -3,7 +3,6 @@
 
 {% block extra_css %}
 <style>
-    /* BeOS retro background inherited from base.html */
     .stat-card {
         cursor: pointer;
         transition: border-color 0.15s;
@@ -11,19 +10,35 @@
     .stat-card:hover {
         border-color: #1c5ca8;
     }
+    .zeus-panel {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 18px 22px;
+        margin-bottom: 20px;
+    }
+    .zeus-panel.gold-top {
+        border-top-color: #ffcb05;
+    }
+    .zeus-panel h2 {
+        margin: 0 0 6px 0;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="container-wide">
 
-    <h1>Imperial Command</h1>
-    <p style="color:#5d646d; margin-bottom:24px;">
-        Welcome, {{ user.username }}. You see all.
-    </p>
+    <section class="zeus-panel gold-top">
+        <h1 style="margin:0 0 4px 0;">Imperial Command</h1>
+        <p style="color:#5d646d; margin:0;">
+            Welcome, {{ user.username }}. Open bug tickets, staging transmissions, activity, and engagement below.
+        </p>
+    </section>
 
     <!-- Stats row -->
-    <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:32px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:20px;">
         {% for label, key, link in [
             ('Repositories', 'total_repos', '/zeus/repos'),
             ('Active Users', 'total_users', '/zeus/users'),
@@ -41,277 +56,282 @@
         {% endfor %}
     </div>
 
-    {% if engagement %}
-    <h2>Site Engagement (Last 7 Days &mdash; Cookie-Free)</h2>
-    <p style="color:#5d646d; font-size:0.9em; margin-bottom:14px;">
-        Server-side daily counters using a constant-per-day salted hash (no tracking cookies, no raw IPs stored).
-        <code>/login</code> is excluded from content page views.
-    </p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px;">
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.views_today }} / {{ engagement.views_7d }}</div>
-            <div class="card-meta">Browser Visitors (Today / 7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.uniques_today }} today &middot; {{ engagement.uniques_7d }} 7d uniques</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.app_client_7d }}</div>
-            <div class="card-meta">Native App Clients (7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.installs_7d }} unique install IDs</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.pkg_installs_7d }}</div>
-            <div class="card-meta">Package Installations (7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Native App Store transfers</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#8a5a00;">{{ engagement.ext_downloads_7d }}</div>
-            <div class="card-meta">External Downloads (7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Direct browser .kpac transfers</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#5d646d;">{{ engagement.bots_7d }}</div>
-            <div class="card-meta">Known Crawlers (7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Declared bots &amp; Git/CLI</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#991b1b;">{{ engagement.scrapers_7d }}</div>
-            <div class="card-meta">Suspected Scrapers (7d)</div>
-            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.bytes_mb_7d }} MB tracked</div>
-        </div>
-    </div>
+    <!-- OPEN TICKETS FIRST -->
+    <section class="zeus-panel gold-top">
+        <h2>Open Bug Reports &amp; Tickets ({{ open_tickets | length }})</h2>
+        <p style="color:#5d646d; font-size:0.9em; margin:0 0 12px 0;">Latest open issues filed across all repositories.</p>
 
-    <div class="two-col" style="margin-bottom:20px;">
-        <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Top Content Pages (7d)</h3>
-            {% if engagement.top_pages %}
+        {% if open_tickets %}
             <table>
-                <thead><tr><th>Path</th><th>Browser</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
-                <tbody>
-                    {% for row in engagement.top_pages %}
+                <thead>
                     <tr>
-                        <td><code>{{ row.path }}</code></td>
-                        <td><strong>{{ row.hits }}</strong></td>
-                        <td style="color:#5d646d;">{{ row.bot_hits }}</td>
-                        <td style="color:#991b1b;">{{ row.scraper_hits or 0 }}</td>
+                        <th>Ticket</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Title</th>
+                        <th>Reporter</th>
+                        <th>Filed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tk in open_tickets %}
+                    <tr>
+                        <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}"><strong>{{ tk.repo_name }}#{{ tk.number }}</strong></a></td>
+                        <td style="font-size:0.85em;">{{ tk.issue_type }}</td>
+                        <td><span class="role-tag">{{ tk.status }}</span></td>
+                        <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}">{{ tk.title }}</a></td>
+                        <td>{{ tk.reporter_name or '&mdash;' }}</td>
+                        <td class="card-meta">{% if tk.created_at %}{{ tk.created_at.strftime('%b %d %H:%M') }}{% else %}&mdash;{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <p style="color:#5d646d; font-size:0.9em; margin:0;">Collecting first hits now&hellip;</p>
-            {% endif %}
-        </div>
-
-        <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Package Popularity (7d)</h3>
-            {% if engagement.top_kpacs %}
-            <table>
-                <thead><tr><th>Package</th><th>Native</th><th>External</th><th>MB</th></tr></thead>
-                <tbody>
-                    {% for row in engagement.top_kpacs %}
-                    <tr>
-                        <td><code>{{ row.package }}</code></td>
-                        <td><strong style="color:#166530;">{{ row.native_installs or 0 }}</strong></td>
-                        <td>{{ row.external_downloads or 0 }}</td>
-                        <td style="color:#5d646d;">{{ ((row.bytes_sent or 0) / 1048576)|round(1) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p style="color:#5d646d; font-size:0.9em; margin:0;">No .kpac downloads recorded yet.</p>
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="two-col" style="margin-bottom:32px;">
-        <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Referring Domains (7d)</h3>
-            {% if engagement.top_referrers %}
-            <table>
-                <thead><tr><th>Domain</th><th>Browser Hits</th></tr></thead>
-                <tbody>
-                    {% for row in engagement.top_referrers %}
-                    <tr>
-                        <td><code>{{ row.domain }}</code></td>
-                        <td><strong>{{ row.hits }}</strong></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p style="color:#5d646d; font-size:0.9em; margin:0;">No external referrers recorded yet.</p>
-            {% endif %}
-        </div>
-
-        <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Today&rsquo;s Hourly Distribution (UTC)</h3>
-            {% if engagement.hourly_today %}
-            <table>
-                <thead><tr><th>Hour</th><th>Browser</th><th>App</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
-                <tbody>
-                    {% for row in engagement.hourly_today %}
-                    <tr>
-                        <td><code>{{ '%02d:00' % row.hour }}</code></td>
-                        <td><strong>{{ row.browser_hits }}</strong></td>
-                        <td style="color:#166530;">{{ row.app_hits }}</td>
-                        <td style="color:#5d646d;">{{ row.bot_hits }}</td>
-                        <td style="color:#991b1b;">{{ row.scraper_hits }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p style="color:#5d646d; font-size:0.9em; margin:0;">Hourly buckets populate as today&rsquo;s traffic arrives.</p>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- OPEN TICKETS -->
-    <h2>Open Bug Reports &amp; Tickets ({{ open_tickets | length }})</h2>
-    <p style="color:#5d646d; font-size:0.9em;">Latest open issues filed across all repositories.</p>
-
-    {% if open_tickets %}
-        <table style="margin-bottom:28px;">
-            <thead>
-                <tr>
-                    <th>Ticket</th>
-                    <th>Type</th>
-                    <th>Status</th>
-                    <th>Title</th>
-                    <th>Reporter</th>
-                    <th>Filed</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for tk in open_tickets %}
-                <tr>
-                    <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}"><strong>{{ tk.repo_name }}#{{ tk.number }}</strong></a></td>
-                    <td style="font-size:0.85em;">{{ tk.issue_type }}</td>
-                    <td><span class="role-tag">{{ tk.status }}</span></td>
-                    <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}">{{ tk.title }}</a></td>
-                    <td>{{ tk.reporter_name or '—' }}</td>
-                    <td class="card-meta">{% if tk.created_at %}{{ tk.created_at.strftime('%b %d %H:%M') }}{% else %}&mdash;{% endif %}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <div class="card" style="text-align:center; padding:24px; color:#5d646d; margin-bottom:28px;">
-            No open tickets across repositories.
-        </div>
-    {% endif %}
+        {% else %}
+            <p style="color:#5d646d; margin:0;">No open tickets across repositories.</p>
+        {% endif %}
+    </section>
 
     <!-- ACTIVE STAGING REALMS -->
-    <h2>Incoming Rebel Transmissions</h2>
-    <p style="color:#5d646d; font-size:0.9em;">Staging branches with pending patches waiting for High Council review.</p>
+    <section class="zeus-panel">
+        <h2>Incoming Rebel Transmissions</h2>
+        <p style="color:#5d646d; font-size:0.9em; margin:0 0 12px 0;">Staging branches with pending patches waiting for High Council review.</p>
 
-    {% if staging %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Contributor</th>
-                    <th>Role</th>
-                    <th>Branch</th>
-                    <th>Changes</th>
-                    <th>Last Updated</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in staging %}
-                <tr>
-                    <td style="font-weight:600;">
-                        {% if s.username %}
-                            {{ s.username }}
-                        {% else %}
-                            {{ s.anon_name or 'Anonymous' }}
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if s.username %}
-                            <span class="role-tag role-{{ s.role }}">{{ s.role }}</span>
-                        {% else %}
-                            <span class="role-tag" style="background:#9e6a03; color:#ffd700;">ANON</span>
-                        {% endif %}
-                    </td>
-                    <td><code>{{ s.branch_name }}</code></td>
-                    <td>{{ s.change_count }}</td>
-                    <td class="card-meta">
-                        {% if s.updated_at %}{{ s.updated_at.strftime('%b %d %H:%M') }}{% else %}&mdash;{% endif %}
-                    </td>
-                    <td>
-                        <a href="/repo/{{ s.repo_name }}/staging/{{ s.staging_id }}/review" class="btn btn-gold" style="padding:3px 8px; font-size:0.8em; text-decoration:none;">
-                            Review
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <div class="card" style="text-align:center; padding:32px; color:#5d646d;">
-            No active transmissions. All quiet in the sector.
+        {% if staging %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Contributor</th>
+                        <th>Role</th>
+                        <th>Branch</th>
+                        <th>Changes</th>
+                        <th>Last Updated</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staging %}
+                    <tr>
+                        <td style="font-weight:600;">
+                            {% if s.username %}
+                                {{ s.username }}
+                            {% else %}
+                                {{ s.anon_name or 'Anonymous' }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if s.username %}
+                                <span class="role-tag role-{{ s.role }}">{{ s.role }}</span>
+                            {% else %}
+                                <span class="role-tag" style="background:#9e6a03; color:#ffd700;">ANON</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ s.branch_name }}</code></td>
+                        <td>{{ s.change_count }}</td>
+                        <td class="card-meta">
+                            {% if s.updated_at %}{{ s.updated_at.strftime('%b %d %H:%M') }}{% else %}&mdash;{% endif %}
+                        </td>
+                        <td>
+                            <a href="/repo/{{ s.repo_name }}/staging/{{ s.staging_id }}/review" class="btn btn-gold" style="padding:3px 8px; font-size:0.8em; text-decoration:none;">
+                                Review
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color:#5d646d; margin:0;">No active transmissions. All quiet in the sector.</p>
+        {% endif %}
+    </section>
+
+    <!-- AUDIT LOG / RECENT ACTIVITY -->
+    <section class="zeus-panel">
+        <h2>Recent Activity &amp; Audit Log</h2>
+        <p style="color:#5d646d; font-size:0.9em; margin:0 0 12px 0;">Every action recorded across repositories, users, and config.</p>
+
+        {% if audit %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>When</th>
+                        <th>Who</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in audit %}
+                    <tr>
+                        <td class="card-meta">
+                            {% if a.performed_at %}{{ a.performed_at.strftime('%b %d %H:%M') }}{% endif %}
+                        </td>
+                        <td>{{ a.username or '&mdash;' }}</td>
+                        <td><code>{{ a.action }}</code></td>
+                        <td>
+                            {% if a.target_type %}
+                                {{ a.target_type }}: <code>{{ a.target_id or '' }}</code>
+                            {% else %}
+                                &mdash;
+                            {% endif %}
+                        </td>
+                        <td class="card-meta">
+                            {% if a.details %}
+                                <code>{{ a.details | tojson }}</code>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color:#5d646d; margin:0;">No activity yet.</p>
+        {% endif %}
+    </section>
+
+    <!-- SITE ENGAGEMENT -->
+    {% if engagement %}
+    <section class="zeus-panel">
+        <h2>Site Engagement (Last 7 Days &mdash; Cookie-Free)</h2>
+        <p style="color:#5d646d; font-size:0.9em; margin:0 0 14px 0;">
+            Server-side daily counters using a constant-per-day salted hash (no tracking cookies, no raw IPs stored).
+            <code>/login</code> is excluded from content page views.
+        </p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px;">
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.views_today }} / {{ engagement.views_7d }}</div>
+                <div class="card-meta">Browser Visitors (Today / 7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.uniques_today }} today &middot; {{ engagement.uniques_7d }} 7d uniques</div>
+            </div>
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.app_client_7d }}</div>
+                <div class="card-meta">Native App Clients (7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.installs_7d }} unique install IDs</div>
+            </div>
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.pkg_installs_7d }}</div>
+                <div class="card-meta">Package Installations (7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Native App Store transfers</div>
+            </div>
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#8a5a00;">{{ engagement.ext_downloads_7d }}</div>
+                <div class="card-meta">External Downloads (7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Direct browser .kpac transfers</div>
+            </div>
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#5d646d;">{{ engagement.bots_7d }}</div>
+                <div class="card-meta">Known Crawlers (7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Declared bots &amp; Git/CLI</div>
+            </div>
+            <div class="card" style="text-align:center; padding:14px; background:#fafaf7;">
+                <div style="font-size:1.6em; font-weight:700; color:#991b1b;">{{ engagement.scrapers_7d }}</div>
+                <div class="card-meta">Suspected Scrapers (7d)</div>
+                <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.bytes_mb_7d }} MB tracked</div>
+            </div>
         </div>
-    {% endif %}
 
-    <!-- AUDIT LOG -->
-    <h2 style="margin-top:32px;">Audit Log</h2>
-    <p style="color:#5d646d; font-size:0.9em;">Every action recorded. Nothing slips past the Cortex.</p>
+        <div class="two-col" style="margin-bottom:16px;">
+            <div class="card" style="padding:14px; background:#fafaf7;">
+                <h3 style="margin:0 0 10px 0;">Top Content Pages (7d)</h3>
+                {% if engagement.top_pages %}
+                <table>
+                    <thead><tr><th>Path</th><th>Browser</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
+                    <tbody>
+                        {% for row in engagement.top_pages %}
+                        <tr>
+                            <td><code>{{ row.path }}</code></td>
+                            <td><strong>{{ row.hits }}</strong></td>
+                            <td style="color:#5d646d;">{{ row.bot_hits }}</td>
+                            <td style="color:#991b1b;">{{ row.scraper_hits or 0 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#5d646d; font-size:0.9em; margin:0;">Collecting first hits now&hellip;</p>
+                {% endif %}
+            </div>
 
-    {% if audit %}
-        <table>
-            <thead>
-                <tr>
-                    <th>When</th>
-                    <th>Who</th>
-                    <th>Action</th>
-                    <th>Target</th>
-                    <th>Details</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in audit %}
-                <tr>
-                    <td class="card-meta">
-                        {% if a.performed_at %}{{ a.performed_at.strftime('%b %d %H:%M') }}{% endif %}
-                    </td>
-                    <td>{{ a.username or '—' }}</td>
-                    <td><code>{{ a.action }}</code></td>
-                    <td>
-                        {% if a.target_type %}
-                            {{ a.target_type }}: <code>{{ a.target_id or '' }}</code>
-                        {% else %}
-                            &mdash;
-                        {% endif %}
-                    </td>
-                    <td class="card-meta">
-                        {% if a.details %}
-                            <code>{{ a.details | tojson }}</code>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <div class="card" style="text-align:center; padding:24px; color:#5d646d;">
-            No activity yet.
+            <div class="card" style="padding:14px; background:#fafaf7;">
+                <h3 style="margin:0 0 10px 0;">Package Popularity (7d)</h3>
+                {% if engagement.top_kpacs %}
+                <table>
+                    <thead><tr><th>Package</th><th>Native</th><th>External</th><th>MB</th></tr></thead>
+                    <tbody>
+                        {% for row in engagement.top_kpacs %}
+                        <tr>
+                            <td><code>{{ row.package }}</code></td>
+                            <td><strong style="color:#166530;">{{ row.native_installs or 0 }}</strong></td>
+                            <td>{{ row.external_downloads or 0 }}</td>
+                            <td style="color:#5d646d;">{{ ((row.bytes_sent or 0) / 1048576)|round(1) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#5d646d; font-size:0.9em; margin:0;">No .kpac downloads recorded yet.</p>
+                {% endif %}
+            </div>
         </div>
+
+        <div class="two-col">
+            <div class="card" style="padding:14px; background:#fafaf7;">
+                <h3 style="margin:0 0 10px 0;">Referring Domains (7d)</h3>
+                {% if engagement.top_referrers %}
+                <table>
+                    <thead><tr><th>Domain</th><th>Browser Hits</th></tr></thead>
+                    <tbody>
+                        {% for row in engagement.top_referrers %}
+                        <tr>
+                            <td><code>{{ row.domain }}</code></td>
+                            <td><strong>{{ row.hits }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#5d646d; font-size:0.9em; margin:0;">No external referrers recorded yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card" style="padding:14px; background:#fafaf7;">
+                <h3 style="margin:0 0 10px 0;">Today&rsquo;s Hourly Distribution (UTC)</h3>
+                {% if engagement.hourly_today %}
+                <table>
+                    <thead><tr><th>Hour</th><th>Browser</th><th>App</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
+                    <tbody>
+                        {% for row in engagement.hourly_today %}
+                        <tr>
+                            <td><code>{{ '%02d:00' % row.hour }}</code></td>
+                            <td><strong>{{ row.browser_hits }}</strong></td>
+                            <td style="color:#166530;">{{ row.app_hits }}</td>
+                            <td style="color:#5d646d;">{{ row.bot_hits }}</td>
+                            <td style="color:#991b1b;">{{ row.scraper_hits }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#5d646d; font-size:0.9em; margin:0;">Hourly buckets populate as today&rsquo;s traffic arrives.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
     {% endif %}
 
     <!-- QUICK ADMIN -->
-    <h2 style="margin-top:32px;">Quick Actions</h2>
-    <div class="row">
-        <a href="/zeus/users" class="btn">Manage Users</a>
-        <a href="/zeus/repos" class="btn">Manage Repos &amp; Access</a>
-        <a href="/zeus/config" class="btn">Server Config</a>
-        <a href="/new" class="btn btn-primary">Create Repository</a>
-        <a href="/import" class="btn">Import Git Repo</a>
-        <a href="/zeus/audit" class="btn">Full Audit Log</a>
-        <a href="/zeus/relay" class="btn btn-gold">Relay Configuration</a>
-    </div>
+    <section class="zeus-panel">
+        <h2>Quick Actions</h2>
+        <div class="row" style="margin-top:8px;">
+            <a href="/zeus/users" class="btn">Manage Users</a>
+            <a href="/zeus/repos" class="btn">Manage Repos &amp; Access</a>
+            <a href="/zeus/config" class="btn">Server Config</a>
+            <a href="/new" class="btn btn-primary">Create Repository</a>
+            <a href="/import" class="btn">Import Git Repo</a>
+            <a href="/zeus/audit" class="btn">Full Audit Log</a>
+            <a href="/zeus/relay" class="btn btn-gold">Relay Configuration</a>
+        </div>
+    </section>
 
 </div>
 {% endblock %}
