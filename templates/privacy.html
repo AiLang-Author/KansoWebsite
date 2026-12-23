@@ -1,26 +1,65 @@
 {% extends "base.html" %}
-{% block title %}Privacy Policy — KansoOS{% endblock %}
+{% block title %}Privacy Policy &mdash; KansoOS{% endblock %}
 
 {% block content %}
 <div class="container">
     <h1>Privacy Policy</h1>
-    <div class="card" style="border-top: 4px solid #ffcb05;">
-        <p style="font-size:1.05em; color:#16191d;">
-            <strong>Short version: We do not track you.</strong>
-        </p>
-        <p style="color:#363c44;">
-            <strong>kansoos.com</strong> uses zero analytics scripts, zero advertising trackers, zero third-party
-            fonts or CDNs, and zero tracking cookies. That is why there is no cookie consent banner.
-        </p>
-        <p style="color:#363c44;">
-            <strong>Strictly necessary session cookie:</strong> If you sign into an account to post in the
-            <a href="/forum">Forum</a> or contribute in <a href="/repos">Code</a>, the server sets a single
-            <code>HttpOnly</code>, <code>SameSite=Lax</code> session cookie solely to keep you logged in. If
-            you only browse, no cookies are set.
+    <div class="card" style="border-top: 5px solid #ffcb05; margin-bottom:18px;">
+        <p style="font-size:1.08em; color:#16191d; margin-top:0;">
+            <strong>Short version: We do not track you, we do not sell your data, and we do not run telemetry.</strong>
         </p>
         <p style="color:#363c44; margin-bottom:0;">
-            <strong>KansoOS operating system:</strong> KansoOS collects zero telemetry, requires no cloud
-            account, and sends nothing home in the background.
+            This policy applies to <strong>kansoos.com</strong> (including the Forum, Issue Tracker, Hardware DB,
+            KansoVCS, and App Store) and the <strong>KansoOS</strong> operating system.
+        </p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin-top:0; font-size:1.15em; color:#1c5ca8;">1. Zero Tracking, Telemetry, or Data Brokering</h2>
+        <ul style="color:#363c44; line-height:1.6; margin-bottom:0;">
+            <li><strong>No tracking or third-party scripts:</strong> <code>kansoos.com</code> uses zero third-party analytics, zero advertising trackers, zero external fonts or CDNs, and zero tracking cookies.</li>
+            <li><strong>No data sales or sharing:</strong> We do not sell, rent, trade, or reveal user data, and we never share email addresses with third parties.</li>
+            <li><strong>No OS telemetry:</strong> KansoOS collects zero telemetry, requires no cloud account, and sends nothing home in the background.</li>
+            <li><strong>Strictly necessary session cookie:</strong> If you sign into an account, the server sets a single <code>HttpOnly</code>, <code>SameSite=Lax</code> session cookie solely to keep you logged in. If you only browse, no cookies are set.</li>
+            <li><strong>Aggregate page counts:</strong> Basic server-side page counters use a daily-rotating salted hash with no cookies and no raw IP addresses stored.</li>
+        </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin-top:0; font-size:1.15em; color:#1c5ca8;">2. What Information Is Stored</h2>
+        <p style="color:#363c44; line-height:1.55;">
+            If you browse without an account, no personal data is collected. If you register an account to post in
+            the <a href="/forum">Forum</a>, file <a href="/report">Bug Tickets</a>, submit
+            <a href="/hardware">Hardware Reports</a>, or contribute in <a href="/repos">KansoVCS</a>, we store only:
+        </p>
+        <ul style="color:#363c44; line-height:1.6; margin-bottom:0;">
+            <li>Your chosen username and a salted <code>bcrypt</code> password hash.</li>
+            <li>An optional email address (if you choose to provide one for account recovery&mdash;never shared or published).</li>
+            <li>The public technical content you voluntarily submit (posts, tickets, hardware reports, attachments, or commits).</li>
+        </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin-top:0; font-size:1.15em; color:#1c5ca8;">3. Jurisdiction, U.S. Law &amp; Legal Requests</h2>
+        <p style="color:#363c44; line-height:1.55;">
+            KansoOS and <code>kansoos.com</code> operate under <strong>United States law</strong>, and we treat the
+            constitutional and statutory rights of U.S. citizens as first-class obligations.
+        </p>
+        <ul style="color:#363c44; line-height:1.6; margin-bottom:0;">
+            <li><strong>Warrant requirement:</strong> We do not voluntarily hand over user data. We disclose account records only when compelled by a valid, binding <strong>warrant</strong> (or equivalent compulsory U.S. court process) from a U.S. law enforcement agency, or a qualifying request from a country covered by an active, enforceable <strong>United States treaty</strong> (MLAT) processed through U.S. legal authority.</li>
+            <li><strong>No EU / foreign regulatory jurisdiction:</strong> We are not based in or operating out of Europe, we cannot and do not comply with European Union (GDPR) or other non-U.S. regulatory mandates, and we accept no liability under foreign jurisdictions.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0; font-size:1.15em; color:#1c5ca8;">4. Account Deletion &amp; Data Removal</h2>
+        <p style="color:#363c44; line-height:1.55; margin-bottom:0;">
+            Requests to delete your account or remove personal data are completed as fast as possible.
+            When an account is deleted, the user record and all personal data (including email address, password hash,
+            and active sessions) are <strong>immediately and permanently removed</strong> from our database.
+            Public posts, bug tickets, or code contributions you voluntarily published may remain for technical
+            continuity without personal account data attached. To request immediate removal, message an
+            administrator via the <a href="/forum">Forum</a> or <a href="/messages">Messages</a>.
         </p>
     </div>
 </div>

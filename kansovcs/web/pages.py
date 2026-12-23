@@ -187,7 +187,7 @@ def robots_txt():
 def sitemap_xml():
     paths = [
         "/", "/downloads", "/depot", "/hardware", "/about", "/security", "/windows",
-        "/compare", "/plan", "/ui-standards", "/code-standards", "/report", "/blog", "/forum", "/repos",
+        "/compare", "/plan", "/ui-standards", "/code-standards", "/report", "/privacy", "/blog", "/forum", "/repos",
     ]
     urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
     xml = (
