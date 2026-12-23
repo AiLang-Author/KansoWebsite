@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Support KansoOS &mdash; Fund Native Engineering{% endblock %}
+{% block title %}Support KansoOS &mdash; Fund a Real Windows Alternative{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -8,8 +8,8 @@
         border: 1px solid #cfcfc8;
         border-top: 5px solid #ffcb05;
         border-radius: 4px;
-        padding: 24px 28px;
-        margin-bottom: 20px;
+        padding: 26px 30px;
+        margin-bottom: 22px;
     }
     .sup-grid {
         display: grid;
@@ -26,9 +26,19 @@
     }
     .sup-card.gold { border-left-color: #d1a300; }
     .sup-card.green { border-left-color: #166530; }
+    .sup-card.slate { border-left-color: #5d646d; }
+    .sup-num {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.78em;
+        font-weight: 700;
+        color: #1c5ca8;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+    }
     .tier-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 14px;
     }
     .tier-box {
@@ -42,7 +52,7 @@
         gap: 12px;
     }
     .tier-price {
-        font-size: 1.5em;
+        font-size: 1.55em;
         font-weight: 700;
         color: #16191d;
     }
@@ -52,79 +62,138 @@
 {% block content %}
 <div class="container-wide">
     <section class="sup-hero">
-        <h1 style="margin:0 0 8px 0;">Support KansoOS</h1>
-        <p style="color:#363c44; margin:0 0 10px 0; font-size:1.04em; max-width:880px;">
-            KansoOS is free, open source, and built with zero telemetry, zero ads, and zero paywalled features.
-            AI tools accelerate small tasks, but architecting an entire operating system, native BeAPI desktop
-            applications, and clean hardware integration takes sustained, full-time human engineering.
+        <div style="font-size:0.8em; font-weight:700; color:#1c5ca8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">
+            Engineering &amp; Product Roadmap Backing
+        </div>
+        <h1 style="margin:0 0 10px 0; font-size:1.85em;">Stop Renting Your Desktop. Fund a Real Windows Alternative.</h1>
+        <p style="color:#363c44; margin:0 0 12px 0; font-size:1.05em; max-width:920px; line-height:1.55;">
+            <strong>KansoOS is not a weekend hobby project.</strong> It is a disciplined engineering effort to ship
+            a fast, private, BeOS-inspired daily driver that works on modern hardware, runs real software, and leaves
+            the machine in its owner&rsquo;s hands&mdash;without telemetry, forced cloud accounts, or ideological purity
+            blocking practical end-user solutions.
         </p>
-        <p style="color:#5d646d; margin:0; font-size:0.9em;">
-            Recurring backing (starting at <strong>$5/month</strong>) goes directly toward full-time development,
-            bare-metal hardware test rigs, and server infrastructure. <em>501(c)(3) non-profit filing is currently
-            in preparation.</em>
+        <p style="color:#5d646d; margin:0; font-size:0.9em; max-width:920px;">
+            Everything we build is open source (FOSS). If upstream Haiku developers want to pull our BeAPI work, they
+            are welcome to it; if not, KansoOS keeps shipping on its own timeline.
         </p>
     </section>
 
+    <h2 style="margin:0 0 12px 0;">Why We Built It This Way</h2>
     <div class="sup-grid">
         <article class="sup-card">
-            <h2 style="margin:0 0 8px 0; font-size:1.12em; color:#1c5ca8;">1. Native BeAPI Apps (Helping Haiku Too)</h2>
-            <p style="margin:0; font-size:0.92em; color:#363c44; line-height:1.5;">
-                Funding dedicated creation of true Tier-1 native <code>app_server</code> / BeAPI applications and
-                ground-up native ports&mdash;including native BeAPI GUI work for tools like <strong>Ardour</strong>
-                and <strong>Metrowerks-style</strong> developer tooling. Native BeAPI improvements benefit both
-                KansoOS and the broader BeOS/Haiku ecosystem.
+            <div class="sup-num">01 &middot; Hardware Support</div>
+            <h3 style="margin:0 0 8px 0; font-size:1.08em; color:#16191d;">Modern Hardware Out of the Box</h3>
+            <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
+                We deliberately moved to the upstream <strong>Linux kernel</strong> because real desktop users need
+                working Wi-Fi, GPUs, laptops, and peripherals today&mdash;without waiting decades for custom drivers.
+                Standard distro plumbing fought our goals, so we stripped out the baggage and kept the hardware reach.
             </p>
         </article>
 
         <article class="sup-card gold">
-            <h2 style="margin:0 0 8px 0; font-size:1.12em; color:#8a5a00;">2. Proper Ports &amp; App Store Hygiene</h2>
-            <p style="margin:0; font-size:0.92em; color:#363c44; line-height:1.5;">
-                Maintaining real ports instead of fragile wrapper hacks: clean <code>Kanso-Ports</code> recipes,
-                Ed25519-signed <code>.kpac</code> packages, <code>libsolv</code> dependency resolution, and
-                <code>App Jail</code> sandboxing that actually works out of the box.
+            <div class="sup-num" style="color:#8a5a00;">02 &middot; Native Architecture</div>
+            <h3 style="margin:0 0 8px 0; font-size:1.08em; color:#16191d;">BeAPI Speed Without <code>systemd</code> Bloat</h3>
+            <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
+                We rejected <code>systemd</code> and sprawling Linux desktop stacks because they clash with the clean,
+                object-oriented <strong>BeAPI (<code>app_server</code>)</strong> architecture. Our sub-megabyte custom
+                middleware preserves BeOS responsiveness while powering a modern desktop.
             </p>
         </article>
 
         <article class="sup-card green">
-            <h2 style="margin:0 0 8px 0; font-size:1.12em; color:#166530;">3. Hardware Lab &amp; Hosting</h2>
-            <p style="margin:0; font-size:0.92em; color:#363c44; line-height:1.5;">
-                Bare-metal x86_64 test machines across real Intel/AMD laptops, GPUs, Wi-Fi cards, audio interfaces,
-                and peripherals, plus build infrastructure, App Store bandwidth, and KansoVCS hosting.
+            <div class="sup-num" style="color:#166530;">03 &middot; Built-In Security</div>
+            <h3 style="margin:0 0 8px 0; font-size:1.08em; color:#16191d;">Signed <code>.kpac</code> &amp; Default App Jails</h3>
+            <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
+                We broke binary compatibility with legacy packages to build Ed25519-signed <strong><code>.kpac</code></strong>
+                packages, capability-based multiuser security, and out-of-the-box <strong>App Jails</strong>&mdash;giving
+                users real sandboxing without terminal configuration.
+            </p>
+        </article>
+
+        <article class="sup-card slate">
+            <div class="sup-num" style="color:#5d646d;">04 &middot; Real Software &amp; Gaming</div>
+            <h3 style="margin:0 0 8px 0; font-size:1.08em; color:#16191d;">Commercial Apps, Wine, Proton &amp; Steam</h3>
+            <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
+                KansoOS welcomes commercial third-party apps alongside native BeAPI software (including native BeAPI
+                GUIs for <strong>Ardour</strong> and <strong>Metrowerks-class</strong> tooling), with active work on
+                <strong>Wine, Bottles, Proton, and Steam</strong> so users can work and game on a real OS.
             </p>
         </article>
     </div>
 
+    <div class="two-col" style="margin-bottom:22px;">
+        <section class="beos-win" style="margin-bottom:0;">
+            <div class="beos-tab">Donor Governance, Bounties &amp; Port Petitions</div>
+            <div class="beos-body">
+                <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
+                    <strong>Backers are stakeholders, not spectators.</strong> Recurring funding accelerates a strict,
+                    quality-first roadmap toward an easy-to-install everyday Windows replacement. Donors get a direct
+                    voice in development priorities and will help shape KansoOS&rsquo;s future
+                    <strong>Board of Directors (BOD)</strong> as the organization scales.
+                </p>
+                <p style="color:#363c44; font-size:0.92em; margin-bottom:12px; line-height:1.55;">
+                    <strong>Coming Next &mdash; Feature Bounties &amp; Port Petitions:</strong> We are adding a
+                    backer-driven voting and bounty system to petition specific application ports and OS features.
+                    Want to pitch a port or feature right now?
+                </p>
+                <a href="/forum?cat=ports" class="btn btn-gold">Petition a Port in the Forum &rarr;</a>
+            </div>
+        </section>
+
+        <section class="beos-win" style="margin-bottom:0;">
+            <div class="beos-tab">501(c)(3) Non-Profit Roadmap &amp; Transparency</div>
+            <div class="beos-body">
+                <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
+                    <strong>What funding pays for:</strong> Full-time engineering focus on native BeAPI applications
+                    and ports, bare-metal hardware compatibility testing (laptops, GPUs, Wi-Fi, audio, peripherals),
+                    and build/App Store server infrastructure.
+                </p>
+                <p style="color:#363c44; font-size:0.92em; margin-bottom:0; line-height:1.55;">
+                    <strong>501(c)(3) Status Notice:</strong> Transitioning KansoOS into a formal <strong>501(c)(3)
+                    non-profit</strong> is planned once recurring backing covers the administrative and legal filing
+                    costs. Until that status is approved, <strong>contributions are not yet tax-deductible</strong>.
+                </p>
+            </div>
+        </section>
+    </div>
+
     <section class="beos-win">
-        <div class="beos-tab">Recurring &amp; One-Time Support (Stripe Payment Links)</div>
+        <div class="beos-tab">Back KansoOS &mdash; Recurring &amp; One-Time Tiers (Stripe Payment Links)</div>
         <div class="beos-body">
             <p style="color:#363c44; font-size:0.92em; margin-top:0;">
-                Payments will be processed directly through Stripe-hosted Payment Links&mdash;no third-party tracking
-                scripts on <code>kansoos.com</code>, and no platform intermediaries.
+                Payments run directly through Stripe-hosted Payment Links&mdash;no tracking scripts on
+                <code>kansoos.com</code>, and no third-party platform gatekeeping.
             </p>
             <div class="tier-grid">
                 <div class="tier-box">
                     <div>
                         <div class="tier-price">$5 <span style="font-size:0.55em; font-weight:400; color:#5d646d;">/ month</span></div>
-                        <strong>Kanso Backer</strong>
-                        <p style="font-size:0.86em; color:#5d646d; margin:6px 0 0 0;">Helps cover VPS hosting, bandwidth, and continuous builds.</p>
+                        <strong>Daily-Driver Backer</strong>
+                        <p style="font-size:0.86em; color:#363c44; margin:6px 0 0 0;">
+                            Keeps the App Store, build bots, and bare-metal CI online&mdash;and gives you a voice in
+                            upcoming port and feature polls.
+                        </p>
                     </div>
                     {% if stripe.mo5 %}
                         <a href="{{ stripe.mo5 }}" target="_blank" rel="noopener" class="btn btn-primary">Back $5/mo &rarr;</a>
                     {% else %}
-                        <span class="btn" style="opacity:0.65; cursor:default;">Stripe Link Coming Soon</span>
+                        <a href="/register" class="btn btn-primary">Join Backer Waitlist &rarr;</a>
                     {% endif %}
                 </div>
 
                 <div class="tier-box">
                     <div>
                         <div class="tier-price">$15 <span style="font-size:0.55em; font-weight:400; color:#5d646d;">/ month</span></div>
-                        <strong>Hardware &amp; Ports Supporter</strong>
-                        <p style="font-size:0.86em; color:#5d646d; margin:6px 0 0 0;">Supports bare-metal hardware testing and native BeAPI ports.</p>
+                        <strong>Ports &amp; Hardware Supporter</strong>
+                        <p style="font-size:0.86em; color:#363c44; margin:6px 0 0 0;">
+                            Funds real test hardware coverage and accelerates native BeAPI ports plus Wine/Proton/Steam
+                            compatibility work.
+                        </p>
                     </div>
                     {% if stripe.mo15 %}
                         <a href="{{ stripe.mo15 }}" target="_blank" rel="noopener" class="btn btn-primary">Support $15/mo &rarr;</a>
                     {% else %}
-                        <span class="btn" style="opacity:0.65; cursor:default;">Stripe Link Coming Soon</span>
+                        <a href="/register" class="btn btn-primary">Join Backer Waitlist &rarr;</a>
                     {% endif %}
                 </div>
 
@@ -132,12 +201,15 @@
                     <div>
                         <div class="tier-price">$50 <span style="font-size:0.55em; font-weight:400; color:#5d646d;">/ month</span></div>
                         <strong>Engineering Patron</strong>
-                        <p style="font-size:0.86em; color:#5d646d; margin:6px 0 0 0;">Directly accelerates full-time OS and native application engineering.</p>
+                        <p style="font-size:0.86em; color:#363c44; margin:6px 0 0 0;">
+                            Directly fuels full-time OS and BeAPI application engineering, with priority input on
+                            bounties and future governance.
+                        </p>
                     </div>
                     {% if stripe.mo50 %}
                         <a href="{{ stripe.mo50 }}" target="_blank" rel="noopener" class="btn btn-gold">Patron $50/mo &rarr;</a>
                     {% else %}
-                        <span class="btn" style="opacity:0.65; cursor:default;">Stripe Link Coming Soon</span>
+                        <a href="/forum?cat=ports" class="btn btn-gold">Propose a Bounty &rarr;</a>
                     {% endif %}
                 </div>
 
@@ -145,12 +217,14 @@
                     <div>
                         <div class="tier-price">One-Time</div>
                         <strong>Single Contribution</strong>
-                        <p style="font-size:0.86em; color:#5d646d; margin:6px 0 0 0;">Choose any amount to pitch in without a monthly commitment.</p>
+                        <p style="font-size:0.86em; color:#363c44; margin:6px 0 0 0;">
+                            Fund a specific milestone, hardware rig, or port effort with no recurring subscription.
+                        </p>
                     </div>
                     {% if stripe.onetime %}
                         <a href="{{ stripe.onetime }}" target="_blank" rel="noopener" class="btn">Contribute Once &rarr;</a>
                     {% else %}
-                        <span class="btn" style="opacity:0.65; cursor:default;">Stripe Link Coming Soon</span>
+                        <a href="/forum?cat=general" class="btn">Get Launch Alert &rarr;</a>
                     {% endif %}
                 </div>
             </div>
