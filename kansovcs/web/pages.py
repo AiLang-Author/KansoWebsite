@@ -167,6 +167,20 @@ def privacy_page(request: Request, conn=Depends(get_db)):
     return _render_static(request, conn, "privacy.html")
 
 
+@router.get("/support", response_class=HTMLResponse)
+@router.get("/donate", response_class=HTMLResponse)
+def support_page(request: Request, conn=Depends(get_db)):
+    app_mod = _app()
+    user = app_mod.get_current_user(request, conn)
+    stripe = {
+        "mo5": os.environ.get("KANSO_STRIPE_5MO", "").strip(),
+        "mo15": os.environ.get("KANSO_STRIPE_15MO", "").strip(),
+        "mo50": os.environ.get("KANSO_STRIPE_50MO", "").strip(),
+        "onetime": os.environ.get("KANSO_STRIPE_ONETIME", "").strip(),
+    }
+    return app_mod.templates.TemplateResponse(request, "support.html", {"user": user, "stripe": stripe})
+
+
 @router.get("/google537c69a914eb0fe7.html", response_class=HTMLResponse)
 def google_site_verification():
     return HTMLResponse("google-site-verification: google537c69a914eb0fe7.html")
@@ -187,7 +201,7 @@ def robots_txt():
 def sitemap_xml():
     paths = [
         "/", "/downloads", "/depot", "/hardware", "/about", "/security", "/windows",
-        "/compare", "/plan", "/ui-standards", "/code-standards", "/report", "/privacy", "/blog", "/forum", "/repos",
+        "/compare", "/plan", "/ui-standards", "/code-standards", "/report", "/privacy", "/support", "/blog", "/forum", "/repos",
     ]
     urls = "".join(f"  <url><loc>https://kansoos.com{p}</loc></url>\n" for p in paths)
     xml = (
