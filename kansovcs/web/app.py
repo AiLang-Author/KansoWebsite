@@ -625,6 +625,17 @@ def zeus_dashboard(request: Request, conn=Depends(get_db)):
          ORDER BY a.performed_at DESC LIMIT 20
     """)
 
+    open_tickets = db.query(conn, """
+        SELECT r.name AS repo_name, i.number, i.title, i.status, i.issue_type,
+               i.priority, u.username AS reporter_name, i.created_at
+          FROM repo_issues i
+          JOIN repo_repositories r ON r.repo_id = i.repo_id
+          LEFT JOIN repo_users u ON u.user_id = i.reported_by
+         WHERE i.status NOT IN ('closed', 'resolved', 'duplicate', 'wontfix', 'invalid')
+         ORDER BY i.created_at DESC
+         LIMIT 20
+    """)
+
     engagement = {}
     try:
         from ..core import analytics as _analytics
@@ -634,7 +645,7 @@ def zeus_dashboard(request: Request, conn=Depends(get_db)):
 
     return templates.TemplateResponse(request, "zeus_dashboard.html", {
         "user": user, "staging": staging, "audit": audit,
-        "stats": stats, "engagement": engagement,
+        "stats": stats, "engagement": engagement, "open_tickets": open_tickets,
     })
 
 

@@ -168,6 +168,41 @@
     </div>
     {% endif %}
 
+    <!-- OPEN TICKETS -->
+    <h2>Open Bug Reports &amp; Tickets ({{ open_tickets | length }})</h2>
+    <p style="color:#5d646d; font-size:0.9em;">Latest open issues filed across all repositories.</p>
+
+    {% if open_tickets %}
+        <table style="margin-bottom:28px;">
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Title</th>
+                    <th>Reporter</th>
+                    <th>Filed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tk in open_tickets %}
+                <tr>
+                    <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}"><strong>{{ tk.repo_name }}#{{ tk.number }}</strong></a></td>
+                    <td style="font-size:0.85em;">{{ tk.issue_type }}</td>
+                    <td><span class="role-tag">{{ tk.status }}</span></td>
+                    <td><a href="/repo/{{ tk.repo_name }}/issues/{{ tk.number }}">{{ tk.title }}</a></td>
+                    <td>{{ tk.reporter_name or '—' }}</td>
+                    <td class="card-meta">{% if tk.created_at %}{{ tk.created_at.strftime('%b %d %H:%M') }}{% else %}&mdash;{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="card" style="text-align:center; padding:24px; color:#5d646d; margin-bottom:28px;">
+            No open tickets across repositories.
+        </div>
+    {% endif %}
+
     <!-- ACTIVE STAGING REALMS -->
     <h2>Incoming Rebel Transmissions</h2>
     <p style="color:#5d646d; font-size:0.9em;">Staging branches with pending patches waiting for High Council review.</p>
