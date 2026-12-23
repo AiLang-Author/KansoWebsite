@@ -27,6 +27,31 @@
     .sup-card.gold { border-left-color: #d1a300; }
     .sup-card.green { border-left-color: #166530; }
     .sup-card.slate { border-left-color: #5d646d; }
+    .sup-two-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+    .sup-panel {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 20px 24px;
+        margin-bottom: 22px;
+    }
+    .sup-panel.gold-top { border-top-color: #ffcb05; }
+    .sup-section-hdr {
+        display: inline-block;
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #ffcb05;
+        border-radius: 4px;
+        padding: 8px 16px;
+        margin: 0 0 14px 0;
+        font-size: 1.2em;
+    }
     .sup-num {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.78em;
@@ -78,7 +103,7 @@
         </p>
     </section>
 
-    <h2 style="margin:0 0 12px 0;">Why We Built It This Way</h2>
+    <h2 class="sup-section-hdr">Why We Built It This Way</h2>
     <div class="sup-grid">
         <article class="sup-card">
             <div class="sup-num">01 &middot; Hardware Support</div>
@@ -121,50 +146,45 @@
         </article>
     </div>
 
-    <div class="two-col" style="margin-bottom:22px;">
-        <section class="beos-win" style="margin-bottom:0;">
-            <div class="beos-tab">Donor Governance, Bounties &amp; Port Petitions</div>
-            <div class="beos-body">
-                <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
-                    <strong>Backers are stakeholders, not spectators.</strong> Recurring funding accelerates a strict,
-                    quality-first roadmap toward an easy-to-install everyday Windows replacement. Donors get a direct
-                    voice in development priorities and will help shape KansoOS&rsquo;s future
-                    <strong>Board of Directors (BOD)</strong> as the organization scales.
-                </p>
-                <p style="color:#363c44; font-size:0.92em; margin-bottom:12px; line-height:1.55;">
-                    <strong>Coming Next &mdash; Feature Bounties &amp; Port Petitions:</strong> We are adding a
-                    backer-driven voting and bounty system to petition specific application ports and OS features.
-                    Want to pitch a port or feature right now?
-                </p>
-                <a href="/forum?cat=ports" class="btn btn-gold">Petition a Port in the Forum &rarr;</a>
-            </div>
+    <div class="sup-two-col">
+        <section class="sup-panel" style="margin-bottom:0;">
+            <h2 style="margin:0 0 10px 0; font-size:1.15em; color:#1c5ca8;">Donor Governance, Bounties &amp; Port Petitions</h2>
+            <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
+                <strong>Backers are stakeholders, not spectators.</strong> Recurring funding accelerates a strict,
+                quality-first roadmap toward an easy-to-install everyday Windows replacement. Donors get a direct
+                voice in development priorities and will help shape KansoOS&rsquo;s future
+                <strong>Board of Directors (BOD)</strong> as the organization scales.
+            </p>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:14px; line-height:1.55;">
+                <strong>Coming Next &mdash; Feature Bounties &amp; Port Petitions:</strong> We are adding a
+                backer-driven voting and bounty system to petition specific application ports and OS features.
+                Want to pitch a port or feature right now?
+            </p>
+            <a href="/forum?cat=ports" class="btn btn-gold">Petition a Port in the Forum &rarr;</a>
         </section>
 
-        <section class="beos-win" style="margin-bottom:0;">
-            <div class="beos-tab">501(c)(3) Non-Profit Roadmap &amp; Transparency</div>
-            <div class="beos-body">
-                <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
-                    <strong>What funding pays for:</strong> Full-time engineering focus on native BeAPI applications
-                    and ports, bare-metal hardware compatibility testing (laptops, GPUs, Wi-Fi, audio, peripherals),
-                    and build/App Store server infrastructure.
-                </p>
-                <p style="color:#363c44; font-size:0.92em; margin-bottom:0; line-height:1.55;">
-                    <strong>501(c)(3) Status Notice:</strong> Transitioning KansoOS into a formal <strong>501(c)(3)
-                    non-profit</strong> is planned once recurring backing covers the administrative and legal filing
-                    costs. Until that status is approved, <strong>contributions are not yet tax-deductible</strong>.
-                </p>
-            </div>
+        <section class="sup-panel gold-top" style="margin-bottom:0;">
+            <h2 style="margin:0 0 10px 0; font-size:1.15em; color:#8a5a00;">501(c)(3) Non-Profit Roadmap &amp; Transparency</h2>
+            <p style="color:#363c44; font-size:0.92em; margin-top:0; line-height:1.55;">
+                <strong>What funding pays for:</strong> Full-time engineering focus on native BeAPI applications
+                and ports, bare-metal hardware compatibility testing (laptops, GPUs, Wi-Fi, audio, peripherals),
+                and build/App Store server infrastructure.
+            </p>
+            <p style="color:#363c44; font-size:0.92em; margin-bottom:0; line-height:1.55;">
+                <strong>501(c)(3) Status Notice:</strong> Transitioning KansoOS into a formal <strong>501(c)(3)
+                non-profit</strong> is planned once recurring backing covers the administrative and legal filing
+                costs. Until that status is approved, <strong>contributions are not yet tax-deductible</strong>.
+            </p>
         </section>
     </div>
 
-    <section class="beos-win">
-        <div class="beos-tab">Back KansoOS &mdash; Recurring &amp; One-Time Tiers (Stripe Payment Links)</div>
-        <div class="beos-body">
-            <p style="color:#363c44; font-size:0.92em; margin-top:0;">
-                Payments run directly through Stripe-hosted Payment Links&mdash;no tracking scripts on
-                <code>kansoos.com</code>, and no third-party platform gatekeeping.
-            </p>
-            <div class="tier-grid">
+    <section class="sup-panel gold-top">
+        <h2 style="margin:0 0 6px 0; font-size:1.2em; color:#16191d;">Back KansoOS &mdash; Recurring &amp; One-Time Tiers (Stripe Payment Links)</h2>
+        <p style="color:#363c44; font-size:0.92em; margin:0 0 16px 0;">
+            Payments run directly through Stripe-hosted Payment Links&mdash;no tracking scripts on
+            <code>kansoos.com</code>, and no third-party platform gatekeeping.
+        </p>
+        <div class="tier-grid">
                 <div class="tier-box">
                     <div>
                         <div class="tier-price">$5 <span style="font-size:0.55em; font-weight:400; color:#5d646d;">/ month</span></div>
@@ -228,7 +248,6 @@
                     {% endif %}
                 </div>
             </div>
-        </div>
     </section>
 </div>
 {% endblock %}
