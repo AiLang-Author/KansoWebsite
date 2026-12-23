@@ -111,7 +111,9 @@
             <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
                 We deliberately moved to the upstream <strong>Linux kernel</strong> because real desktop users need
                 working Wi-Fi, GPUs, laptops, and peripherals today&mdash;without waiting decades for custom drivers.
-                Standard distro plumbing fought our goals, so we stripped out the baggage and kept the hardware reach.
+                Instead of lugging around Haiku&rsquo;s legacy <code>glibc</code> and <code>libroot</code> layers&mdash;or
+                standard Linux distro plumbing&mdash;we wired the <strong>BeAPI Kits</strong> directly down to Linux
+                kernel syscalls, giving you modern Wi-Fi, GPU, and laptop support with zero shim overhead.
             </p>
         </article>
 
@@ -129,7 +131,7 @@
             <div class="sup-num" style="color:#166530;">03 &middot; Built-In Security</div>
             <h3 style="margin:0 0 8px 0; font-size:1.08em; color:#16191d;">Signed <code>.kpac</code> &amp; Default App Jails</h3>
             <p style="margin:0; font-size:0.91em; color:#363c44; line-height:1.5;">
-                We broke binary compatibility with legacy packages to build Ed25519-signed <strong><code>.kpac</code></strong>
+                We intentionally skipped legacy package baggage to build Ed25519-signed <strong><code>.kpac</code></strong>
                 packages, capability-based multiuser security, and out-of-the-box <strong>App Jails</strong>&mdash;giving
                 users real sandboxing without terminal configuration.
             </p>
@@ -197,7 +199,7 @@
                     {% if stripe.mo5 %}
                         <a href="{{ stripe.mo5 }}" target="_blank" rel="noopener" class="btn btn-primary">Back $5/mo &rarr;</a>
                     {% else %}
-                        <a href="/register" class="btn btn-primary">Join Backer Waitlist &rarr;</a>
+                        <a href="/register" class="btn btn-primary">Join Early Backer List &rarr;</a>
                     {% endif %}
                 </div>
 
@@ -213,7 +215,7 @@
                     {% if stripe.mo15 %}
                         <a href="{{ stripe.mo15 }}" target="_blank" rel="noopener" class="btn btn-primary">Support $15/mo &rarr;</a>
                     {% else %}
-                        <a href="/register" class="btn btn-primary">Join Backer Waitlist &rarr;</a>
+                        <a href="/register" class="btn btn-primary">Join Early Backer List &rarr;</a>
                     {% endif %}
                 </div>
 
@@ -229,7 +231,7 @@
                     {% if stripe.mo50 %}
                         <a href="{{ stripe.mo50 }}" target="_blank" rel="noopener" class="btn btn-gold">Patron $50/mo &rarr;</a>
                     {% else %}
-                        <a href="/forum?cat=ports" class="btn btn-gold">Propose a Bounty &rarr;</a>
+                        <a href="/register" class="btn btn-gold">Join Early Backer List &rarr;</a>
                     {% endif %}
                 </div>
 
@@ -244,7 +246,7 @@
                     {% if stripe.onetime %}
                         <a href="{{ stripe.onetime }}" target="_blank" rel="noopener" class="btn">Contribute Once &rarr;</a>
                     {% else %}
-                        <a href="/forum?cat=general" class="btn">Get Launch Alert &rarr;</a>
+                        <a href="/register" class="btn">Join Early Backer List &rarr;</a>
                     {% endif %}
                 </div>
             </div>
