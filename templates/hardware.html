@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Hardware Compatibility DB &mdash; KansoOS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hw-hero {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-top: 5px solid #ffcb05;
+        border-radius: 4px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+    }
+    .hw-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+    }
+    .hw-stat-pill {
+        background: #fafaf7;
+        border: 1px solid #deded6;
+        border-radius: 4px;
+        padding: 6px 12px;
+        font-size: 0.86em;
+        color: #16191d;
+    }
+    .hw-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 12px;
+    }
+    .hw-toolbar input[type="text"] { flex: 1 1 220px; min-width: 180px; }
+    .hw-toolbar select { width: auto; padding: 6px 10px; font-size: 0.9em; }
+    .hw-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.76em;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .hw-works { background: #e6f4ea; color: #166530; border: 1px solid #74b887; }
+    .hw-partial { background: #fff8db; color: #8a5a00; border: 1px solid #e2b93b; }
+    .hw-broken { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+    .hw-verified { background: #eef4fc; color: #1c5ca8; border: 1px solid #bfd3ee; }
+    .hw-card {
+        background: #ffffff;
+        border: 1px solid #cfcfc8;
+        border-left: 4px solid #1c5ca8;
+        border-radius: 4px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+    }
+    .hw-card.works { border-left-color: #166530; }
+    .hw-card.partial { border-left-color: #d1a300; }
+    .hw-card.broken { border-left-color: #991b1b; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <section class="hw-hero">
+        <div class="row-between" style="flex-wrap:wrap; gap:12px; align-items:flex-start;">
+            <div>
+                <h1 style="margin:0 0 6px 0;">Booted Hardware Compatibility Database</h1>
+                <p style="color:#363c44; margin:0; max-width:860px;">
+                    Tested PCs, laptops, GPUs, Wi-Fi cards, USB audio, webcams, and printers on KansoOS.
+                    Most class-compliant Linux/USB hardware works out of the box&mdash;log special BIOS/TPM
+                    handling or non-working hardware here. <strong>Signed-in users only</strong> to prevent spam.
+                </p>
+            </div>
+            {% if not user %}
+                <a href="/login" class="btn btn-primary">Sign In to Submit / Verify</a>
+            {% endif %}
+        </div>
+
+        <div class="hw-stats">
+            <div class="hw-stat-pill"><strong>{{ counts.total }}</strong> Entries</div>
+            <div class="hw-stat-pill" style="border-color:#74b887; color:#166530;"><strong>{{ counts.works }}</strong> Works</div>
+            <div class="hw-stat-pill" style="border-color:#e2b93b; color:#8a5a00;"><strong>{{ counts.partial }}</strong> Partial</div>
+            <div class="hw-stat-pill" style="border-color:#fca5a5; color:#991b1b;"><strong>{{ counts.broken }}</strong> Broken</div>
+            <div class="hw-stat-pill" style="border-color:#bfd3ee; color:#1c5ca8;"><strong>{{ counts.verified }}</strong> Maintainer Verified</div>
+        </div>
+
+        <form method="get" action="/hardware" class="hw-toolbar">
+            <input type="text" name="q" value="{{ q }}" placeholder="Search brand, model, PCI/USB ID, or BIOS notes...">
+            <select name="category">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                    <option value="{{ c }}" {% if active_cat == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            <select name="brand">
+                <option value="">All Manufacturers</option>
+                {% for b in brands %}
+                    <option value="{{ b }}" {% if active_brand == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="works" {% if active_status == 'works' %}selected{% endif %}>Works</option>
+                <option value="partial" {% if active_status == 'partial' %}selected{% endif %}>Partial</option>
+                <option value="broken" {% if active_status == 'broken' %}selected{% endif %}>Broken</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if q or active_cat or active_brand or active_status %}
+                <a href="/hardware" class="btn">Reset</a>
+            {% endif %}
+        </form>
+    </section>
+
+    {% if user %}
+    <details class="beos-win" id="submit" style="margin-bottom:16px;">
+        <summary class="beos-tab" style="cursor:pointer;">+ Submit Hardware Test Result (Signed in as {{ user.username }}) &#9662;</summary>
+        <div class="beos-body">
+            <form method="post" action="/hardware">
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" required>
+                            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Manufacturer / Brand</label>
+                        <input type="text" name="brand" list="brand-list" required placeholder="e.g. Lenovo, Intel, Logitech, HP">
+                        <datalist id="brand-list">
+                            {% for b in brands %}<option value="{{ b }}">{% endfor %}
+                        </datalist>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Model / Device Name</label>
+                        <input type="text" name="model" required placeholder="e.g. ThinkPad T480, AX210, C920">
+                    </div>
+                    <div class="form-group">
+                        <label>PCI / USB ID (optional)</label>
+                        <input type="text" name="device_id" placeholder="e.g. 8086:2725 or 046d:082d">
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="form-group">
+                        <label>Result Status</label>
+                        <select name="status" required>
+                            <option value="works">Works</option>
+                            <option value="partial">Partial (needs workaround)</option>
+                            <option value="broken">Broken / Won't Boot</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>OS Build / Kernel (optional)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" name="os_version" value="2026.4-RC1" placeholder="OS build">
+                            <input type="text" name="kernel_version" placeholder="Kernel (e.g. 6.6.18)">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Special Handling, BIOS/TPM Notes &amp; Driver Details</label>
+                    <textarea name="notes" rows="3" spellcheck="true" placeholder="e.g. Had to disable TPM / Secure Boot in BIOS; Wi-Fi works after Scan; or attach KansoOS ticket # below..."></textarea>
+                </div>
+                <div class="row-between" style="flex-wrap:wrap; gap:10px;">
+                    <div class="form-group" style="margin-bottom:0; max-width:220px;">
+                        <label>Linked KansoOS Ticket # (optional)</label>
+                        <input type="text" name="linked_issue" placeholder="e.g. 12">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Hardware Report</button>
+                </div>
+            </form>
+        </div>
+    </details>
+    {% endif %}
+
+    {% if reports %}
+        {% for r in reports %}
+        <article class="hw-card {{ r.status }}">
+            <div class="row-between" style="flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <div>
+                    <span class="hw-badge hw-{{ r.status }}">{{ r.status }}</span>
+                    {% if r.official_verified %}
+                        <span class="hw-badge hw-verified">Verified</span>
+                    {% endif %}
+                    <strong style="font-size:1.05em; margin-left:6px;">{{ r.brand }} &mdash; {{ r.model }}</strong>
+                    {% if r.device_id %}
+                        <code style="font-size:0.84em; margin-left:6px;">{{ r.device_id }}</code>
+                    {% endif %}
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; font-size:0.84em; color:#5d646d;">
+                    <span>{{ r.category }}</span>
+                    <span>&middot;</span>
+                    <span>{{ r.os_version }}{% if r.kernel_version %} ({{ r.kernel_version }}){% endif %}</span>
+                    <span>&middot;</span>
+                    <span><strong>{{ r.verify_count }}</strong> confirmed</span>
+                    {% if user %}
+                    <form method="post" action="/hardware/{{ r.report_id }}/verify" style="display:inline; margin:0;">
+                        <button type="submit" class="btn" style="padding:2px 8px; font-size:0.85em;">+1 Verify</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% if r.notes %}
+            <p style="margin:6px 0 6px 0; color:#363c44; font-size:0.92em; line-height:1.45;">{{ r.notes }}</p>
+            {% endif %}
+            <div style="font-size:0.8em; color:#5d646d;">
+                Reported by <strong>{{ r.reporter_name or 'KansoOS' }}</strong>
+                {% if r.linked_issue %}
+                    &middot; Ticket: <a href="/repo/KansoOS/issues/{{ r.linked_issue }}">KansoOS#{{ r.linked_issue }}</a>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="beos-win">
+            <div class="beos-tab">No Matching Hardware</div>
+            <div class="beos-body">
+                <p style="margin:0; color:#363c44;">No hardware reports match your current filter. <a href="/hardware">Reset filters</a>.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

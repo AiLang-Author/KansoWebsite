@@ -4578,11 +4578,13 @@ async def tribute_patch_api(name: str, request: Request,
 # =========================================================================
 from .pages import router as _pages_router  # noqa: E402
 from .depot import router as _depot_router  # noqa: E402
+from .hardware import router as _hardware_router  # noqa: E402
 from .tracker import router as _tracker_router  # noqa: E402  (needs app symbols above)
 from .forum import router as _forum_router  # noqa: E402
 from .builds import router as _builds_router  # noqa: E402
 app.include_router(_pages_router)
 app.include_router(_depot_router)
+app.include_router(_hardware_router)
 app.include_router(_tracker_router)
 app.include_router(_forum_router)
 app.include_router(_builds_router)
