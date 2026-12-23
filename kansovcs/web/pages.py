@@ -193,6 +193,9 @@ def robots_txt():
         "Allow: /\n"
         "Disallow: /zeus\n"
         "Disallow: /api/\n"
+        "Disallow: /login\n"
+        "Disallow: /repo/*/issues/new\n"
+        "Disallow: /repo/*/edit/\n"
         "Sitemap: https://kansoos.com/sitemap.xml\n"
     )
 

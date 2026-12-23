@@ -44,47 +44,55 @@
     {% if engagement %}
     <h2>Site Engagement (Last 7 Days &mdash; Cookie-Free)</h2>
     <p style="color:#5d646d; font-size:0.9em; margin-bottom:14px;">
-        Server-side daily counters using a salted daily hash (no tracking cookies, no raw IPs stored).
+        Server-side daily counters using a constant-per-day salted hash (no tracking cookies, no raw IPs stored).
+        <code>/login</code> is excluded from content page views.
     </p>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:20px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:20px;">
         <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.views_today }}</div>
-            <div class="card-meta">Human Views Today</div>
+            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.views_today }} / {{ engagement.views_7d }}</div>
+            <div class="card-meta">Browser Visitors (Today / 7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.uniques_today }} today &middot; {{ engagement.uniques_7d }} 7d uniques</div>
         </div>
         <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#1c5ca8;">{{ engagement.uniques_today }}</div>
-            <div class="card-meta">Unique Visitors Today</div>
+            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.app_client_7d }}</div>
+            <div class="card-meta">Native App Clients (7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.installs_7d }} unique install IDs</div>
         </div>
         <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#16191d;">{{ engagement.views_7d }}</div>
-            <div class="card-meta">Human Views (7d)</div>
+            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.pkg_installs_7d }}</div>
+            <div class="card-meta">Package Installations (7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Native App Store transfers</div>
         </div>
         <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#16191d;">{{ engagement.uniques_7d }}</div>
-            <div class="card-meta">Daily Uniques (7d sum)</div>
-        </div>
-        <div class="card" style="text-align:center; padding:14px;">
-            <div style="font-size:1.6em; font-weight:700; color:#166530;">{{ engagement.kpac_dl_7d }}</div>
-            <div class="card-meta">.kpac Downloads (7d)</div>
+            <div style="font-size:1.6em; font-weight:700; color:#8a5a00;">{{ engagement.ext_downloads_7d }}</div>
+            <div class="card-meta">External Downloads (7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Direct browser .kpac transfers</div>
         </div>
         <div class="card" style="text-align:center; padding:14px;">
             <div style="font-size:1.6em; font-weight:700; color:#5d646d;">{{ engagement.bots_7d }}</div>
-            <div class="card-meta">Bot / Crawler Hits (7d)</div>
+            <div class="card-meta">Known Crawlers (7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">Declared bots &amp; Git/CLI</div>
+        </div>
+        <div class="card" style="text-align:center; padding:14px;">
+            <div style="font-size:1.6em; font-weight:700; color:#991b1b;">{{ engagement.scrapers_7d }}</div>
+            <div class="card-meta">Suspected Scrapers (7d)</div>
+            <div style="font-size:0.78em; color:#5d646d; margin-top:3px;">{{ engagement.bytes_mb_7d }} MB tracked</div>
         </div>
     </div>
 
-    <div class="two-col" style="margin-bottom:32px;">
+    <div class="two-col" style="margin-bottom:20px;">
         <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Top Pages (7d)</h3>
+            <h3 style="margin:0 0 10px 0;">Top Content Pages (7d)</h3>
             {% if engagement.top_pages %}
             <table>
-                <thead><tr><th>Path</th><th>Human</th><th>Bots</th></tr></thead>
+                <thead><tr><th>Path</th><th>Browser</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
                 <tbody>
                     {% for row in engagement.top_pages %}
                     <tr>
                         <td><code>{{ row.path }}</code></td>
                         <td><strong>{{ row.hits }}</strong></td>
                         <td style="color:#5d646d;">{{ row.bot_hits }}</td>
+                        <td style="color:#991b1b;">{{ row.scraper_hits or 0 }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -95,21 +103,66 @@
         </div>
 
         <div class="card" style="padding:14px;">
-            <h3 style="margin:0 0 10px 0;">Top .kpac Downloads (7d)</h3>
+            <h3 style="margin:0 0 10px 0;">Package Popularity (7d)</h3>
             {% if engagement.top_kpacs %}
             <table>
-                <thead><tr><th>Package</th><th>Downloads</th></tr></thead>
+                <thead><tr><th>Package</th><th>Native</th><th>External</th><th>MB</th></tr></thead>
                 <tbody>
                     {% for row in engagement.top_kpacs %}
                     <tr>
                         <td><code>{{ row.package }}</code></td>
-                        <td><strong>{{ row.downloads }}</strong></td>
+                        <td><strong style="color:#166530;">{{ row.native_installs or 0 }}</strong></td>
+                        <td>{{ row.external_downloads or 0 }}</td>
+                        <td style="color:#5d646d;">{{ ((row.bytes_sent or 0) / 1048576)|round(1) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% else %}
             <p style="color:#5d646d; font-size:0.9em; margin:0;">No .kpac downloads recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:32px;">
+        <div class="card" style="padding:14px;">
+            <h3 style="margin:0 0 10px 0;">Referring Domains (7d)</h3>
+            {% if engagement.top_referrers %}
+            <table>
+                <thead><tr><th>Domain</th><th>Browser Hits</th></tr></thead>
+                <tbody>
+                    {% for row in engagement.top_referrers %}
+                    <tr>
+                        <td><code>{{ row.domain }}</code></td>
+                        <td><strong>{{ row.hits }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#5d646d; font-size:0.9em; margin:0;">No external referrers recorded yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card" style="padding:14px;">
+            <h3 style="margin:0 0 10px 0;">Today&rsquo;s Hourly Distribution (UTC)</h3>
+            {% if engagement.hourly_today %}
+            <table>
+                <thead><tr><th>Hour</th><th>Browser</th><th>App</th><th>Crawlers</th><th>Scrapers</th></tr></thead>
+                <tbody>
+                    {% for row in engagement.hourly_today %}
+                    <tr>
+                        <td><code>{{ '%02d:00' % row.hour }}</code></td>
+                        <td><strong>{{ row.browser_hits }}</strong></td>
+                        <td style="color:#166530;">{{ row.app_hits }}</td>
+                        <td style="color:#5d646d;">{{ row.bot_hits }}</td>
+                        <td style="color:#991b1b;">{{ row.scraper_hits }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#5d646d; font-size:0.9em; margin:0;">Hourly buckets populate as today&rsquo;s traffic arrives.</p>
             {% endif %}
         </div>
     </div>

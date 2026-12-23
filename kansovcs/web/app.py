@@ -232,8 +232,15 @@ async def _security_middleware(request: Request, call_next):
             ip = request.headers.get("x-real-ip") or (
                 request.client.host if request.client else ""
             )
+            clen = response.headers.get("content-length") or "0"
             _analytics.record_hit(
-                request.url.path, ip, request.headers.get("user-agent", "")
+                request.url.path,
+                ip,
+                request.headers.get("user-agent", ""),
+                referer=request.headers.get("referer", ""),
+                install_id=request.headers.get("x-kanso-install-id", ""),
+                has_session=bool(request.cookies.get("session_id")),
+                bytes_sent=int(clen) if clen.isdigit() else 0,
             )
         except Exception:
             pass
