@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from ..core import db, depot as depot_core
 
@@ -108,8 +108,30 @@ def depot_api_package_detail(
     return JSONResponse(pkg)
 
 
+def _is_native_app_client(request: Request) -> bool:
+    if request.headers.get("x-kanso-install-id"):
+        return True
+    ua = (request.headers.get("user-agent") or "").strip().lower()
+    return ua == "app store" or ua.startswith(("kpac/", "kanso-depot", "kansoos"))
+
+
 @router.get("/depot/files/{os_version}/{arch}/{filename}")
-def depot_file_download(os_version: str, arch: str, filename: str):
+def depot_file_download(
+    os_version: str,
+    arch: str,
+    filename: str,
+    request: Request,
+    conn=Depends(get_db),
+):
+    if not _is_native_app_client(request):
+        user = _app().get_current_user(request, conn)
+        if not user:
+            if "text/html" in (request.headers.get("accept") or "").lower():
+                return RedirectResponse("/login", status_code=303)
+            raise HTTPException(
+                status_code=403,
+                detail="Sign in required for direct browser .kpac downloads (native App Store client does not require an account).",
+            )
     if any(part in ("..", "/", "\\") or not part for part in (os_version, arch, filename)):
         raise HTTPException(status_code=400, detail="Invalid path")
     base = os.path.abspath(os.path.join(_app().STATIC_DIR, "depot"))

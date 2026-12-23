@@ -343,7 +343,11 @@
             <div class="pkg-size">{{ (p.size_bytes / 1024)|round(1) }} KB</div>
             <div class="pkg-actions">
                 <button type="button" class="btn-detail" aria-expanded="false">Details &#9662;</button>
-                <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.84em;">Download .kpac &darr;</a>
+                {% if user %}
+                    <a href="{{ p.download_url }}" class="btn btn-gold" download style="font-size:0.84em;">Download .kpac &darr;</a>
+                {% else %}
+                    <a href="/login" class="btn" style="font-size:0.84em;" title="Sign in to download .kpac directly from your browser">Sign in to Download</a>
+                {% endif %}
             </div>
         </div>
         <div class="pkg-drawer">
