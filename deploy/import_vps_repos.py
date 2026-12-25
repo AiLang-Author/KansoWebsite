@@ -6,7 +6,7 @@ uid = u["user_id"]
 
 for name, src, br, desc in [
     ("KansoOS", "/tmp/imp-kanso", "main", "KansoOS - kernel, kits, drivers, and desktop userland"),
-    ("Kanso-Ports", "/tmp/imp-ports", "master", "Kanso-Ports - package recipes and port definitions"),
+    ("Kanso-App-Store", "/tmp/imp-ports", "master", "Kanso App Store - app sources, packaging tools and the SDK"),
 ]:
     if not db.query_one(conn, "SELECT 1 FROM repo_repositories WHERE name = %s", (name,)):
         res = import_git.import_git_repo(

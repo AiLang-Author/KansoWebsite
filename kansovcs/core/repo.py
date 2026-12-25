@@ -111,10 +111,20 @@ def normalize_repo_path(path: str) -> str:
     return norm
 
 
+# Old repository name -> current name, so links to a renamed repo keep working.
+RENAMED_REPOS = {
+    "Kanso-Ports": "Kanso-App-Store",
+}
+
+
 def get_repo(conn, name: str) -> dict | None:
-    """Get repository by name."""
-    return db.query_one(conn,
+    """Get repository by name. A renamed repository also answers to its old name."""
+    row = db.query_one(conn,
         "SELECT * FROM repo_repositories WHERE name = %s", (name,))
+    if row is None and name in RENAMED_REPOS:
+        row = db.query_one(conn,
+            "SELECT * FROM repo_repositories WHERE name = %s", (RENAMED_REPOS[name],))
+    return row
 
 
 def set_ref(conn, *, repo_id: int, ref_name: str,

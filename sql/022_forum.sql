@@ -14,7 +14,7 @@ INSERT INTO forum_categories (slug, name, description, sort_order) VALUES
     ('general',     'General Discussion',      'Strictly on-topic KansoOS news, ideas, and project discussion.', 10),
     ('support',     'Help & Crash Logs',       'Strictly on-topic boot issues, hardware reports, and crash logs.', 20),
     ('development', 'Development & Kernel',    'Strictly on-topic kernel, kits, drivers, and code discussions.', 30),
-    ('ports',       'Ports & Packages',        'Strictly on-topic app porting, recipes, and Kanso-Ports requests.', 35),
+    ('ports',       'Ports & Packages',        'Strictly on-topic app porting, recipes, and App Store requests.', 35),
     ('showcase',    'Demos & Screenshots',     'Strictly on-topic desktop screenshots, videos, and ported apps.', 40),
     ('meta',        'Site & KansoVCS',         'Strictly on-topic feedback on kansoos.com, the tracker, and build bots.', 50),
     ('off-topic',   'Off-Topic (Unmoderated)', 'Unmoderated free-for-all. Anything not about KansoOS goes here. No report button.', 60)

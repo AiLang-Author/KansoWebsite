@@ -49,32 +49,32 @@ _FLAGGED_PACKAGES: set[str] = set()
 
 _ORIGIN_OVERRIDES = {
     "7zip": "https://7-zip.org/",
-    "abook": "/repo/Kanso-Ports",
+    "abook": "/repo/Kanso-App-Store",
     "ardour": "https://ardour.org/",
     "atomo123": "https://github.com/atomozero/Atomo123",
     "btop": "https://github.com/aristocratos/btop",
     "cinema": "https://github.com/atomozero/Cinema",
     "deskbarpreferences": "/repo/KansoOS",
-    "dock8": "/repo/Kanso-Ports",
+    "dock8": "/repo/Kanso-App-Store",
     "drumku": "/repo/KansoOS",
     "fd": "https://github.com/sharkdp/fd",
     "fzf": "https://github.com/junegunn/fzf",
-    "genesiscommander": "/repo/Kanso-Ports",
-    "kanso-sdk": "/repo/KansoOS",
+    "genesiscommander": "/repo/Kanso-App-Store",
+    "kanso-sdk": "/repo/Kanso-App-Store",
     "kasen": "/repo/KansoOS",
     "lanterna": "https://github.com/atomozero/LANterna",
     "libreoffice": "https://www.libreoffice.org/",
     "localsend": "https://github.com/atomozero/LocalSend",
-    "mailhound": "/repo/Kanso-Ports",
-    "matchingcolumns": "/repo/Kanso-Ports",
+    "mailhound": "/repo/Kanso-App-Store",
+    "matchingcolumns": "/repo/Kanso-App-Store",
     "moe": "https://github.com/atomozero/Moe-AI",
     "mtr": "https://www.bitwizard.nl/mtr/",
     "namku": "/repo/KansoOS",
     "namp": "/repo/KansoOS",
     "ncdu": "https://dev.yorhel.nl/ncdu",
     "people2vcard": "/repo/KansoOS",
-    "physics2d": "/repo/Kanso-Ports",
-    "pow2": "/repo/Kanso-Ports",
+    "physics2d": "/repo/Kanso-App-Store",
+    "pow2": "/repo/Kanso-App-Store",
     "rktuner": "/repo/KansoOS",
     "simplebackupqueue": "/repo/KansoOS",
     "sotoportego": "https://github.com/atomozero/Sotoportego",
@@ -268,8 +268,8 @@ def _format_pkg(row: dict) -> dict:
     summary = _SUMMARY_OVERRIDES.get(low_name) or raw_summary or name
     scanned_origin = (row.get("origin_url") or "").strip()
     origin_override = _ORIGIN_OVERRIDES.get(low_name, "")
-    # haiku-apps/moe is Okada Jun's 1.1 recipe, not this Moe-AI package.
-    if low_name == "moe" and "haiku-apps/moe/" in scanned_origin and origin_override:
+    # The recipe beside moe is Okada Jun's 1.1, not this Moe-AI package.
+    if low_name == "moe" and origin_override:
         origin_url = origin_override
     else:
         origin_url = scanned_origin or origin_override

@@ -20,26 +20,14 @@ DEFAULT_PUBKEY_HEX = "d3915ca22cd7fd22d65ea80f34ba43bee48fe344f1691853c8c39b9f10
 DEFAULT_PUBKEY_FINGERPRINT = "c59825f50abbdf927df612060c3786b28fd8b043627d2269076065c84424f5c1"
 _KPAC_HEADER_SIZE = 176
 _KPAC_FLAG_SIG = 0x1
-_HOMEPAGE_RE = re.compile(r'^\s*HOMEPAGE\s*=\s*["\']([^"\']+)["\']', re.M)
 
+# Apps that live in Kanso OS. An app in the App Store repo gets its category
+# from its folder (_STORE_CATEGORIES).
 _CATEGORY_EXACT = {
     # Internet & Networking
-    "iceweasel": "Internet & Networking",
-    "mailhound": "Internet & Networking",
-    "haikuwebsearch": "Internet & Networking",
     "poorman": "Internet & Networking",
-    "webwatch": "Internet & Networking",
-    "weather": "Internet & Networking",
     "networkstatus": "Internet & Networking",
-    "lanterna": "Internet & Networking",
-    "localsend": "Internet & Networking",
-    "sotoportego": "Internet & Networking",
     # Multimedia & Audio (players, DAWs, amp sims, MIDI)
-    "cinema": "Multimedia & Audio",
-    "teslaviewer": "Multimedia & Audio",
-    "ardour": "Multimedia & Audio",
-    "kasen": "Multimedia & Audio",
-    "namku": "Multimedia & Audio",
     "mediaplayer": "Multimedia & Audio",
     "mediaconverter": "Multimedia & Audio",
     "midiplayer": "Multimedia & Audio",
@@ -50,92 +38,101 @@ _CATEGORY_EXACT = {
     "media": "Multimedia & Audio",
     "sounds": "Multimedia & Audio",
     # Productivity & Office
-    "atomo123": "Productivity & Office",
-    "libreoffice": "Productivity & Office",
     "stylededit": "Productivity & Office",
-    "abook": "Productivity & Office",
     "deskcalc": "Productivity & Office",
-    "desknotes": "Productivity & Office",
-    "bdhcalc": "Productivity & Office",
-    "bookmarkconverter": "Productivity & Office",
     "people": "Productivity & Office",
-    "people2vcard": "Productivity & Office",
-    "vcard2people": "Productivity & Office",
-    "pad": "Productivity & Office",
-    "memochip": "Productivity & Office",
-    "timetracker": "Productivity & Office",
-    "remember": "Productivity & Office",
     "clock": "Productivity & Office",
-    "wordclock": "Productivity & Office",
-    "romannumbers": "Productivity & Office",
     # Graphics & Design
     "icon-o-matic": "Graphics & Design",
     "showimage": "Graphics & Design",
-    "filecropper": "Graphics & Design",
-    "colors": "Graphics & Design",
     "gradients": "Graphics & Design",
     "overlayimage": "Graphics & Design",
     "fontdemo": "Graphics & Design",
     "screenshot": "Graphics & Design",
     "magnify": "Graphics & Design",
     "charactermap": "Graphics & Design",
-    "peggy": "Graphics & Design",
     # Development & Engineering
-    "kanso-sdk": "Development & Engineering",
     "beohms": "Development & Engineering",
     "resedit": "Development & Engineering",
     "debugmonitor": "Development & Engineering",
-    "brie": "Development & Engineering",
-    "physics2d": "Development & Engineering",
     "mandelbrot": "Development & Engineering",
     "playground": "Development & Engineering",
-    "zookeeper": "Development & Engineering",
     # Games
     "kanso2048": "Games",
-    "becheckers": "Games",
-    "connect4": "Games",
-    "conway": "Games",
-    "gloom3d": "Games",
     "pairs": "Games",
-    "pow2": "Games",
     "sudoku": "Games",
-    "fortuna": "Games",
-    "bsnow": "Games",
-    "matchingcolumns": "Games",
-    # System & Utilities
-    "moe": "System & Utilities",
 }
 
 
-_PORTS_DIR_MAP = {
-    "sys-libs": "System Libraries",
-    "dev-libs": "System Libraries",
-    "media-libs": "System Libraries",
-    "net-libs": "System Libraries",
-    "x11-libs": "System Libraries",
-    "net-": "Internet & Networking",
-    "www-": "Internet & Networking",
-    "mail-": "Internet & Networking",
-    "media-gfx": "Graphics & Design",
-    "media-": "Multimedia & Audio",
-    "app-office": "Productivity & Office",
-    "app-text": "Productivity & Office",
-    "app-editors": "Productivity & Office",
-    "dev-": "Development & Engineering",
-    "sci-": "Development & Engineering",
-    "games-": "Games",
-    "app-arch": "System & Utilities",
-    "app-admin": "System & Utilities",
-    "sys-": "System & Utilities",
+APP_STORE_REPO = "Kanso-App-Store"
+APP_STORE_BRANCH = "master"
+
+# Top folder in the App Store repo -> category shown in the store. Each app is
+# <folder>/<app>/. Folders not listed here (Unfinished, shared, docs, appstore)
+# hold no store apps.
+_STORE_CATEGORIES = {
+    "Command-Line-Tools": "Command-line Tools",
+    "Desktop-Input": "Desktop & Input",
+    "Development-Engineering": "Development & Engineering",
+    "Files-Backup": "Files & Backup",
+    "Games": "Games",
+    "Graphics-Design": "Graphics & Design",
+    "Internet-Networking": "Internet & Networking",
+    "Multimedia-Audio": "Multimedia & Audio",
+    "Productivity-Office": "Productivity & Office",
+    "System-Utilities": "System & Utilities",
 }
 
+_PROGRAM_RE = re.compile(r"^[ \t]*kanso_port_program\(\s*([^\s()]+)([^)]*)", re.M)
+_OUTPUT_NAME_RE = re.compile(r'\bOUTPUT_NAME\s+(?:"([^"]+)"|([^\s")]+))')
 
-def _category_from_ports_path(path: str) -> str:
-    top = path.split("/", 1)[0].lower()
-    for prefix, cat in _PORTS_DIR_MAP.items():
-        if top.startswith(prefix):
-            return cat
-    return ""
+
+def _program_names(cmake_text: str) -> list[str]:
+    """Names a CMakeLists.txt builds. A package is named after one of them."""
+    names = []
+    for m in _PROGRAM_RE.finditer(cmake_text):
+        names.append(m.group(1).strip('"').lower())
+        out = _OUTPUT_NAME_RE.search(m.group(2))
+        if out:
+            names.append((out.group(1) or out.group(2)).lower())
+    return names
+
+
+def _index_app_store(tree: dict[str, str], read_text) -> tuple[dict[str, str], dict[str, str]]:
+    """Build ({pkg: origin_url}, {pkg: category}) from the App Store repo's files.
+
+    tree maps path -> blob hash; read_text(blob_hash) returns the file's text.
+    """
+    apps: dict[tuple[str, str], list[str]] = {}
+    for path in sorted(tree):
+        parts = path.split("/")
+        if len(parts) >= 3 and parts[0] in _STORE_CATEGORIES:
+            apps.setdefault((parts[0], parts[1]), []).append(path)
+
+    folder_names: dict[str, tuple[str, str]] = {}
+    other_names: dict[str, tuple[str, str]] = {}
+    for (top, app), paths in apps.items():
+        base = f"{top}/{app}/"
+        recipes = [p for p in paths if p.endswith(".recipe")]
+        page = next(
+            (p for p in [r for r in recipes if r.count("/") == 2]
+             + [base + "README.md"] if p in tree),
+            "",
+        )
+        url = f"/repo/{APP_STORE_REPO}"
+        if page:
+            url += f"/blob/{APP_STORE_BRANCH}/{page}"
+        found = (url, _STORE_CATEGORIES[top])
+        folder_names.setdefault(app.lower(), found)
+        for p in recipes:
+            other_names.setdefault(os.path.basename(p)[:-7].rsplit("-", 1)[0].lower(), found)
+        for p in paths:
+            if p.endswith("/CMakeLists.txt"):
+                for prog in _program_names(read_text(tree[p])):
+                    other_names.setdefault(prog, found)
+
+    merged = {**other_names, **folder_names}
+    return {k: v[0] for k, v in merged.items()}, {k: v[1] for k, v in merged.items()}
 
 
 def _classify_package(name: str, summary: str, kind: str, repo_category: str = "") -> str:
@@ -144,10 +141,10 @@ def _classify_package(name: str, summary: str, kind: str, repo_category: str = "
     if kind == "lib":
         return "System Libraries"
     low_name = name.lower()
-    if low_name in _CATEGORY_EXACT:
-        return _CATEGORY_EXACT[low_name]
     if repo_category:
         return repo_category
+    if low_name in _CATEGORY_EXACT:
+        return _CATEGORY_EXACT[low_name]
     if low_name.endswith(("-libs", "-lib", "-devel")) or (
         low_name.startswith("lib") and not low_name.startswith("libre")
     ):
@@ -169,7 +166,7 @@ def _classify_package(name: str, summary: str, kind: str, repo_category: str = "
 
 
 def _build_origin_index(conn, objects_dir: str) -> tuple[dict[str, str], dict[str, str]]:
-    """Build ({pkg: origin_url}, {pkg: category}) from Kanso-Ports recipes and KansoOS."""
+    """Build ({pkg: origin_url}, {pkg: category}) from KansoOS and the App Store repo."""
     origins: dict[str, str] = {}
     categories: dict[str, str] = {}
 
@@ -184,30 +181,25 @@ def _build_origin_index(conn, objects_dir: str) -> tuple[dict[str, str], dict[st
                 if parts[2] == "preferences":
                     categories.setdefault(app_key, "System & Utilities")
 
-    ports_repo = repo_mod.get_repo(conn, "Kanso-Ports")
-    if ports_repo and os.path.isdir(objects_dir):
-        ptree = repo_mod.get_branch_tree(conn, ports_repo["repo_id"], "master")
-        for path, blob_hash in ptree.items():
-            if not path.endswith(".recipe"):
-                continue
-            fname = os.path.basename(path)
-            pkg_key = fname.rsplit("-", 1)[0].lower() if "-" in fname else fname[:-7].lower()
-            folder_key = os.path.basename(os.path.dirname(path)).lower()
-            url = f"/repo/Kanso-Ports/blob/master/{path}"
-            try:
-                raw = obj_store.read_blob(objects_dir, blob_hash)
-                if raw:
-                    m = _HOMEPAGE_RE.search(raw.decode("utf-8", errors="ignore"))
-                    if m and m.group(1).startswith(("http://", "https://")):
-                        url = m.group(1).strip()
-            except Exception:
-                pass
-            origins.setdefault(pkg_key, url)
-            origins.setdefault(folder_key, url)
-            cat = _category_from_ports_path(path)
-            if cat:
-                categories.setdefault(pkg_key, cat)
-                categories.setdefault(folder_key, cat)
+    store_repo = repo_mod.get_repo(conn, APP_STORE_REPO)
+    store_tree = (
+        repo_mod.get_branch_tree(conn, store_repo["repo_id"], APP_STORE_BRANCH) if store_repo else {}
+    )
+
+    def read_text(blob_hash: str) -> str:
+        raw = obj_store.retrieve_blob(blob_hash, objects_dir)
+        return (raw or b"").decode("utf-8", errors="ignore")
+
+    store_origins, store_categories = _index_app_store(store_tree, read_text)
+    if not store_categories:
+        # Without it every store app would get a guessed category.
+        raise SystemExit(
+            f"[depot] {APP_STORE_REPO} ({APP_STORE_BRANCH}) has no app folders here. "
+            "Run deploy/sync_github_repos.py first. Nothing was changed."
+        )
+    for key, url in store_origins.items():
+        origins.setdefault(key, url)
+    categories.update(store_categories)
 
     return origins, categories
 

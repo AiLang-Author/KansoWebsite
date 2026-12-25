@@ -1,4 +1,4 @@
-"""Sync public KansoOS and Kanso-Ports repositories from GitHub (shallow tip sync).
+"""Sync public KansoOS and Kanso-App-Store repositories from GitHub (shallow tip sync).
 
 Uses `git ls-remote` first so up-to-date repos finish in <1s with zero clone overhead.
 When a branch tip advances, clones `--depth=1 --single-branch` into a temporary
@@ -25,8 +25,8 @@ SYNC_TARGETS = [
         "branch": "main",
     },
     {
-        "repo": "Kanso-Ports",
-        "url": "https://github.com/AiLang-Author/Kanso-Ports.git",
+        "repo": "Kanso-App-Store",
+        "url": "https://github.com/AiLang-Author/Kanso-App-Store.git",
         "branch": "master",
     },
 ]

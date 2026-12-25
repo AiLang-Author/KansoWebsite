@@ -1,6 +1,6 @@
 """Automated weekly devlog ("Week in Review") generator for KansoOS.
 
-Collects real commit activity from the past 7 days across KansoOS, Kanso-Ports,
+Collects real commit activity from the past 7 days across KansoOS, Kanso-App-Store,
 and KansoVCS, groups changes by subsystem, and renders an irreverent,
 self-deprecating, informative weekly summary into data/devlog_posts.json.
 """
@@ -28,7 +28,7 @@ DEFAULT_DATA_PATH = os.environ.get(
 
 GITHUB_SOURCES = [
     ("KansoOS", "https://github.com/AiLang-Author/Kanso-Operating-System.git", "main"),
-    ("Kanso-Ports", "https://github.com/AiLang-Author/Kanso-Ports.git", "master"),
+    ("Kanso-App-Store", "https://github.com/AiLang-Author/Kanso-App-Store.git", "master"),
 ]
 
 _INTROS = [
