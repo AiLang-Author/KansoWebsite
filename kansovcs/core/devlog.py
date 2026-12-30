@@ -160,6 +160,66 @@ def _fetch_local_git_commits(repo_dir: str, days: int = 7) -> list[dict]:
 
 ESSAYS = [
     {
+        "slug": "kanso-roadmap-cutting-bloat-path-to-release",
+        "title": "Cutting 50k LOC of Media Bloat, Cleaning the API, and the Road to Kanso V1",
+        "date": "Dec 30, 2026",
+        "tag": "Roadmap & Architecture",
+        "subtitle": "Wiring straight to PipeWire, auditing every wrapper and benchmark, stress-testing 221 App Store ports, and what ships between R4 and V1.",
+        "sections": [
+            {
+                "heading": "Why We Are Doing a Deep Housekeeping Pass",
+                "paragraphs": [
+                    "The goal for KansoOS is straightforward: a desktop that looks, feels, and responds like BeOS, backed by a cleaner, leaner, easier-to-program API—without dragging thirty years of redundant wrappers and circular server plumbing into the future.",
+                    "Getting there means treating code deletion and API clarity as first-class features. Over the past stretch we have been auditing the tree in earnest: removing dead code, collapsing duplicated responsibilities, stripping out bloated compatibility wrappers, and publishing our benchmarks and release-prep notes directly in the KansoOS docs.",
+                ],
+                "bullets": [],
+            },
+            {
+                "heading": "Out With the Cortex, Straight Into PipeWire",
+                "paragraphs": [
+                    "One of the biggest wins in this cleanup was ripping out the legacy Cortex / MediaKit server machinery and wiring audio and media straight to PipeWire.",
+                    "That single architectural cut removed 150+ files and over 50,000 lines of code that were hard to reason about, suffered from circular design dependencies, and caused media stutters and latency. Replacing that labyrinth with a direct PipeWire path makes the media stack dramatically smaller, lower-latency, and actually maintainable.",
+                ],
+                "bullets": [
+                    "150+ files and 50,000+ LOC removed by retiring the Cortex / MediaKit server tangle.",
+                    "Direct PipeWire integration eliminates circular server hops, stutters, and latency spikes.",
+                    "Cleaner media surface for both native Kanso apps and ported audio/DAW software.",
+                ],
+            },
+            {
+                "heading": "API Streamlining, Benchmarks & Desktop Speed",
+                "paragraphs": [
+                    "Alongside the media overhaul, we have been streamlining the core API where it makes sense—removing one-off wrappers, keeping a single clear owner for each subsystem, and running real benchmarks against the live desktop (documented in docs/plan/DESKTOP_SPEED_STUDY.md).",
+                    "Measuring before guessing paid off immediately. For example, profiling slow folder opens showed that a Postgres row-level security policy on file_attributes was scanning visible file rows on every listxattr call; rewriting that policy from IN (SELECT ...) to EXISTS (...) dropped the query from 819 ms to 0.19 ms. Profiling FileTree client round-trips and thumbnail sniffing is driving the next round of instant-draw Tracker improvements.",
+                ],
+                "bullets": [
+                    "Dead-code & wrapper removal: trimming legacy compat shims and duplicated responsibilities.",
+                    "Measured speedups: file_attributes RLS query cut from 819 ms to 0.19 ms; FileTree session round-trips under active optimization.",
+                    "Code-quality sweeps: consistent 64-bit sizing, cleaner headers, and verifiable build gates.",
+                ],
+            },
+            {
+                "heading": "Porting Applications as a Stability Crucible",
+                "paragraphs": [
+                    "The fastest way to find rough edges in an OS is to build and run real software on it. We replaced the old Kanso-Ports fork with a curated Kanso-App-Store repository—now tracking 221 packages across native BeAPI apps, CLI tools, Qt 6 / KDE apps, audio/DAW plugins, LibreOffice, FreeCAD, and Iceweasel.",
+                    "Rebuilding the entire catalog on a single GCC 13.2 toolchain (R4) and smoke-testing every launcher in a live guest flushes out ABI mismatches, missing runtime paths, and Desktop/Tracker quirks far better than synthetic unit tests alone.",
+                ],
+                "bullets": [],
+            },
+            {
+                "heading": "Roadmap & Path to Release",
+                "paragraphs": [
+                    "Here is how the work lines up from the current R4 cycle to a clean V1 release:",
+                ],
+                "bullets": [
+                    "1. R4 Base & Single-Toolchain Store (Now): Finish the GCC 13.2 rebuild of all 221 curated Kanso-App-Store packages, pass kpac-self-contained checks, and land the Desktop/FileTree speed fixes.",
+                    "2. API Hardening & App Stability (Next): Complete live guest smoke tests across all Store lanes, resolve remaining shared-runtime edge cases (such as Qt 6 / LibreOffice and toolchain alignment), and lock down the streamlined, wrapper-free API.",
+                    "3. Path to Kanso V1 (Release): Finalize the system updater, disk installer, and security/encryption stack, publish signed packages to the release channel, and ship a fast, maintainable BeOS-spirit desktop ready for daily use.",
+                ],
+            },
+        ],
+    },
+    {
         "slug": "why-kansoos-core-is-written-in-ailang",
         "title": "Why KansoOS's Core Is Written in AILang",
         "date": "Dec 18, 2026",
