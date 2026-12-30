@@ -111,6 +111,21 @@ def _sync_target(conn, *, repo_id: int, name: str, url: str, branch: str, user_i
             raise RuntimeError(f"No commits found after shallow clone of {url} ({branch})")
         c = commits[-1]
 
+        already = db.query_one(
+            conn,
+            "SELECT repo_id FROM repo_commits WHERE commit_hash = %s",
+            (c["sha"],),
+        )
+        if already:
+            repo_mod.set_ref(
+                conn,
+                repo_id=repo_id,
+                ref_name=ref_name,
+                commit_hash=c["sha"],
+                user_id=user_id,
+            )
+            return f"fast-forwarded ref to {c['sha'][:8]}"
+
         paths = import_git._list_tree(tmpdir, c["sha"])
         batch = import_git._CatFileBatch(tmpdir)
         try:
@@ -192,6 +207,7 @@ def main() -> int:
                 elapsed = time.monotonic() - t0
                 print(f"[sync] {name} ({branch}): {status} in {elapsed:.1f}s")
             except Exception as exc:
+                conn.rollback()
                 errors += 1
                 print(f"[sync] ERROR syncing {name} ({branch}): {exc}", file=sys.stderr)
     finally:
