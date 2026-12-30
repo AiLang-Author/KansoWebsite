@@ -25,6 +25,16 @@ DEFAULT_DATA_PATH = os.environ.get(
     "KANSOVCS_DEVLOG_PATH",
     _OBJECTS_DATA_PATH if os.path.isdir(os.path.dirname(_OBJECTS_DATA_PATH)) else _REPO_DATA_PATH,
 )
+_REPO_ESSAYS_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data", "devlog_essays.json")
+)
+_OBJECTS_ESSAYS_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "objects", "devlog_essays.json")
+)
+DEFAULT_ESSAYS_PATH = os.environ.get(
+    "KANSOVCS_DEVLOG_ESSAYS_PATH",
+    _OBJECTS_ESSAYS_PATH if os.path.isdir(os.path.dirname(_OBJECTS_ESSAYS_PATH)) else _REPO_ESSAYS_PATH,
+)
 
 GITHUB_SOURCES = [
     ("KansoOS", "https://github.com/AiLang-Author/Kanso-Operating-System.git", "main"),
@@ -409,9 +419,120 @@ def _fix_mojibake(text: str) -> str:
         return text.replace("\u00e2\u0086\u0092", "→").replace("â†'", "→").replace("â†’", "→")
 
 
+def load_custom_essays(path: str = DEFAULT_ESSAYS_PATH) -> list[dict]:
+    if not os.path.isfile(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _parse_essay_body(body: str) -> list[dict]:
+    sections: list[dict] = []
+    cur_heading = ""
+    cur_paras: list[str] = []
+    cur_bullets: list[str] = []
+    para_lines: list[str] = []
+
+    def _flush_para() -> None:
+        if para_lines:
+            cur_paras.append(" ".join(para_lines).strip())
+            para_lines.clear()
+
+    def _flush_section() -> None:
+        _flush_para()
+        if cur_heading or cur_paras or cur_bullets:
+            sections.append({
+                "heading": cur_heading,
+                "paragraphs": list(cur_paras),
+                "bullets": list(cur_bullets),
+            })
+            cur_paras.clear()
+            cur_bullets.clear()
+
+    for raw_line in (body or "").splitlines():
+        line = raw_line.strip()
+        if line.startswith("## "):
+            _flush_section()
+            cur_heading = line[3:].strip()
+        elif line.startswith("# "):
+            _flush_section()
+            cur_heading = line[2:].strip()
+        elif line.startswith("- ") or line.startswith("* "):
+            _flush_para()
+            item = line[2:].strip()
+            if item:
+                cur_bullets.append(item)
+        elif not line:
+            _flush_para()
+        else:
+            para_lines.append(line)
+
+    _flush_section()
+    return sections
+
+
+def save_custom_essay(
+    *,
+    title: str,
+    tag: str,
+    subtitle: str,
+    body: str,
+    date: str | None = None,
+    path: str = DEFAULT_ESSAYS_PATH,
+) -> dict:
+    title = title.strip()
+    tag = (tag or "Devlog").strip()
+    subtitle = subtitle.strip()
+    if not title:
+        raise ValueError("Title is required")
+    sections = _parse_essay_body(body)
+    if not sections:
+        raise ValueError("Body is required")
+
+    base_slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "devlog-post"
+    existing = load_custom_essays(path)
+    used_slugs = {e.get("slug") for e in existing} | {e.get("slug") for e in ESSAYS}
+    slug = base_slug
+    n = 2
+    while slug in used_slugs:
+        slug = f"{base_slug}-{n}"
+        n += 1
+
+    now = dt.datetime.now(dt.timezone.utc)
+    essay = {
+        "slug": slug,
+        "title": title,
+        "date": (date or now.strftime("%b %d, %Y")).strip(),
+        "tag": tag,
+        "subtitle": subtitle,
+        "sections": sections,
+        "custom": True,
+    }
+    updated = [essay] + existing
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(updated, f, indent=2)
+    return essay
+
+
+def delete_custom_essay(slug: str, path: str = DEFAULT_ESSAYS_PATH) -> bool:
+    existing = load_custom_essays(path)
+    kept = [e for e in existing if e.get("slug") != slug]
+    if len(kept) == len(existing):
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(kept, f, indent=2)
+    return True
+
+
 def load_essays() -> list[dict]:
     prepared = []
-    for raw in ESSAYS:
+    for raw in [*load_custom_essays(), *ESSAYS]:
         item = dict(raw)
         sections = [dict(s) for s in raw.get("sections", [])]
         summary = raw.get("summary", "").strip()

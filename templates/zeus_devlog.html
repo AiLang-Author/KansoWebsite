@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Write Devlog &mdash; Zeus Console{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:860px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:12px; flex-wrap:wrap;">
+        <div>
+            <h1 style="margin:0 0 4px 0;">Write Devlog Post</h1>
+            <p style="margin:0; color:#5d646d; font-size:0.95em;">
+                Publish an engineering essay or roadmap update straight to <a href="/devlog">/devlog</a>.
+            </p>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <a href="/devlog" class="btn">View /devlog</a>
+            <a href="/zeus" class="btn">Back to Zeus</a>
+        </div>
+    </div>
+
+    {% if error %}
+    <div style="background:#fdecea; border:1px solid #d93025; color:#a50e0e; padding:10px 14px; border-radius:4px; margin-bottom:16px;">
+        {{ error }}
+    </div>
+    {% endif %}
+    {% if saved == 'deleted' %}
+    <div style="background:#e6f4ea; border:1px solid #1e8e3e; color:#137333; padding:10px 14px; border-radius:4px; margin-bottom:16px;">
+        Devlog post deleted.
+    </div>
+    {% endif %}
+
+    <section class="card" style="padding:20px; margin-bottom:24px; background:#fff; border:1px solid #d0d4da; border-radius:6px;">
+        <form method="post" action="/zeus/devlog">
+            <div style="margin-bottom:14px;">
+                <label for="title" style="display:block; font-weight:700; margin-bottom:4px;">Title</label>
+                <input id="title" name="title" type="text" required value="{{ form_title or '' }}"
+                       placeholder="e.g. Cutting 50k LOC of Media Bloat and Wiring to PipeWire"
+                       style="width:100%; padding:8px 10px; border:1px solid #bfc5cd; border-radius:4px; font-size:1em;">
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+                <div>
+                    <label for="tag" style="display:block; font-weight:700; margin-bottom:4px;">Tag</label>
+                    <input id="tag" name="tag" type="text" value="{{ form_tag or 'Roadmap & Architecture' }}"
+                           placeholder="Roadmap & Architecture"
+                           style="width:100%; padding:8px 10px; border:1px solid #bfc5cd; border-radius:4px;">
+                </div>
+                <div>
+                    <label for="date" style="display:block; font-weight:700; margin-bottom:4px;">Date (optional)</label>
+                    <input id="date" name="date" type="text" value="{{ form_date or '' }}"
+                           placeholder="Defaults to today (UTC)"
+                           style="width:100%; padding:8px 10px; border:1px solid #bfc5cd; border-radius:4px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+                <label for="subtitle" style="display:block; font-weight:700; margin-bottom:4px;">Subtitle / Summary</label>
+                <input id="subtitle" name="subtitle" type="text" value="{{ form_subtitle or '' }}"
+                       placeholder="One-line summary shown under the title"
+                       style="width:100%; padding:8px 10px; border:1px solid #bfc5cd; border-radius:4px;">
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label for="body" style="display:block; font-weight:700; margin-bottom:4px;">Body</label>
+                <textarea id="body" name="body" rows="14" required
+                          placeholder="## Section Heading&#10;&#10;Paragraph text...&#10;&#10;- Bullet point 1&#10;- Bullet point 2"
+                          style="width:100%; padding:10px; border:1px solid #bfc5cd; border-radius:4px; font-family:monospace; font-size:0.95em;">{{ form_body or '' }}</textarea>
+                <div style="color:#5d646d; font-size:0.86em; margin-top:4px;">
+                    Formatting: use <code>## Heading</code> for section headings, blank lines between paragraphs, and <code>- item</code> for bullet lists.
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Publish to /devlog</button>
+        </form>
+    </section>
+
+    <section class="card" style="padding:20px; background:#fff; border:1px solid #d0d4da; border-radius:6px;">
+        <h2 style="margin:0 0 12px 0; font-size:1.1em;">Submitted Devlog Posts ({{ custom_essays|length }})</h2>
+        {% if custom_essays %}
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            {% for e in custom_essays %}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px; border:1px solid #e2e5ea; border-radius:4px; background:#fafaf7;">
+                <div>
+                    <a href="/devlog#{{ e.slug }}" style="font-weight:700;">{{ e.title }}</a>
+                    <div style="font-size:0.85em; color:#5d646d;">{{ e.tag }} &middot; {{ e.date }}</div>
+                </div>
+                <form method="post" action="/zeus/devlog/delete" onsubmit="return confirm('Delete this devlog post?');">
+                    <input type="hidden" name="slug" value="{{ e.slug }}">
+                    <button type="submit" class="btn" style="color:#a50e0e;">Delete</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="margin:0; color:#5d646d;">No custom devlog posts published from the web editor yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

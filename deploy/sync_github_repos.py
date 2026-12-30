@@ -29,6 +29,11 @@ SYNC_TARGETS = [
         "url": "https://github.com/AiLang-Author/Kanso-App-Store.git",
         "branch": "master",
     },
+    {
+        "repo": "KansoVCS",
+        "url": "https://github.com/AiLang-Author/KansoWebsite.git",
+        "branch": "master",
+    },
 ]
 
 

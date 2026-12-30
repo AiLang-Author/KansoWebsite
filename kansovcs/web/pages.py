@@ -227,6 +227,77 @@ def blog_page(request: Request, conn=Depends(get_db)):
     return app_mod.templates.TemplateResponse(request, "blog.html", {"user": user, "posts": posts, "essays": essays})
 
 
+@router.get("/zeus/devlog", response_class=HTMLResponse)
+def zeus_devlog_page(request: Request, error: str = "", saved: str = "", conn=Depends(get_db)):
+    app_mod = _app()
+    user = app_mod.get_current_user(request, conn)
+    if not user or user["role"] not in ("zeus", "olympian"):
+        raise HTTPException(status_code=403)
+    from ..core import devlog as devlog_core
+    custom_essays = devlog_core.load_custom_essays()
+    return app_mod.templates.TemplateResponse(
+        request,
+        "zeus_devlog.html",
+        {"user": user, "custom_essays": custom_essays, "error": error, "saved": saved},
+    )
+
+
+@router.post("/zeus/devlog", response_class=HTMLResponse)
+async def zeus_devlog_submit(request: Request, conn=Depends(get_db)):
+    app_mod = _app()
+    user = app_mod.get_current_user(request, conn)
+    if not user or user["role"] not in ("zeus", "olympian"):
+        raise HTTPException(status_code=403)
+    form = await request.form()
+    title = str(form.get("title", "")).strip()
+    tag = str(form.get("tag", "Devlog")).strip()
+    subtitle = str(form.get("subtitle", "")).strip()
+    date = str(form.get("date", "")).strip()
+    body = str(form.get("body", "")).strip()
+    from ..core import devlog as devlog_core
+    try:
+        essay = devlog_core.save_custom_essay(
+            title=title,
+            tag=tag,
+            subtitle=subtitle,
+            date=date or None,
+            body=body,
+        )
+    except ValueError as exc:
+        custom_essays = devlog_core.load_custom_essays()
+        return app_mod.templates.TemplateResponse(
+            request,
+            "zeus_devlog.html",
+            {
+                "user": user,
+                "custom_essays": custom_essays,
+                "error": str(exc),
+                "saved": "",
+                "form_title": title,
+                "form_tag": tag,
+                "form_subtitle": subtitle,
+                "form_date": date,
+                "form_body": body,
+            },
+            status_code=400,
+        )
+    return RedirectResponse(url=f"/devlog#{essay['slug']}", status_code=303)
+
+
+@router.post("/zeus/devlog/delete", response_class=HTMLResponse)
+async def zeus_devlog_delete(request: Request, conn=Depends(get_db)):
+    app_mod = _app()
+    user = app_mod.get_current_user(request, conn)
+    if not user or user["role"] not in ("zeus", "olympian"):
+        raise HTTPException(status_code=403)
+    form = await request.form()
+    slug = str(form.get("slug", "")).strip()
+    from ..core import devlog as devlog_core
+    if slug:
+        devlog_core.delete_custom_essay(slug)
+    return RedirectResponse(url="/zeus/devlog?saved=deleted", status_code=303)
+
+
 @router.get("/downloads", response_class=HTMLResponse)
 def downloads_page(request: Request, conn=Depends(get_db)):
     app_mod = _app()
