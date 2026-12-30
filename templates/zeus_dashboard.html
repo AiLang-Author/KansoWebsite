@@ -31,10 +31,18 @@
 <div class="container-wide">
 
     <section class="zeus-panel gold-top">
-        <h1 style="margin:0 0 4px 0;">Imperial Command</h1>
-        <p style="color:#5d646d; margin:0;">
-            Welcome, {{ user.username }}. Open bug tickets, staging transmissions, activity, and engagement below.
-        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div>
+                <h1 style="margin:0 0 4px 0;">Imperial Command</h1>
+                <p style="color:#5d646d; margin:0;">
+                    Welcome, {{ user.username }}. Open bug tickets, staging transmissions, activity, and engagement below.
+                </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="/zeus/devlog" class="btn btn-gold">Manage Devlog</a>
+                <a href="/devlog" class="btn">View /devlog</a>
+            </div>
+        </div>
     </section>
 
     <!-- Stats row -->

@@ -475,6 +475,35 @@ def _parse_essay_body(body: str) -> list[dict]:
     return sections
 
 
+def essay_to_markdown(essay: dict) -> str:
+    parts: list[str] = []
+    for sec in essay.get("sections", []):
+        heading = (sec.get("heading") or "").strip()
+        if heading:
+            parts.append(f"## {heading}")
+        for p in sec.get("paragraphs", []):
+            p = (p or "").strip()
+            if p:
+                parts.append(p)
+        bullets = [b.strip() for b in sec.get("bullets", []) if (b or "").strip()]
+        if bullets:
+            parts.append("\n".join(f"- {b}" for b in bullets))
+    return "\n\n".join(parts)
+
+
+def get_essay(slug: str, path: str = DEFAULT_ESSAYS_PATH) -> dict | None:
+    for e in load_custom_essays(path):
+        if e.get("slug") == slug and not e.get("deleted"):
+            return e
+    deleted = {e.get("slug") for e in load_custom_essays(path) if e.get("deleted")}
+    if slug in deleted:
+        return None
+    for e in ESSAYS:
+        if e.get("slug") == slug:
+            return e
+    return None
+
+
 def save_custom_essay(
     *,
     title: str,
@@ -482,6 +511,7 @@ def save_custom_essay(
     subtitle: str,
     body: str,
     date: str | None = None,
+    edit_slug: str | None = None,
     path: str = DEFAULT_ESSAYS_PATH,
 ) -> dict:
     title = title.strip()
@@ -493,14 +523,20 @@ def save_custom_essay(
     if not sections:
         raise ValueError("Body is required")
 
-    base_slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "devlog-post"
     existing = load_custom_essays(path)
-    used_slugs = {e.get("slug") for e in existing} | {e.get("slug") for e in ESSAYS}
-    slug = base_slug
-    n = 2
-    while slug in used_slugs:
-        slug = f"{base_slug}-{n}"
-        n += 1
+    edit_slug = (edit_slug or "").strip()
+    if edit_slug:
+        slug = edit_slug
+        remaining = [e for e in existing if e.get("slug") != edit_slug]
+    else:
+        base_slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "devlog-post"
+        used_slugs = {e.get("slug") for e in existing} | {e.get("slug") for e in ESSAYS}
+        slug = base_slug
+        n = 2
+        while slug in used_slugs:
+            slug = f"{base_slug}-{n}"
+            n += 1
+        remaining = existing
 
     now = dt.datetime.now(dt.timezone.utc)
     essay = {
@@ -512,7 +548,7 @@ def save_custom_essay(
         "sections": sections,
         "custom": True,
     }
-    updated = [essay] + existing
+    updated = [essay] + remaining
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(updated, f, indent=2)
@@ -521,8 +557,13 @@ def save_custom_essay(
 
 def delete_custom_essay(slug: str, path: str = DEFAULT_ESSAYS_PATH) -> bool:
     existing = load_custom_essays(path)
+    builtin_slugs = {e.get("slug") for e in ESSAYS}
     kept = [e for e in existing if e.get("slug") != slug]
-    if len(kept) == len(existing):
+    changed = len(kept) != len(existing)
+    if slug in builtin_slugs:
+        kept.append({"slug": slug, "deleted": True})
+        changed = True
+    if not changed:
         return False
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
@@ -531,8 +572,13 @@ def delete_custom_essay(slug: str, path: str = DEFAULT_ESSAYS_PATH) -> bool:
 
 
 def load_essays() -> list[dict]:
+    custom = load_custom_essays()
+    deleted_slugs = {e.get("slug") for e in custom if e.get("deleted")}
+    custom_active = [e for e in custom if not e.get("deleted")]
+    override_slugs = {e.get("slug") for e in custom_active} | deleted_slugs
+    merged = [*custom_active, *[e for e in ESSAYS if e.get("slug") not in override_slugs]]
     prepared = []
-    for raw in [*load_custom_essays(), *ESSAYS]:
+    for raw in merged:
         item = dict(raw)
         sections = [dict(s) for s in raw.get("sections", [])]
         summary = raw.get("summary", "").strip()

@@ -228,18 +228,30 @@ def blog_page(request: Request, conn=Depends(get_db)):
 
 
 @router.get("/zeus/devlog", response_class=HTMLResponse)
-def zeus_devlog_page(request: Request, error: str = "", saved: str = "", conn=Depends(get_db)):
+def zeus_devlog_page(request: Request, edit: str = "", error: str = "", saved: str = "", conn=Depends(get_db)):
     app_mod = _app()
     user = app_mod.get_current_user(request, conn)
     if not user or user["role"] not in ("zeus", "olympian"):
         raise HTTPException(status_code=403)
     from ..core import devlog as devlog_core
-    custom_essays = devlog_core.load_custom_essays()
-    return app_mod.templates.TemplateResponse(
-        request,
-        "zeus_devlog.html",
-        {"user": user, "custom_essays": custom_essays, "error": error, "saved": saved},
-    )
+    all_essays = devlog_core.load_essays()
+    ctx = {
+        "user": user,
+        "essays": all_essays,
+        "error": error,
+        "saved": saved,
+        "edit_slug": "",
+    }
+    if edit:
+        target = devlog_core.get_essay(edit)
+        if target:
+            ctx["edit_slug"] = target["slug"]
+            ctx["form_title"] = target.get("title", "")
+            ctx["form_tag"] = target.get("tag", "Devlog")
+            ctx["form_date"] = target.get("date", "")
+            ctx["form_subtitle"] = target.get("subtitle", "")
+            ctx["form_body"] = devlog_core.essay_to_markdown(target)
+    return app_mod.templates.TemplateResponse(request, "zeus_devlog.html", ctx)
 
 
 @router.post("/zeus/devlog", response_class=HTMLResponse)
@@ -249,6 +261,7 @@ async def zeus_devlog_submit(request: Request, conn=Depends(get_db)):
     if not user or user["role"] not in ("zeus", "olympian"):
         raise HTTPException(status_code=403)
     form = await request.form()
+    edit_slug = str(form.get("edit_slug", "")).strip()
     title = str(form.get("title", "")).strip()
     tag = str(form.get("tag", "Devlog")).strip()
     subtitle = str(form.get("subtitle", "")).strip()
@@ -262,17 +275,19 @@ async def zeus_devlog_submit(request: Request, conn=Depends(get_db)):
             subtitle=subtitle,
             date=date or None,
             body=body,
+            edit_slug=edit_slug or None,
         )
     except ValueError as exc:
-        custom_essays = devlog_core.load_custom_essays()
+        all_essays = devlog_core.load_essays()
         return app_mod.templates.TemplateResponse(
             request,
             "zeus_devlog.html",
             {
                 "user": user,
-                "custom_essays": custom_essays,
+                "essays": all_essays,
                 "error": str(exc),
                 "saved": "",
+                "edit_slug": edit_slug,
                 "form_title": title,
                 "form_tag": tag,
                 "form_subtitle": subtitle,
