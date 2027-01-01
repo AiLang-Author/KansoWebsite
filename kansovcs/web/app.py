@@ -851,14 +851,7 @@ async def zeus_relay_save(request: Request, conn=Depends(get_db)):
 @app.get("/repos", response_class=HTMLResponse)
 def repos_page(request: Request, conn=Depends(get_db)):
     user = get_current_user(request, conn)
-    if user:
-        repos = repo.list_repos(conn, user["user_id"])
-    else:
-        repos = db.query(conn, """
-            SELECT * FROM repo_repositories
-             WHERE visibility = 'public'
-             ORDER BY updated_at DESC
-        """)
+    repos = repo.list_repos(conn, user["user_id"] if user else None)
     return templates.TemplateResponse(request, "index.html", {
         "user": user, "repos": repos,
     })
@@ -868,11 +861,7 @@ def repos_page(request: Request, conn=Depends(get_db)):
 def browse(request: Request, conn=Depends(get_db)):
     """Public repo listing — no login required."""
     user = get_current_user(request, conn)
-    repos = db.query(conn, """
-        SELECT * FROM repo_repositories
-         WHERE visibility = 'public'
-         ORDER BY updated_at DESC
-    """)
+    repos = repo.list_repos(conn, None)
     return templates.TemplateResponse(request, "index.html", {
         "user": user, "repos": repos,
     })

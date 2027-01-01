@@ -122,8 +122,12 @@
                 {% endif %}
                 <div class="card-meta row-between" style="margin-top:8px;">
                     <span>
-                        {% if r.updated_at %}
-                            Updated {{ r.updated_at.strftime('%b %d, %Y') }}
+                        {% set ts = r.last_commit_at or r.updated_at %}
+                        {% if ts %}
+                            Commit {{ ts.strftime('%b %d, %Y %H:%M UTC') }}
+                            {% if r.last_sync_at %}
+                                &middot; Synced {{ r.last_sync_at.strftime('%b %d, %Y %H:%M UTC') }}
+                            {% endif %}
                         {% else %}
                             Never updated
                         {% endif %}

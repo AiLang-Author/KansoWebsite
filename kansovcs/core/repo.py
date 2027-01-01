@@ -146,22 +146,39 @@ def set_ref(conn, *, repo_id: int, ref_name: str,
                       updated_at  = NOW(),
                       updated_by  = EXCLUDED.updated_by
     """, (repo_id, ref_name, commit_hash, user_id), commit=commit)
+    db.execute(conn,
+        "UPDATE repo_repositories SET updated_at = NOW() WHERE repo_id = %s",
+        (repo_id,), commit=commit)
 
 
 def list_repos(conn, user_id: int = None) -> list[dict]:
     """List repositories visible to a user (or public only if no user)."""
+    cols = """
+        r.*,
+        (SELECT MAX(c.committed_at) FROM repo_commits c WHERE c.repo_id = r.repo_id) AS last_commit_at,
+        (SELECT MAX(rf.updated_at) FROM repo_refs rf WHERE rf.repo_id = r.repo_id) AS last_sync_at
+    """
     if user_id:
-        return db.query(conn, """
-            SELECT r.* FROM repo_repositories r
+        return db.query(conn, f"""
+            SELECT {cols} FROM repo_repositories r
             WHERE r.visibility = 'public'
                OR r.visibility = 'internal'
                OR r.owner_id = %s
                OR r.repo_id IN (SELECT repo_id FROM repo_access WHERE user_id = %s)
-            ORDER BY r.updated_at DESC
+            ORDER BY COALESCE(
+                (SELECT MAX(c.committed_at) FROM repo_commits c WHERE c.repo_id = r.repo_id),
+                r.updated_at
+            ) DESC
         """, (user_id, user_id))
     else:
-        return db.query(conn,
-            "SELECT * FROM repo_repositories WHERE visibility = 'public' ORDER BY updated_at DESC")
+        return db.query(conn, f"""
+            SELECT {cols} FROM repo_repositories r
+            WHERE r.visibility = 'public'
+            ORDER BY COALESCE(
+                (SELECT MAX(c.committed_at) FROM repo_commits c WHERE c.repo_id = r.repo_id),
+                r.updated_at
+            ) DESC
+        """)
 
 
 # =========================================================================
