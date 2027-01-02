@@ -343,6 +343,9 @@ def main() -> int:
             "INSERT INTO depot_releases (os_version, latest_os) VALUES (%s, %s) ON CONFLICT (os_version) DO NOTHING",
             (args.os_version, args.os_version),
         )
+        # The catalog has one row for each package, and old files may still be
+        # in the directory. Read all of them first, then store the newest.
+        found = []
         for fname in sorted(os.listdir(pkg_dir)):
             if not fname.endswith(".kpac"):
                 continue
@@ -356,7 +359,10 @@ def main() -> int:
                 rejected += 1
                 print(f"[depot] REJECTED {fname}: {exc}", file=sys.stderr)
                 continue
+            info["filename"] = fname
+            found.append(info)
 
+        for info in depot.newest_packages(found):
             origin_url = origins.get(info["name"].lower(), "")
             category = _classify_package(
                 info["name"],
@@ -373,7 +379,7 @@ def main() -> int:
                 category=category,
                 summary=info["summary"],
                 description="",
-                filename=fname,
+                filename=info["filename"],
                 size_bytes=info["size_bytes"],
                 sha256=info["sha256"],
                 depends=info["depends"],
@@ -385,7 +391,11 @@ def main() -> int:
                 origin_url=origin_url,
             )
             indexed += 1
-        print(f"[depot] Indexed {indexed} signed package(s), rejected {rejected} for {args.os_version}/{args.arch}")
+        older = len(found) - indexed
+        print(
+            f"[depot] Indexed {indexed} signed package(s), skipped {older} older version(s), "
+            f"rejected {rejected} for {args.os_version}/{args.arch}"
+        )
     finally:
         conn.close()
     return 1 if rejected else 0

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from typing import Optional
 
 from . import db
@@ -416,6 +417,54 @@ def get_package(conn, name: str, os_version: str = "2026.4", arch: str = "x86_64
         (name, os_version, arch),
     )
     return _format_pkg(row) if row else None
+
+
+_VERSION_PART = re.compile(r"[0-9]+|[A-Za-z]+|~|\^")
+_PART_TILDE = 0
+_PART_END = 1
+_PART_CARET = 2
+_PART_LETTERS = 3
+_PART_NUMBER = 4
+
+
+def _version_parts(text: str) -> tuple:
+    parts = []
+    for part in _VERSION_PART.findall(text):
+        if part == "~":
+            parts.append((_PART_TILDE,))
+        elif part == "^":
+            parts.append((_PART_CARET,))
+        elif part.isdigit():
+            parts.append((_PART_NUMBER, int(part)))
+        else:
+            parts.append((_PART_LETTERS, part))
+    parts.append((_PART_END,))
+    return tuple(parts)
+
+
+def version_key(version: str) -> tuple:
+    """Sort key for package versions, oldest first.
+
+    The order is the one of Kanso's App Store program (libsolv, RPM rules):
+    numbers count as numbers, so 1.10 is newer than 1.9. If the site had
+    another order, it would offer one version and the PC would want another.
+    """
+    epoch, colon, rest = version.partition(":")
+    if not colon or not epoch.isdigit():
+        epoch, rest = "0", version
+    main, _, release = rest.partition("-")
+    return (int(epoch), _version_parts(main), _version_parts(release))
+
+
+def newest_packages(packages: list[dict]) -> list[dict]:
+    """One entry for each name and architecture, the newest. Sorted by name."""
+    newest: dict[tuple, dict] = {}
+    for package in packages:
+        key = (package["name"], package["arch"])
+        current = newest.get(key)
+        if current is None or version_key(package["version"]) >= version_key(current["version"]):
+            newest[key] = package
+    return [newest[key] for key in sorted(newest)]
 
 
 def upsert_package(
